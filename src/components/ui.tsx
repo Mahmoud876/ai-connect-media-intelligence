@@ -1,8 +1,35 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Check, type LucideIcon } from "lucide-react";
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import { forwardRef, Fragment, type ComponentPropsWithoutRef } from "react";
 import type { Source } from "@/lib/source";
+import { directionOf } from "../lib/report-labels";
+
+type Language = Source["language"];
+const runs = {
+  en: /[\p{Script=Arabic}\p{M}]+(?:\s+[\p{Script=Arabic}\p{M}]+)*/gu,
+  ar: /\p{Script=Latin}[\p{Script=Latin}\p{N}’'&-]*(?:\s+\p{Script=Latin}[\p{Script=Latin}\p{N}’'&-]*)*/gu,
+};
+
+// Pairs of plain text and the run of the other script that follows it.
+export function mixedRuns(text: string, language: Language): [string, string][] {
+  const parts: [string, string][] = [];
+  let from = 0;
+  for (const match of text.matchAll(runs[language])) {
+    parts.push([text.slice(from, match.index), match[0]]);
+    from = match.index + match[0].length;
+  }
+  return [...parts, [text.slice(from), ""]];
+}
+
+// The paragraph takes the direction of its own language, not of its first letter, and names in
+// the other script cannot drag the numbers and punctuation beside them along.
+export function MixedText({ text, language }: { text: string; language: Language }) {
+  const other = language === "ar" ? "en" : "ar";
+  return mixedRuns(text, language).map(([plain, run], i) => (
+    <Fragment key={i}>{plain}{run && <bdi lang={other} dir={directionOf(other)}>{run}</bdi>}</Fragment>
+  ));
+}
 
 type ButtonProps = ComponentPropsWithoutRef<"button"> & { label: string; icon: LucideIcon };
 

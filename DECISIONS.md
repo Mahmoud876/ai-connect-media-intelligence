@@ -44,3 +44,19 @@
 | Never label a claim as supported | Matching a passage is deterministic. Entailment needs judgment or a separately evaluated model. |
 | List references below the answer | `renderToolResults` is the SDK's supported extension point. Rewriting its answer text would need unsupported DOM changes. |
 | Script the provider in browser tests | Intercepting the SDK's own transport covers the real panel, tool loop and scope header. The script lives only in `e2e`. It says nothing about model quality. |
+
+## 2026-12-26 · Phase 5
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| `useAiChat` for generation | It is a public SDK export with the panel's tool loop, guards, stop and failure messages. No second provider client is needed. |
+| JSON by instruction, checked with a strict schema | The hook has no response-format option, although the SDK's lower-level session does. Calling that session directly would bypass the hook's guards. A malformed answer is refused whole, so a run can be wasted. |
+| One AI run per comparison | The report uses the analysis the researcher has just reviewed, so the two cannot disagree, and it costs one generation. A report in the other language needs another run. |
+| Two to six sources | This is the limit of `compare_sources`, so one tool call returns every passage a report may cite. |
+| Reports are fixed copies | A report stores its sources, AI text and retrieved passages, and its checks are recomputed from those alone. Selection or library changes cannot alter it. Each report repeats its source text in browser storage. |
+| The comparison keeps its own source list | Changing checkboxes does not discard an analysis. Switching is an explicit action that says what is lost. |
+| Four evidence labels, none meaning “true” | Matching a reference is deterministic. Judging a claim is not. Gaps without a passage have their own label, since absence cannot be cited. |
+| Flag agreements that rest on one source | A live answer overstated agreement. Counting the cited sources is deterministic and catches the simplest form of it. |
+| Dates and order come from the app only | A live answer got the publication order wrong. The analysis has no field for dates, and `compare_sources` returns the computed order. |
+| Follow-up evidence is shown as earlier, not as current | Counting it as retrieved now would overstate provenance. Calling it missing was misleading. |
+| Browser storage and Markdown, no server | Reports stay on this device like the rest of the workspace. Printing covers PDF through the browser. |

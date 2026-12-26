@@ -50,6 +50,7 @@ export const instructions = [
   "Discover IDs with search_sources using short terms or get_statistics for the scope inventory and counts.",
   "Use get_source for full evidence, get_transcript for video and get_transcript_segment for an exact start.",
   "Use compare_sources for two to six IDs at a time. Use get_timeline for publication dates, not event dates.",
+  "Say which report came first only from publicationOrder in compare_sources or the order of get_timeline. Never work it out yourself.",
   "Separate your interpretation from retrieved statements and deterministic counts. Preserve attribution.",
   "Read all passages, not just the excerpt. Distinguish questions from measured findings.",
   "If truncated or missing evidence, try a more specific term. Do not infer completeness.",
@@ -61,6 +62,7 @@ export const instructions = [
   'For text use [ID §N] with the one-based paragraph number. For video use [ID MM:SS | Speaker] with exact start and speaker.',
   'For a direct quotation add | "verbatim text" before the closing bracket, in the original language. Otherwise paraphrase.',
   "Use separate brackets per passage, outside tables. No links, verification labels or bare IDs. Cite only passages retrieved on this turn.",
+  "When a follow-up relies on a passage from an earlier turn, retrieve that passage again before citing it.",
 ].join(" ");
 
 // Sent last. Models drifted into the language of an Arabic source when this came first.

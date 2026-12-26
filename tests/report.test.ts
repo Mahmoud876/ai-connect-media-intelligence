@@ -1,0 +1,276 @@
+import { describe, expect, it } from "vitest";
+import { validateQuestion } from "@tensorpass/aiconnect/guards";
+import type { ChatTurn } from "@tensorpass/aiconnect-react";
+import { analysisInstructions, analysisPrompt, checkAnalysis, parseAnalysis, readOutcome, retrievedPassages } from "../src/lib/analysis";
+import { checkReference, formatReference, reasons } from "../src/lib/citations";
+import { byPublication, sourceEvidence } from "../src/lib/evidence";
+import { library } from "../src/lib/library";
+import { guards } from "../src/lib/policy";
+import { createReport, defaultTitle, fileName, reportDetails, reportSchema, toMarkdown } from "../src/lib/report";
+import { labels } from "../src/lib/report-labels";
+import { readReports, removeReport, saveReport } from "../src/lib/report-store";
+import { compare } from "../src/lib/research";
+import { scopedTools } from "../src/lib/scoped-tools";
+import { scopeValue } from "../src/lib/scope";
+import { POST } from "../src/app/api/mcp/route";
+import { arabic, english, rail, railIds } from "./fixtures/analysis";
+
+const all = rail.flatMap(row => sourceEvidence(row).passages.map(passage => formatReference(row.id, passage)));
+const analyse = (value: unknown) => parseAnalysis(JSON.stringify(value))!;
+const check = (value: unknown, retrieved = all, rows = rail) => checkAnalysis(analyse(value), rows, retrieved);
+const base = { summary: [{ text: "Scripted.", evidence: [] }], findings: [], claims: [], agreements: [], conflicts: [], gaps: [] };
+const make = (value: unknown, language: "en" | "ar" = "en", retrieved = all) => createReport({
+  id: "report-1", createdAt: "2026-12-26T12:00:00.000Z", language, analysis: analyse(value),
+  provider: { name: "Scripted" }, sources: rail, retrieved,
+});
+
+async function compareCall(ids: string[], scope = ids): Promise<ChatTurn["tools"]> {
+  const tools = scopedTools(scopeValue("selected", scope), (url, init) => POST(new Request(url, init)), "http://localhost");
+  await tools.listTools();
+  const result = await tools.callTool("compare_sources", { sourceIds: ids });
+  return [{ call: { id: "a", name: "compare_sources", arguments: { sourceIds: ids } }, result: String(result) }];
+}
+
+describe("publication chronology", () => {
+  it("sorts by date then ID, whatever order the sources arrive in", () => {
+    const tied = [{ ...library[0], id: "SL-902" }, { ...library[0], id: "SL-901" }, ...library].sort(byPublication);
+    expect(tied.map(row => row.date)).toEqual(tied.map(row => row.date).toSorted());
+    expect(tied.slice(-3).map(row => row.id)).toEqual(["SL-101", "SL-901", "SL-902"]);
+    for (const rows of [rail, rail.toReversed()]) {
+      expect(reportDetails({ ...make(english), sources: rows }).timeline.map(row => row.id)).toEqual(["SL-108", "SL-105", "SL-102"]);
+    }
+  });
+
+  it("gives the model a computed order next to the evidence", () => {
+    expect(compare(library, railIds).sources.map(row => row.id)).toEqual(railIds);
+    expect(compare(library, railIds).publicationOrder).toEqual([
+      { id: "SL-108", date: "2026-06-15" }, { id: "SL-105", date: "2026-06-18" }, { id: "SL-102", date: "2026-06-21" },
+    ]);
+  });
+});
+
+describe("reading a generated analysis", () => {
+  it("accepts JSON alone, fenced or after a tool-step remark", () => {
+    const json = JSON.stringify(english);
+    for (const answer of [json, "```json\n" + json + "\n```", "I will compare them.\n\n" + json]) {
+      expect(parseAnalysis(answer)?.findings).toHaveLength(2);
+    }
+  });
+
+  it("never salvages a cut-off, empty or malformed answer", () => {
+    const json = JSON.stringify(english);
+    for (const answer of ["", "No JSON here.", json.slice(0, -20), "{}", JSON.stringify({ ...english, summary: [] }),
+      JSON.stringify({ ...english, conflicts: [{ topic: "One side", positions: [{ text: "Only one." }] }] }), json + "x".repeat(32001)]) {
+      expect(parseAnalysis(answer), answer.slice(0, 40)).toBeNull();
+    }
+  });
+
+  it("reports stopped, failed, withheld and interrupted runs without an analysis", () => {
+    const turn = { question: "", answer: JSON.stringify(english), tools: [] };
+    expect(readOutcome(turn, null)).toMatchObject({ status: "ready" });
+    expect(readOutcome({ ...turn, stopped: true }, null)).toEqual({ status: "stopped" });
+    expect(readOutcome({ ...turn, failed: true }, "No credit left.")).toEqual({ status: "failed", message: "No credit left." });
+    // A failure after tools ran leaves the turn unmarked, with only the error to show for it.
+    expect(readOutcome(turn, "Provider unreachable.")).toEqual({ status: "failed", message: "Provider unreachable." });
+    expect(readOutcome({ ...turn, blocked: "answer" }, null)).toEqual({ status: "withheld" });
+    expect(readOutcome({ ...turn, answer: "{" }, null)).toEqual({ status: "invalid" });
+    expect(readOutcome(undefined, null)).toEqual({ status: "stopped" });
+  });
+
+  it("sends a request the SDK guard accepts, naming only the chosen sources and language", () => {
+    const ids = library.slice(0, 6).map(row => row.id);
+    for (const language of ["en", "ar"] as const) {
+      const prompt = analysisPrompt(ids, language);
+      expect(validateQuestion(prompt, guards)).toEqual({ ok: true });
+      expect(prompt.match(/SL-\d{3}/g)).toEqual(ids);
+    }
+    expect(analysisPrompt(ids, "ar")).toMatch(/بالعربية/);
+    expect(analysisInstructions).toMatch(/never state which report came first/i);
+  });
+});
+
+describe("evidence checks on an analysis", () => {
+  it("labels matched, unsupported and unlocated statements differently", () => {
+    const result = check(english);
+    expect(result.findings.map(row => row.status)).toEqual(["matched", "unsupported"]);
+    expect(result.gaps.map(row => row.status)).toEqual(["matched", "unlocated"]);
+    expect(result.conflicts[0].positions.map(row => row.status)).toEqual(["matched", "matched"]);
+    expect(result.counts).toEqual({ matched: 9, review: 0, unsupported: 1, unlocated: 1 });
+    expect(result.limited).toBe(false);
+  });
+
+  it("flags fabricated, altered, misattributed and unretrieved references and keeps them", () => {
+    const result = check({ ...base, findings: [
+      { text: "A", evidence: [{ ref: "[SL-999 §1]" }] },
+      { text: "B", evidence: [{ ref: "[SL-105 §1]", quote: "All nine stations" }] },
+      { text: "C", evidence: [{ ref: "[SL-102 00:12 | Omar Aziz]" }] },
+      { text: "D", evidence: [{ ref: "[SL-105 §1]" }, { ref: "[SL-105 §9]" }] },
+      { text: "E", evidence: [{ ref: "[SL-101 §1]" }] },
+    ] });
+    expect(result.findings.map(row => row.status)).toEqual(["unsupported", "unsupported", "unsupported", "review", "unsupported"]);
+    expect(result.findings.flatMap(row => row.references).filter(row => row.state === "invalid")).toHaveLength(5);
+    const unread = check({ ...base, findings: [{ text: "F", evidence: [{ ref: "[SL-105 §1]" }] }] }, []);
+    expect(unread.findings[0]).toMatchObject({ status: "review", references: [{ state: "unretrieved" }] });
+  });
+
+  it("flags an agreement resting on one source and a claim resting on another source", () => {
+    const one = check({ ...base,
+      agreements: [{ text: "All sources agree.", evidence: [{ ref: "[SL-105 §1]" }, { ref: "[SL-105 §2]" }] }],
+      claims: [{ source: "SL-105", statements: [{ text: "Six opened.", evidence: [{ ref: "[SL-108 §1]" }] }] }],
+    });
+    expect(one.agreements[0]).toMatchObject({ status: "review", notes: [{ code: "oneSource" }] });
+    expect(one.claims.find(row => row.id === "SL-105")!.statements[0]).toMatchObject({ status: "review", notes: [{ code: "otherSource" }] });
+  });
+
+  it("checks quotations and references written inside the text", () => {
+    const result = check({ ...base, findings: [
+      { text: "The chief said “nine stations” opened.", evidence: [{ ref: "[SL-105 §1]" }] },
+      { text: "The chief said “All eight stations” opened.", evidence: [{ ref: "[SL-105 §1]" }] },
+      { text: "Inspectors agreed [SL-999 §2].", evidence: [{ ref: "[SL-105 §1]" }] },
+      { text: "SL-105 says so.", evidence: [{ ref: "[SL-105 §1]" }] },
+    ] });
+    expect(result.findings.map(row => row.status)).toEqual(["review", "matched", "review", "matched"]);
+    expect(result.findings[0].notes).toEqual([{ code: "quote", value: "nine stations" }]);
+  });
+
+  it("names claims about sources outside the comparison instead of dropping them silently", () => {
+    const result = check({ ...base, claims: [{ source: "SL-101", statements: [{ text: "X", evidence: [] }] }] });
+    expect(result.claims.map(row => row.id)).toEqual(["SL-108", "SL-105", "SL-102"]);
+    expect(result.outside).toEqual(["SL-101"]);
+  });
+
+  it("stops at 64 distinct references and says so", () => {
+    const many = Array.from({ length: 70 }, (_, i) => ({ text: "Item " + i, evidence: [{ ref: "[SL-105 §" + (i + 1) + "]" }] }));
+    const groups = { ...base, findings: many.slice(0, 20), agreements: many.slice(20, 40), gaps: many.slice(40, 60),
+      summary: many.slice(60) };
+    const result = check(groups);
+    const states = [result.summary, result.findings, result.agreements, result.gaps].flat().flatMap(row => row.references);
+    expect(states.filter(row => row.state === "unchecked")).toHaveLength(6);
+    expect(result.limited).toBe(true);
+    expect(toMarkdown(make(groups))).toContain(labels.en.limited);
+    const repeated = Array.from({ length: 20 }, () => ({ text: "Same", evidence: [{ ref: "[SL-105 §1]" }] }));
+    expect(check({ ...base, findings: repeated, agreements: repeated, gaps: repeated, summary: repeated }).limited).toBe(false);
+  });
+
+  it("notices text in the wrong language", () => {
+    expect(reportDetails(make(english)).wrongLanguage).toBe(false);
+    expect(reportDetails(make(arabic, "ar")).wrongLanguage).toBe(false);
+    expect(reportDetails(make(english, "ar")).wrongLanguage).toBe(true);
+    expect(reportDetails(make(arabic)).wrongLanguage).toBe(true);
+  });
+});
+
+describe("comparison scope", () => {
+  it("records only passages the scoped tool returned", async () => {
+    expect(retrievedPassages(await compareCall(railIds), rail).toSorted()).toEqual(all.toSorted());
+    expect(retrievedPassages(await compareCall(["SL-101", "SL-102"], railIds), rail)).toEqual([]);
+    expect(retrievedPassages(await compareCall(["SL-101", "SL-102"]), rail).every(ref => ref.startsWith("[SL-102"))).toBe(true);
+    expect(retrievedPassages([], rail)).toEqual([]);
+  });
+
+  it("rejects a real passage from outside the comparison", () => {
+    const outside = check({ ...base, findings: [{ text: "X", evidence: [{ ref: "[SL-101 §1]" }] }] }, [...all, "[SL-101 §1]"]);
+    expect(outside.findings[0]).toMatchObject({ status: "unsupported", references: [{ state: "invalid" }] });
+  });
+});
+
+describe("saved reports", () => {
+  it("round-trips a report and keeps its checks independent of later data", () => {
+    const report = make(english);
+    const raw = saveReport(null, report);
+    const [restored] = readReports(raw).reports;
+    expect(restored).toEqual(report);
+    expect(reportDetails(restored)).toEqual(reportDetails(report));
+    const changed = library.map(row => row.id === "SL-105" ? { ...row, title: "Edited" } : row);
+    expect(reportDetails(restored, changed)).toMatchObject({ changed: ["SL-105"] });
+    expect(reportDetails(restored, library).changed).toEqual([]);
+    expect(toMarkdown(restored)).not.toContain("Edited");
+  });
+
+  it("copies its sources, so later mutation of the caller's data cannot reach it", () => {
+    const rows = structuredClone(rail);
+    const report = createReport({ id: "r", createdAt: "2026-12-26T12:00:00.000Z", language: "en", analysis: analyse(english),
+      provider: { name: "Scripted" }, sources: rows, retrieved: all });
+    rows[0].title = "Mutated";
+    expect(report.sources.some(row => row.title === "Mutated")).toBe(false);
+  });
+
+  it("updates by ID, merges with other tabs and keeps entries it cannot read", () => {
+    const first = make(english);
+    const second = { ...make(arabic, "ar"), id: "report-2" };
+    let raw = saveReport(saveReport(JSON.stringify([{ future: true }]), first), second);
+    raw = saveReport(raw, { ...first, title: "Renamed" });
+    const { reports, unreadable } = readReports(raw);
+    expect(reports.map(row => [row.id, row.title])).toEqual([["report-2", second.title], ["report-1", "Renamed"]]);
+    expect(unreadable).toBe(1);
+    raw = removeReport(raw, "report-2");
+    expect(readReports(raw)).toMatchObject({ reports: [{ id: "report-1" }], unreadable: 1 });
+    expect(JSON.parse(raw)).toContainEqual({ future: true });
+    expect(readReports("{")).toEqual({ reports: [], unreadable: 1 });
+    expect(readReports(null)).toEqual({ reports: [], unreadable: 0 });
+  });
+
+  it("rejects reports with fewer than two sources, repeated IDs or a blank title", () => {
+    const report = make(english);
+    for (const broken of [{ sources: rail.slice(0, 1) }, { sources: [rail[0], rail[0]] }, { title: "  " }, { id: "" }]) {
+      expect(reportSchema.safeParse({ ...report, ...broken }).success).toBe(false);
+    }
+  });
+});
+
+describe("Markdown export", () => {
+  it.each([["en", english], ["ar", arabic]] as const)("writes every section and a checkable reference in %s", (language, value) => {
+    const report = make(value, language);
+    const text = toMarkdown(report);
+    const t = labels[language];
+    for (const heading of [t.summary, t.findings, t.comparison, t.conflicts, t.timeline, t.evidence, t.gaps, t.appendix]) {
+      expect(text).toContain("## " + heading + "\n");
+    }
+    const refs = text.match(/\[SL-[^\]]+\]/g)!;
+    expect(refs.length).toBeGreaterThan(5);
+    for (const ref of refs) expect(checkReference(ref, rail), ref).toMatchObject({ valid: true });
+    for (const row of reportDetails(report).evidence) expect(text).toContain(row.reference);
+    expect(text).toContain("ست محطات فقط");
+    expect(text).toContain(t.notProof);
+    expect(text).toContain(t.synthetic);
+    expect(text.startsWith(language === "ar" ? '<div dir="rtl" lang="ar">\n\n# ' : "# ")).toBe(true);
+  });
+
+  it("keeps warnings, rejected references and conflicting accounts", () => {
+    const text = toMarkdown(make({ ...english, findings: [
+      { text: "Invented.", evidence: [{ ref: "[SL-999 §1]" }] },
+      { text: "No source.", evidence: [] },
+    ] }));
+    expect(text).toContain("SL-999 §1");
+    expect(text).toContain(reasons.scope);
+    expect(text.split("### " + labels.en.rejected)[1]).toContain("SL-999 §1");
+    expect(text).toContain(labels.en.status.unsupported);
+    expect(text).toContain("Six stations opened.");
+    expect(text).toContain("All eight opened.");
+  });
+
+  it("neutralises Markdown and HTML in generated text, titles and rejected references", () => {
+    const text = toMarkdown({ ...make({ ...base, findings: [{
+      text: 'x <script>alert(1)</script> ![a](http://evil.example/p.png) [b](http://evil.example)\n# Heading | `c`',
+      evidence: [{ ref: "[SL-1](http://evil.example)" }],
+    }] }), title: "# <img src=x>" });
+    expect(text).not.toMatch(/<script|<img|!\[a\]\(|[^\\]\]\(http/);
+    expect(text).not.toMatch(/^# Heading/m);
+  });
+
+  it("names files after the title in either script", () => {
+    expect(fileName({ ...make(english), title: 'Rail: a/b\\c? "x"' })).toBe("rail-a-b-c-x-2026-12-26.md");
+    expect(fileName({ ...make(arabic, "ar"), title: "القطار الساحلي" })).toBe("القطار-الساحلي-2026-12-26.md");
+    expect(fileName({ ...make(english), title: "???" })).toBe("report-2026-12-26.md");
+  });
+});
+
+it("titles reports by shared topic and translates every rejection reason", () => {
+  expect(defaultTitle(rail, "en")).toBe("Coastal rail: 3 sources compared");
+  expect(defaultTitle(rail, "ar")).toContain("القطار الساحلي");
+  expect(defaultTitle([rail[0], library.find(row => row.topic === "Water supply")!], "en")).toBe("2 sources compared");
+  for (const reason of Object.values(reasons)) {
+    expect(labels.en.reasons[reason]).toBe(reason);
+    expect(labels.ar.reasons[reason]).toMatch(/\p{Script=Arabic}/u);
+  }
+});

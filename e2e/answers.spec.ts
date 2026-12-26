@@ -1,50 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
-
-// These tests drive the installed SDK panel through its own OpenRouter transport.
-// Playwright answers the provider's address with a fixed script, so nothing leaves
-// this machine. It checks our rendering of an answer, never a model's behavior.
-type Call = { name: string; args: object };
-type Step = { calls: Call[] } | { text: string };
-type Sent = { messages: { role: string; content: unknown }[] };
-
-function stream(step: Step) {
-  const calls = "calls" in step;
-  const delta = calls
-    ? { tool_calls: step.calls.map(({ name, args }, index) => ({
-      index, id: "call_" + index, type: "function", function: { name, arguments: JSON.stringify(args) },
-    })) }
-    : { content: step.text };
-  return [
-    { id: "scripted", model: "scripted/test", choices: [{ index: 0, delta, finish_reason: null }] },
-    { id: "scripted", model: "scripted/test",
-      choices: [{ index: 0, delta: {}, finish_reason: calls ? "tool_calls" : "stop" }] },
-  ].map(chunk => `data: ${JSON.stringify(chunk)}\n\n`).join("") + "data: [DONE]\n\n";
-}
-
-async function script(page: Page, steps: Step[]) {
-  const sent: Sent[] = [];
-  await page.route(url => !["127.0.0.1", "localhost"].includes(url.hostname), async route => {
-    const request = route.request();
-    if (request.url() !== "https://openrouter.ai/api/v1/chat/completions") return route.abort();
-    const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
-    if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
-    const step = steps[sent.length];
-    sent.push(request.postDataJSON());
-    if (!step) return route.fulfill({ status: 500, headers, body: "Unexpected request" });
-    return route.fulfill({ status: 200, headers: { ...headers, "content-type": "text/event-stream" }, body: stream(step) });
-  });
-  await page.addInitScript(() => localStorage.setItem("aiconnect:web-account",
-    JSON.stringify({ account: "openrouter", key: "not-a-real-key", signInId: "scripted" })));
-  await page.goto("/");
-  await expect(page.getByRole("button", { name: "OpenRouter" })).toBeVisible();
-  return sent;
-}
-
-async function capture(page: Page, name: string) {
-  if (!process.env.CAPTURE) return;
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: `docs/screenshots/${name}.png`, animations: "disabled" });
-}
+import { test, expect } from "@playwright/test";
+import { capture, script } from "./scripted";
 
 test("citations in an SDK answer are checked against real tool evidence and open without losing the chat", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -156,4 +111,32 @@ test("an empty search reaches the model as enveloped data and an uncited answer 
   await expect(page.getByRole("region", { name: "Answer references" })).toContainText("No valid passage citation");
   const result = JSON.stringify(sent[1].messages.find(row => row.role === "tool")!.content);
   expect(result).toMatch(/<tool-result-[^>]+>.*"total.{0,3}:0/);
+});
+
+test("a follow-up without tools credits evidence to the earlier turn, and a new chat forgets it", async ({ page }) => {
+  await script(page, [
+    { calls: [{ name: "get_transcript", args: { sourceId: "SL-106" } }] },
+    { text: "Scripted test answer. [SL-106 00:08 | سليم عادل]" },
+    { text: "Scripted follow-up. [SL-106 00:08 | سليم عادل] and [SL-105 §1]" },
+    { text: "Scripted answer in a new chat. [SL-106 00:08 | سليم عادل]" },
+  ]);
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  const composer = page.getByPlaceholder("Ask about a source or topic…");
+  const references = page.getByRole("region", { name: "Answer references" });
+  await composer.fill("What was measured?");
+  await composer.press("Enter");
+  await expect(references).toContainText("1 of 1 references match a passage retrieved on this turn");
+  await composer.fill("Who said that?");
+  await composer.press("Enter");
+  await expect(references).toHaveCount(2);
+  await expect(references.nth(1)).toContainText(
+    "0 of 2 references match a passage retrieved on this turn. 1 more matches a passage retrieved earlier in this chat. Claims remain unverified.");
+  await expect(references.nth(1)).toContainText("Retrieved earlier in this chat, not for this answer.");
+  await expect(references.nth(1)).toContainText("No matching tool evidence on this turn or earlier in this chat.");
+  await expect(references.nth(0)).not.toContainText("earlier in this chat");
+  await page.getByRole("button", { name: /new chat/i }).click();
+  await composer.fill("Again?");
+  await composer.press("Enter");
+  await expect(references).toHaveCount(1);
+  await expect(references).toContainText("No matching tool evidence on this turn or earlier in this chat.");
 });

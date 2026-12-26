@@ -8,6 +8,17 @@ export type Citation =
     // Quotations near the reference, but not attached to it, that its passage lacks.
     quoted: boolean; unmatched: string[] };
 
+export const reasons = {
+  syntax: "Use [ID §number] or [ID MM:SS | Speaker].",
+  quotation: "Quotation differs from the original passage.",
+  bare: "Names a source without a passage.",
+  scope: "Source unavailable in this scope.",
+  incomplete: "Incomplete reference.",
+  position: "No matching paragraph or segment start.",
+  speaker: "Missing or incorrect speaker.",
+  fields: "Unexpected fields or quotation format.",
+} as const;
+
 export function locatorOf(passage: Passage) {
   return "paragraph" in passage ? "§" + passage.paragraph : passage.timestamp;
 }
@@ -18,7 +29,7 @@ export function formatReference(id: string, passage: Passage) {
 }
 
 // Sentence punctuation may sit inside closing quotes. Everything else is exact.
-function contains(text: string, quote: string) {
+export function contains(text: string, quote: string) {
   const inner = quote.trim().replace(/[.,،]$/u, "");
   return inner.length > 0 && (text.includes(quote) || text.includes(inner));
 }
@@ -27,36 +38,49 @@ function contains(text: string, quote: string) {
 // A match locates evidence only. It says nothing about the surrounding claim.
 export function checkReference(label: string, scope: Source[], adjacent: string[] = [], nearby: string[] = []): Citation {
   const reject = (reason: string): Citation => ({ valid: false, label: label.slice(0, 90), reason });
-  const syntax = "Use [ID §number] or [ID MM:SS | Speaker].";
-  const altered = "Quotation differs from the original passage.";
-  if (label.length > 2100) return reject(syntax);
+  if (label.length > 2100) return reject(reasons.syntax);
   if (/^SL-\d{3}$/.test(label)) return reject(scope.some(row => row.id === label)
-    ? "Names a source without a passage." : "Source unavailable in this scope.");
-  if (!label.startsWith("[")) return reject(syntax);
-  if (!label.endsWith("]")) return reject("Incomplete reference.");
+    ? reasons.bare : reasons.scope);
+  if (!label.startsWith("[")) return reject(reasons.syntax);
+  if (!label.endsWith("]")) return reject(reasons.incomplete);
   // Markdown tables require an escaped separator.
   const fields = label.slice(1, -1).replaceAll("\\|", "|").split("|").map(field => field.trim());
   const match = /^(SL-\d{3}) +(§[1-9]\d?|\d{2}:[0-5]\d)$/.exec(fields[0]);
-  if (!match) return reject(syntax);
+  if (!match) return reject(reasons.syntax);
   const [, id, locator] = match;
   const source = scope.find(row => row.id === id);
-  if (!source) return reject("Source unavailable in this scope.");
+  if (!source) return reject(reasons.scope);
   const passage = sourceEvidence(source).passages.find(row => locatorOf(row) === locator);
-  if (!passage) return reject("No matching paragraph or segment start.");
+  if (!passage) return reject(reasons.position);
   const transcript = "speaker" in passage;
-  if (transcript && fields[1] !== passage.speaker) return reject("Missing or incorrect speaker.");
+  if (transcript && fields[1] !== passage.speaker) return reject(reasons.speaker);
   const rest = fields.slice(transcript ? 2 : 1);
   if (rest.length) {
     const quoted = /^"([^"\r\n]+)"$/.exec(rest[0]);
-    if (!quoted || rest.length !== 1) return reject("Unexpected fields or quotation format.");
-    if (!quoted[1].trim() || !passage.text.includes(quoted[1])) return reject(altered);
+    if (!quoted || rest.length !== 1) return reject(reasons.fields);
+    if (!quoted[1].trim() || !passage.text.includes(quoted[1])) return reject(reasons.quotation);
   }
-  if (adjacent.some(quote => !contains(passage.text, quote))) return reject(altered);
+  if (adjacent.some(quote => !contains(passage.text, quote))) return reject(reasons.quotation);
   const unmatched = nearby.filter(quote => !contains(passage.text, quote));
   return {
     valid: true, label, source, passage, target: { id, locator }, unmatched,
     quoted: rest.length + adjacent.length + nearby.length > unmatched.length,
   };
+}
+
+// One entry per passage. A citation that carries a warning keeps its own entry.
+export function mergeReferences(references: Citation[]) {
+  const clean = new Map<string, number>();
+  const merged: Citation[] = [];
+  for (const row of references) {
+    const key = row.valid && !row.unmatched.length ? row.target.id + " " + row.target.locator : null;
+    const known = key === null ? undefined : clean.get(key);
+    if (known === undefined) {
+      if (key !== null) clean.set(key, merged.length);
+      merged.push(row);
+    } else if (row.valid && row.quoted) merged[known] = row;
+  }
+  return merged;
 }
 
 // Longer spans cannot match a passage, which has at most 1,000 characters.
@@ -65,9 +89,12 @@ const closing = new RegExp(quotation + "[.,،]?\\s*$", "u");
 const opening = new RegExp("^\\s*" + quotation, "u");
 const only = new RegExp("^\\s*" + quotation + "[.,،]?\\s*$", "u");
 const quotedText = (match: RegExpMatchArray) => match[1] ?? match[2] ?? match[3];
+export function quotesIn(text: string) {
+  return [...text.matchAll(new RegExp(quotation, "gu"))].map(quotedText).filter(quote => quote.trim());
+}
 
 // Room for every passage of a six-source comparison, cited with and without a quotation.
-const maxReferences = 64;
+export const maxReferences = 64;
 
 // Real IDs, lookalike hyphens or digits and unclosed brackets. Never skip one silently.
 const mention = /\[\s*SL[^\[\]\n]*\]?|\bSL(?:[\p{Pd}\u2212]\p{Nd}+|\s?\p{Nd}{2,})/giu;
@@ -96,7 +123,7 @@ export function checkAnswer(answer: string, scope: Source[]) {
     const tail = answer.slice(from, matches[i + 1]?.index);
     const line = start.split("\n").at(-1) + "\n" + (last || tail.includes("\n") ? tail.split("\n")[0] : "");
     const quotes = [left, right].flatMap(hit => hit ? [quotedText(hit)] : []);
-    const nearby = [...line.matchAll(new RegExp(quotation, "gu"))].map(quotedText).filter(text => text.trim());
+    const nearby = quotesIn(line);
     const key = JSON.stringify([label, quotes, nearby]);
     if (seen.has(key)) continue;
     if (seen.size >= maxReferences) return { references, limited: true };

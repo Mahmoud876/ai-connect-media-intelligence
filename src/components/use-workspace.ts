@@ -57,7 +57,7 @@ export function useWorkspace(sources: Source[]) {
     const url = new URL(location.href);
     const snapshot = { ...loaded, active: current?.id ?? "", reading: !!current && loaded.reading,
       expanded: !!current && loaded.expanded };
-    if (snapshot.reading) url.searchParams.set("source", snapshot.active);
+    if (snapshot.reading && snapshot.screen === "library") url.searchParams.set("source", snapshot.active);
     else url.searchParams.delete("source");
     const navigation = historySnapshot(snapshot);
     if (url.href !== location.href || JSON.stringify(history.state?.signalLens) !== JSON.stringify(navigation)) {
@@ -84,8 +84,20 @@ export function useWorkspace(sources: Source[]) {
     dispatch(next);
   }
 
+  // Screens get their own history entry, so Back leaves a comparison or a report.
+  function go(patch: Pick<Patch, "screen" | "report" | "comparing">) {
+    const next = { ...state, ...patch };
+    const url = new URL(location.href);
+    url.searchParams.delete("source");
+    if (next.screen !== state.screen || next.report !== state.report) {
+      history.pushState({ signalLens: historySnapshot(next) }, "", url);
+    }
+    setTarget(undefined);
+    dispatch(patch);
+  }
+
   return {
-    state, apply, current, filtered, open, warning, dismiss: () => setWarning(""),
-    target: state.reading && current?.id === target?.id ? target : undefined,
+    go, state, apply, current, filtered, open, warning, dismiss: () => setWarning(""),
+    target: state.screen === "library" && state.reading && current?.id === target?.id ? target : undefined,
   };
 }

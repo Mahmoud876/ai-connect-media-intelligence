@@ -1,5 +1,7 @@
 import { useRef, type KeyboardEvent } from "react";
-import { ArrowDownUp, Bookmark, Check, ListFilter, Search, SearchX, X } from "lucide-react";
+import { ArrowDownUp, Bookmark, Check, GitCompareArrows, ListFilter, Search, SearchX, X } from "lucide-react";
+import { maxSources, minSources } from "@/lib/analysis";
+import { directionOf } from "@/lib/report-labels";
 import type { Source } from "@/lib/source";
 import { languageChoices, orders, searchOrders, toggleGroup, type WorkspaceState } from "@/lib/workspace";
 import { mediaIcons } from "./reader";
@@ -7,7 +9,8 @@ import { ChoiceMenu, dateOf, IconButton, Illustration } from "./ui";
 
 const formats = { Article: "Articles", "Video transcript": "Video transcripts", Document: "Documents" };
 
-export function SourceList({ state, apply, rows, active, open, reset }: {
+export function SourceList({ state, apply, rows, active, open, reset, compare }: {
+  compare: () => void;
   state: WorkspaceState;
   apply: (patch: Partial<WorkspaceState>) => void;
   rows: Source[];
@@ -89,13 +92,18 @@ export function SourceList({ state, apply, rows, active, open, reset }: {
         {selected.length > 0 && (
           <div className="selection flex items-center" role="group" aria-label="Selection actions">
             <span aria-live="polite">{selected.length} selected{count < selected.length && ` · ${count} visible`}</span>
-            <button className="ml-auto" disabled={allSaved} aria-label={allSaved ? "Selection saved" : "Save selected sources"}
+            <button className="ml-auto" onClick={compare} disabled={selected.length < minSources || selected.length > maxSources}
+              title={`Compare ${minSources} to ${maxSources} sources`} aria-label="Compare selected sources">
+              <GitCompareArrows size={14} />Compare
+            </button>
+            <button disabled={allSaved} aria-label={allSaved ? "Selection saved" : "Save selected sources"}
               onClick={() => apply({ saved: [...new Set([...saved, ...selected])] })}>
               {allSaved ? <Check size={14} /> : <Bookmark size={14} />}{allSaved ? "Saved" : "Save"}
             </button>
             <button aria-label="Clear selection" onClick={() => { apply({ selected: [] }); field.current?.focus(); }}>Clear</button>
           </div>
         )}
+        {selected.length > maxSources && <p className="limit">Compare up to {maxSources} sources at a time.</p>}
       </div>
       <div className="min-h-0 overflow-y-auto" ref={list}>
         {rows.map((source, index) => {
@@ -110,7 +118,7 @@ export function SourceList({ state, apply, rows, active, open, reset }: {
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1" lang={source.language}>
-                    <h3 dir="auto">{source.title}</h3>
+                    <h3 dir={directionOf(source.language)}>{source.title}</h3>
                     <div className="outlet"><bdi>{source.publisher}</bdi><span>{source.language.toUpperCase()}</span></div>
                   </div>
                   <Illustration index={source.illustration} />

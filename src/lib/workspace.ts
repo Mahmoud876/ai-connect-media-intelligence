@@ -8,6 +8,8 @@ export const searchOrders = ["Best match", ...orders] as const;
 export const workspaceKey = "signallens.workspace.v1";
 
 const navigation = z.object({
+  screen: z.enum(["library", "compare", "reports"]).catch("library"),
+  report: z.string().max(80).catch(""),
   view: z.enum(["All sources", "Saved", "Selected", ...kinds, ...topics]).catch("All sources"),
   language: z.enum(languageChoices).catch("All languages"),
   query: z.string().max(100).catch(""),
@@ -22,11 +24,13 @@ const ids = z.array(z.string().max(6)).max(1000).catch([]);
 const workspace = navigation.extend({
   saved: ids,
   selected: ids,
+  comparing: ids,
   collapsed: z.boolean().catch(false),
 });
 
 export type WorkspaceState = z.infer<typeof workspace>;
 export type View = WorkspaceState["view"];
+export type Screen = WorkspaceState["screen"];
 export const initialState = workspace.parse({});
 
 export function visibleSources(sources: Source[], state: WorkspaceState) {
@@ -54,6 +58,7 @@ export function restoreWorkspace(raw: string | null, sources: Source[]): Workspa
     const clean = (values: string[]) => [...new Set(values)].filter(id => known.has(id));
     return {
       ...parsed, saved: clean(parsed.saved), selected: clean(parsed.selected),
+      comparing: clean(parsed.comparing),
       active: known.has(parsed.active) ? parsed.active : "",
     };
   } catch {
@@ -64,12 +69,12 @@ export function restoreWorkspace(raw: string | null, sources: Source[]): Workspa
 export function resolveLink(state: WorkspaceState, sources: Source[], id: string | null) {
   if (id === null) return state;
   if (!sources.some(row => row.id === id)) {
-    return { ...state, reading: false, expanded: false };
+    return { ...state, screen: "library" as const, reading: false, expanded: false };
   }
   // A shared link must open even when a local search would hide the source.
   const visible = visibleSources(sources, state).some(row => row.id === id);
   const filters = visible ? {} : { view: "All sources" as const, query: "", language: languageChoices[0] };
-  return { ...state, ...filters, active: id, reading: true };
+  return { ...state, ...filters, screen: "library" as const, active: id, reading: true };
 }
 
 export function historySnapshot(state: WorkspaceState) {

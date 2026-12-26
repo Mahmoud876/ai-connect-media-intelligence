@@ -10,6 +10,7 @@ import { scopedTools } from "@/lib/scoped-tools";
 import { statisticsOutput } from "@/lib/research";
 import { AnswerReferences, CitationLookup } from "./citations";
 import type { PassageTarget } from "@/lib/citations";
+import { createLedger } from "@/lib/turn-evidence";
 import type { Source } from "@/lib/source";
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
@@ -63,6 +64,7 @@ function ResearchPanel({ onEvidence, scope, rows, open, onOpenChange, ...control
   // A fresh panel must not restore a previous session, even with identical IDs.
   const [session] = useState(() => typeof window === "undefined" ? "" :
     crypto.getRandomValues(new Uint32Array(4)).join("-"));
+  const [ledger] = useState(createLedger);
   const [status, setStatus] = useState("Checking sources…");
   const ids = rows.map(row => row.id);
   const bilingual = new Set(rows.map(row => row.language)).size > 1;
@@ -109,7 +111,7 @@ function ResearchPanel({ onEvidence, scope, rows, open, onOpenChange, ...control
       hideLauncher
       title="Research assistant"
       intro={ids.length ? "Ask about the sample library" : empty}
-      renderToolResults={turn => <AnswerReferences turn={turn} rows={rows} navigate={navigate} />}
+      renderToolResults={turn => <AnswerReferences turn={turn} rows={rows} navigate={navigate} ledger={ledger} />}
       footer={
         <div className="scope-controls">
           <ScopePicker {...controls} />

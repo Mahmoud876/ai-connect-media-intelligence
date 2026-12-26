@@ -28,6 +28,11 @@ export function reference({ id, title, publisher, date, kind, topic, language }:
   return { id, title, publisher, date, kind, topic, language };
 }
 
+// The only order the app gives for publications. Dates come from the records, never from a model.
+export function byPublication(a: { date: string; id: string }, b: { date: string; id: string }) {
+  return a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
+}
+
 export function sourceEvidence(source: Source) {
   const details = reference(source);
   if (source.kind === "Video transcript") {

@@ -1,14 +1,18 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, CircleAlert, ScanText } from "lucide-react";
 import type { ChatTurn } from "@tensorpass/aiconnect-react";
-import { checkAnswer, checkReference, formatReference, type Citation, type PassageTarget } from "../lib/citations";
-import { turnEvidence } from "../lib/turn-evidence";
+import {
+  checkAnswer, checkReference, formatReference, mergeReferences, type Citation, type PassageTarget,
+} from "../lib/citations";
+import { byPublication } from "../lib/evidence";
+import { directionOf } from "../lib/report-labels";
+import { createLedger, missingTerms, retrievedBefore, turnEvidence, type Ledger } from "../lib/turn-evidence";
 import type { Source } from "../lib/source";
 
 type Props = { rows: Source[]; navigate: (target: PassageTarget) => void };
 
-function Preview({ citation, navigate, retrieved }: {
-  citation: Citation; navigate: Props["navigate"]; retrieved?: boolean;
+function Preview({ citation, navigate, retrieved, missing = [] }: {
+  citation: Citation; navigate: Props["navigate"]; retrieved?: "now" | "earlier" | "never"; missing?: string[];
 }) {
   if (!citation.valid) return (
     <div className="citation-warning">
@@ -22,33 +26,57 @@ function Preview({ citation, navigate, retrieved }: {
         <span dir="ltr">{formatReference(source.id, passage)}</span><ArrowUpRight size={14} />
       </button>
       <div><bdi lang={source.language}>{source.publisher}</bdi> · {source.date}{quoted && " · Quote matched"}</div>
-      <p dir="auto" lang={source.language}>{passage.text}</p>
+      <p dir={directionOf(source.language)} lang={source.language}>{passage.text}</p>
       {unmatched.map((quote, i) => <div className="citation-warning" key={i}>
         <CircleAlert size={14} /><span>Nearby quotation not found in this passage: <bdi>{quote.slice(0, 90)}</bdi></span>
       </div>)}
-      {retrieved && <div>Retrieved this turn</div>}
-      {retrieved === false && <div className="citation-warning">
-        <CircleAlert size={14} />No matching tool evidence on this turn.
+      {retrieved === "now" && <div>Retrieved this turn</div>}
+      {missing.length > 0 && <div className="citation-warning">
+        <CircleAlert size={14} /><span>Found by a partial match that lacks: <bdi>{missing.join(", ")}</bdi></span>
+      </div>}
+      {retrieved === "earlier" && <div className="citation-warning">
+        <CircleAlert size={14} />Retrieved earlier in this chat, not for this answer.
+      </div>}
+      {retrieved === "never" && <div className="citation-warning">
+        <CircleAlert size={14} />No matching tool evidence on this turn or earlier in this chat.
       </div>}
     </div>
   );
 }
 
-export function AnswerReferences({ turn, rows, navigate }: Props & { turn: ChatTurn }) {
-  const retrieved = useMemo(() => turnEvidence(turn.tools), [turn.tools]);
+export function AnswerReferences({ turn, rows, navigate, ledger: shared }: Props & { turn: ChatTurn; ledger?: Ledger }) {
+  // The SDK hands over one turn at a time. Turns mount in order, so the claimed number is the turn's place.
+  const [ledger] = useState(() => shared ?? createLedger());
+  const [place] = useState(() => ledger.claim());
+  const entries = useSyncExternalStore(ledger.subscribe, ledger.snapshot, ledger.snapshot);
+  useEffect(() => ledger.record(place, turn.tools), [ledger, place, turn.tools]);
+  useEffect(() => () => ledger.drop(place), [ledger, place]);
+  const now = useMemo(() => turnEvidence(turn.tools), [turn.tools]);
+  const missing = useMemo(() => missingTerms(turn.tools), [turn.tools]);
+  const before = useMemo(() => retrievedBefore(entries, place), [entries, place]);
   if (!turn.answer.trim() || turn.blocked) return null;
   if (turn.failed || turn.stopped) return (
     <div className="citations">Incomplete answer. References and claims remain unchecked.</div>
   );
-  const { references, limited } = checkAnswer(turn.answer, rows);
-  const matched = references.filter(row => row.valid && !row.unmatched.length && retrieved(row)).length;
+  const { references: found, limited } = checkAnswer(turn.answer, rows);
+  const references = mergeReferences(found);
+  const retrieved = (row: Citation) => now(row) ? "now" : before(row) ? "earlier" : "never";
+  const count = (when: string) =>
+    references.filter(row => row.valid && !row.unmatched.length && retrieved(row) === when).length;
+  const earlier = count("earlier");
+  const order = [...new Map(references.flatMap(row => row.valid ? [[row.source.id, row.source] as const] : [])).values()]
+    .sort(byPublication);
   return (
     <section className="citations" aria-label="Answer references">
       {references.some(row => row.valid)
-        ? `${matched} of ${references.length} references match a passage retrieved on this turn. Claims remain unverified.`
+        ? `${count("now")} of ${references.length} references match a passage retrieved on this turn. ${
+          earlier ? `${earlier} more ${earlier === 1 ? "matches" : "match"} a passage retrieved earlier in this chat. ` : ""
+        }Claims remain unverified.`
         : "No valid passage citation. Treat this answer as unverified."}
       {references.map((citation, i) =>
-        <Preview key={i} citation={citation} navigate={navigate} retrieved={retrieved(citation)} />)}
+        <Preview key={i} citation={citation} navigate={navigate} retrieved={retrieved(citation)} missing={missing(citation)} />)}
+      {order.length > 1 && <div>Publication order from the source records: {order.map(row =>
+        `${row.id} (${row.date})`).join(", ")}.</div>}
       {limited && <div className="citation-warning">Check limit exceeded. Some text remains unchecked.</div>}
     </section>
   );

@@ -1,10 +1,10 @@
 # SignalLens
 
-SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 4 review build**. It includes an Arabic and English reader, seven read-only MCP tools behind the official TensorPass panel, ranked retrieval and checked citations that open the original passage. All reporting, organizations, people, transcripts and illustrations are fictional.
+SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 5 review build**. It includes an Arabic and English reader, seven read-only MCP tools behind the official TensorPass panel, checked citations that open the original passage, side-by-side source comparison and exportable intelligence reports in both languages. All reporting, organizations, people, transcripts and illustrations are fictional.
 
 ![Source library and reader](docs/screenshots/library.png)
 
-[Checked citations in an answer](docs/screenshots/answer-citations.png) · [Citation lookup](docs/screenshots/citation.png) · [Mobile answer](docs/screenshots/mobile-answer.png) · [Mobile evidence](docs/screenshots/mobile-evidence.png) · [Scoped research](docs/screenshots/scoped-research.png) · [Mobile research](docs/screenshots/mobile-research.png) · [Multi-source selection](docs/screenshots/selection.png) · [Arabic transcript in dark mode](docs/screenshots/arabic-dark.png) · [AI Connect panel](docs/screenshots/assistant.png) · [Mobile reader](docs/screenshots/mobile.png)
+[Source comparison](docs/screenshots/comparison.png) · [Report](docs/screenshots/report.png) · [Arabic report on mobile](docs/screenshots/mobile-report-arabic.png) · [Comparison on mobile](docs/screenshots/mobile-comparison.png) · [Checked citations in an answer](docs/screenshots/answer-citations.png) · [Citation lookup](docs/screenshots/citation.png) · [Mobile answer](docs/screenshots/mobile-answer.png) · [Mobile evidence](docs/screenshots/mobile-evidence.png) · [Scoped research](docs/screenshots/scoped-research.png) · [Mobile research](docs/screenshots/mobile-research.png) · [Multi-source selection](docs/screenshots/selection.png) · [Arabic transcript in dark mode](docs/screenshots/arabic-dark.png) · [AI Connect panel](docs/screenshots/assistant.png) · [Mobile reader](docs/screenshots/mobile.png)
 
 ## Run locally
 
@@ -20,8 +20,8 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000). No database, account or environmen
 Alternatively, with Docker running, use
 
 ```sh
-docker build -t signallens:phase4 .
-docker run --rm -p 127.0.0.1:3000:3000 signallens:phase4
+docker build -t signallens:phase5 .
+docker run --rm -p 127.0.0.1:3000:3000 signallens:phase5
 ```
 
 ## Try a source check
@@ -31,7 +31,27 @@ docker run --rm -p 127.0.0.1:3000:3000 signallens:phase4
 3. Check two or more rows and open **Selected** to review them. Click **Save** to bookmark the selection. The header checkbox selects or deselects all visible rows. It leaves hidden selections alone. **Clear** removes the full selection and keeps saved items.
 4. Open **Ask AI**. When connected, ask “What do sources say about East Market?” Look for the search activity and check any cited IDs in the reader. Search for **سوق الشرق** to check the same reporting from Arabic and English outlets.
 
-The two answer screenshots show **scripted test text**, not model output. Playwright supplies it to the real SDK panel to exercise rendering and navigation.
+The answer, comparison and report screenshots show **scripted test text**, not model output. Playwright supplies it through the real SDK to exercise rendering and navigation.
+
+## Compare sources and write a report
+
+1. **Select** two to six sources with the checkboxes, for example SL-102, SL-105 and SL-108.
+2. **Compare.** Dates, publishers, types and original passages appear side by side, oldest first. This needs no AI account.
+3. Choose English or Arabic, then **Compare with AI**. Your connected account adds each source's key claims, agreements, conflicts and gaps.
+4. **Review the evidence.** Select a reference to open the original passage, then return with the button above the reader.
+5. **Generate report.** This adds the summary, findings, publication timeline, evidence list and source appendix. It uses the analysis you just reviewed, so there is no second AI request.
+6. Rename the report, then **Copy** or **Download** it as Markdown, or **Print** it. The browser's print dialog can save a PDF.
+
+A report is a fixed copy. Changing your selection never alters it. Reports stay in this browser until you delete them or clear its data.
+
+| Label | Meaning |
+| --- | --- |
+| References matched | Every cited passage exists and was retrieved for this report |
+| Check references | A reference failed, was not retrieved or was not checked, quoted words are missing, or the cited sources do not fit the statement. The details follow the label |
+| No supporting passage | The AI gave no valid reference |
+| AI observation, no passage cited | A gap in the coverage, which no single passage can show |
+
+**None of these labels means that a statement is true.** Read the passages before you rely on a report. If the AI's answer is stopped, cut off or malformed, no report can be made from it.
 
 ## Check a citation
 
@@ -42,7 +62,9 @@ The assistant is asked to cite passages as `[SL-101 §2]` for text or `[SL-102 0
 | N of M references match… | The passage exists in scope, a tool returned it on this turn and no nearby quotation conflicts with it |
 | Quote matched | Quoted words appear exactly in the passage |
 | Nearby quotation not found in this passage | Words quoted on the same line are not in the cited passage. They may be altered, or quote something else |
-| No matching tool evidence on this turn | The passage is real, but no tool returned it for this question |
+| Retrieved earlier in this chat, not for this answer | A tool returned the passage for an earlier question. It is counted separately |
+| Found by a partial match that lacks… | Only searches missing these words returned the passage |
+| No matching tool evidence on this turn or earlier in this chat | The passage is real, but no tool returned it in this chat |
 | Invalid reference | Unknown or out-of-scope source, wrong paragraph, time or speaker, altered quotation or unreadable format |
 
 **A matching reference does not prove the claim beside it.** The check locates evidence. It does not judge whether the evidence supports the sentence. Use **Check a citation** in the panel to test a reference by hand without an AI account.
@@ -67,7 +89,7 @@ The scope defaults to the entire library on a new page. Switching modes or chang
 | `get_source` | sourceId | Complete source with paragraphs or transcript turns |
 | `get_transcript` | sourceId | All speaker turns and timestamps for one video |
 | `get_transcript_segment` | sourceId, timestamp, optional context | Exact MM:SS start with up to two neighbors on each side |
-| `compare_sources` | sourceIds, two to six distinct IDs | Parallel evidence, languages and topic overlap |
+| `compare_sources` | sourceIds, two to six distinct IDs | Parallel evidence, languages, topic overlap and publication order |
 | `get_timeline` | Optional query, language and limit | Earliest publications first, up to 16 |
 | `get_statistics` | Empty object | Counts by format, topic and language with contributing records |
 
@@ -77,7 +99,7 @@ The server calculates counts and publication order and returns original text. Th
 
 Open a source and choose **Copy source link** in the reader. For example, [open SL-106 locally](http://127.0.0.1:3000/?source=SL-106) with a server on port 3000. Links contain only the source ID. A recipient needs access to the same app and corpus. A loopback URL points to the recipient’s own computer. **Copy reference** produces plain text, or the passage citation while a cited passage is highlighted.
 
-This browser stores saved IDs, checked IDs, search text, filters, order, open source, reader and navigation preferences locally for this origin. Avoid sensitive search terms on shared machines. There is no cloud or cross-device sync. If storage is blocked, changes remain in memory until reload.
+This browser stores reports, saved IDs, checked IDs, compared IDs, search text, filters, order, open source, reader and navigation preferences locally for this origin. Avoid sensitive search terms on shared machines. There is no cloud or cross-device sync. If storage is blocked, changes remain in memory until reload.
 
 | Key | Action |
 | --- | --- |

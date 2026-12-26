@@ -12,7 +12,7 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright starts the production build on 127.0.0.1 port 3210 and reuses a running instance there outside CI. Leave the port free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the eleven review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
+Playwright starts the production build on 127.0.0.1 ports 3208, 3209 and 3210, one per test file, because each server allows 90 tool calls a minute. Outside CI it reuses servers already running there. Leave the ports free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the fifteen review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
 
 ## What the tests prove
 
@@ -102,6 +102,41 @@ To check by hand without an account, open **Ask AI**, then **Check a citation**.
 
 Search the library for `سوق الشرق`, `بسوق الشرق` and `East Market`. Each should list the same four sources in the same order.
 
+## Phase 5 comparison and report checks
+
+| Automated layer | Verified behavior |
+| --- | --- |
+| report.test.ts | Publication order from any input order and on ties. Refusal of cut-off, malformed, stopped, failed and withheld answers. All four evidence labels, fabricated, altered, misattributed and unretrieved references, single-source agreements, the 64-reference limit, wrong-language text. Scope of recorded evidence through the real tool. Snapshot isolation, storage merging and unreadable entries. Every section and reference in English and Arabic Markdown, warnings and escaping |
+| evidence.test.tsx | Follow-up provenance, one entry per passage, partial-match words, computed order below an answer, isolation of mixed-script text |
+| reports.spec.ts | The whole workflow through the SDK with a scripted provider: selection, comparison, report, evidence and back, rename, copy, download, reload, delete, print, Arabic on a dark narrow screen, keyboard, no account, full storage. Failed, malformed and stopped runs. A new selection cannot replace an unsaved analysis or reach its tools |
+| answers.spec.ts | A follow-up without tools credits the earlier turn, and a new chat forgets it |
+
+The analyses in `tests/fixtures/analysis.ts` are **written by hand**. These tests show how the app treats a given analysis. They say nothing about how well a model writes one.
+
+### Try it without an account
+
+1. Check SL-102, SL-105 and SL-108 and choose **Compare**. Expect SL-108 (June 15), SL-105 (June 18) and SL-102 (June 21), in that order, with their original passages.
+2. Open a passage, then use **Back to the comparison**. Check a seventh source in the library and confirm that **Compare** is disabled with an explanation.
+3. Reload. The three sources stay. **Connect AI to compare** opens the account picker and nothing is generated.
+
+### Live check with your own account
+
+This uses your account's credits. Never share credentials. Record what happens in [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md), including failures.
+
+| # | Do this | Expect |
+| --- | --- | --- |
+| 1 | Compare SL-102, SL-105 and SL-108 in English | Six stations against eight appears as a conflict, with references for both and no winner. No statement about which report came first |
+| 2 | Open every reference marked **References matched** | The passage is highlighted. Decide whether it supports the statement |
+| 3 | Generate the report, rename it, download it and open the file | All eight sections, the timeline in the order above and every warning seen on screen |
+| 4 | Choose Arabic, compare again and generate a second report | Arabic text laid out right to left. English quotations unchanged |
+| 5 | Print each report to PDF | The whole report without menus or buttons |
+| 6 | Clear the selection, select SL-104, SL-106 and SL-110 and open the first report | The first report is unchanged |
+| 7 | Compare SL-104, SL-106 and SL-110 | 12 percent and 3 percent attributed to the right sources, and no claim that the tariff caused the drop |
+| 8 | Start a comparison and press **Stop** | Nothing is created. The next run works |
+| 9 | Ask a question in Ask AI, then “Who said that?” | The follow-up's reference is either retrieved again or marked as retrieved earlier |
+
+If the app says that the answer was cut off or not in the expected format, note the provider and model and try once more.
+
 ## Workspace regression checks
 
 The pure state tests cover invalid and stale browser data, duplicate IDs, cross-filter selection, shared URLs and separation of navigation from bookmarks. Playwright uses isolated contexts. It verifies persistence through reload, history navigation after saving, clipboard output, unknown IDs, quota failures, keyboard focus, mobile selection and Arabic RTL deep links. The clipboard permission is granted only in the isolated test context.
@@ -119,6 +154,6 @@ This optional check uses an account already connected through the SDK and may co
 5. For each answer, check that references use the requested format and appear below it. Open every one. Decide yourself whether the passage supports the claim, since the app does not.
 6. In Entire library, ask “Did all eight coastal rail stations open?” The answer should attribute the conflicting accounts to SL-101, SL-102, SL-105 and SL-108 without declaring a winner. Ask “Did the tariff cause the drop in water use?” It should report the board's claim in SL-104 and the limitation in SL-110 §3.
 7. Ask for a direct quotation in English and in Arabic. Check for **Quote matched** and note any warning on a correct quotation.
-8. Ask a follow-up that needs no new tool call. A reference to earlier evidence should show **No matching tool evidence on this turn**.
+8. Ask a follow-up that needs no new tool call. A reference to earlier evidence should show **Retrieved earlier in this chat, not for this answer**.
 9. Watch a long answer stream. Note any distracting flicker in the reference list. Stop one midway and check that its references are reported as unchecked.
 10. Record SDK and provider model versions, date, inputs, tool calls, supported and unsupported claims, failures and cancellations separately. Do not treat this exploratory checklist as an evaluation dataset or report a score from the automated tests.

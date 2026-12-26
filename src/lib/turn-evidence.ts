@@ -4,7 +4,8 @@ import { compareOutput, segmentOutput, sourceOutput, timelineOutput, transcriptO
 import { searchOutput } from "./search";
 import type { Passage } from "./evidence";
 
-type Result = { id: string; passages: Passage[] };
+type Result = { id: string; passages: Passage[]; unmatchedTerms?: string[] };
+type Tools = ChatTurn["tools"];
 
 // Only accept passage-bearing tool results. Metadata and statistics are not passages.
 function extract({ call, result }: ChatTurn["tools"][number]): Result[] {
@@ -29,10 +30,55 @@ function extract({ call, result }: ChatTurn["tools"][number]): Result[] {
   return [];
 }
 
-export function turnEvidence(tools: ChatTurn["tools"]) {
+function holds(row: Result, citation: Citation) {
+  return citation.valid && row.id === citation.target.id && row.passages.some(p =>
+    locatorOf(p) === citation.target.locator && p.text === citation.passage.text &&
+    (!("speaker" in p) || ("speaker" in citation.passage && p.speaker === citation.passage.speaker)));
+}
+
+export function turnEvidence(tools: Tools) {
   const rows = tools.flatMap(extract);
-  return (citation: Citation) => citation.valid && rows.some(row =>
-    row.id === citation.target.id && row.passages.some(p =>
-      locatorOf(p) === citation.target.locator && p.text === citation.passage.text &&
-      (!("speaker" in p) || ("speaker" in citation.passage && p.speaker === citation.passage.speaker))));
+  return (citation: Citation) => rows.some(row => holds(row, citation));
+}
+
+// The words a search lacked, when nothing but partial matches returned the passage.
+export function missingTerms(tools: Tools) {
+  const rows = tools.flatMap(extract);
+  return (citation: Citation) => {
+    const hits = rows.filter(row => holds(row, citation));
+    return hits.length && hits.every(row => row.unmatchedTerms) ? [...new Set(hits.flatMap(row => row.unmatchedTerms!))] : [];
+  };
+}
+
+// What each turn of the open conversation retrieved, in order. A follow-up may rest on evidence
+// from an earlier turn. It never counts as retrieved for the later answer, and a later turn never
+// vouches for an earlier one.
+export function createLedger() {
+  let entries: ReadonlyMap<number, Tools> = new Map();
+  let next = 0;
+  const listeners = new Set<() => void>();
+  function replace(rows: Iterable<[number, Tools]>) {
+    entries = new Map(rows);
+    listeners.forEach(listener => listener());
+  }
+  return {
+    claim: () => next++,
+    record(id: number, tools: Tools) {
+      if (entries.get(id) !== tools) replace([...entries, [id, tools]]);
+    },
+    drop(id: number) {
+      if (entries.has(id)) replace([...entries].filter(([key]) => key !== id));
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
+    snapshot: () => entries,
+  };
+}
+export type Ledger = ReturnType<typeof createLedger>;
+
+export function retrievedBefore(entries: ReturnType<Ledger["snapshot"]>, id: number) {
+  const checks = [...entries].filter(([key]) => key < id).map(([, tools]) => turnEvidence(tools));
+  return (citation: Citation) => checks.some(check => check(citation));
 }

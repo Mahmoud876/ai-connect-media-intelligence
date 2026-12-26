@@ -75,7 +75,7 @@ On open, the panel discovers the tools and checks get_statistics against the exp
 
 The reader and search tool share the same matcher. `src/lib/entities.ts` groups English and Arabic place and project names without IDs, expected counts or answers. Normalization applies to search keys only. See Phase 4 below. Both literal and alias matches are considered. A multiword fallback needs every significant token across the source fields, or two thirds of them for a labeled partial match. No machine translation, vector search or claim extraction is involved.
 
-`src/lib/evidence.ts` constructs references from original records. Full sources preserve every paragraph (up to 12) or speaker turn (up to 20). Segment lookup requires an exact timestamp. Comparison returns two to six complete records plus deterministic topic overlap and languages. Timeline orders up to 16 publications by date and ID with bounded excerpts. It does not date the reported events. Statistics counts the scoped records and includes each contributing reference, bounded to 64 records. No tool generates narrative conclusions. The model is instructed to treat source content as data, use returned evidence, distinguish conflicts and acknowledge missing information.
+`src/lib/evidence.ts` constructs references from original records. Full sources preserve every paragraph (up to 12) or speaker turn (up to 20). Segment lookup requires an exact timestamp. Comparison returns two to six complete records plus deterministic topic overlap, languages and publication order. Timeline orders up to 16 publications by date and ID with bounded excerpts. It does not date the reported events. Statistics counts the scoped records and includes each contributing reference, bounded to 64 records. No tool generates narrative conclusions. The model is instructed to treat source content as data, use returned evidence, distinguish conflicts and acknowledge missing information.
 
 ## Bounded search context
 
@@ -114,13 +114,46 @@ preview button ─→ open(id, passage) ─→ Reader highlight, scroll and focu
 
 - **Reference** (`src/lib/citations.ts`). The source must be in the active scope. The paragraph number or segment start must exist exactly, and a transcript speaker must match. Nearby times are never substituted. Bare IDs, lookalike hyphens or digits and unclosed brackets are flagged.
 - **Quotation.** A quotation inside the brackets must be verbatim. One touching the reference must also match, apart from a final comma or period inside the quotation marks. Others on the same line produce a warning.
-- **Retrieval** (`src/lib/turn-evidence.ts`). Tool results are parsed with the server's output schemas. The same source, position, text and speaker must appear in a passage returned on this turn. Errors, withheld results and statistics cannot attest to a passage.
+- **Retrieval** (`src/lib/turn-evidence.ts`). Tool results are parsed with the server's output schemas. The same source, position, text and speaker must appear in a passage returned on this turn. A passage from an earlier turn of the same chat is labeled as earlier and counted separately. A later turn never vouches for an earlier answer, and a new chat starts empty. If only partial search matches returned the passage, the missing words are shown. Errors, withheld results and statistics cannot attest to a passage.
 - **Claims.** Every result says that claims remain unverified. Failed or stopped answers show no checked references. Blocked answers show none at all.
 - **Limits.** Up to 32,000 characters and 64 distinct references per answer. That covers every sample passage in a six-source comparison, cited with and without a quotation. Exceeding either is stated.
 
 The panel uses the documented `renderToolResults` and `footer` props of `AiChatPanel`. Navigation goes through `useWorkspace.open`, which adds a history entry when the source changes and leaves checks, saves and the mounted panel alone. The highlighted passage is not stored or added to copied links.
 
 SDK 0.1.27 has two constraints here. It has no hook for rendering parts of the answer text, so references are links below the answer and stay plain inside it. It also does not tell `renderToolResults` whether a turn is still streaming, so a half-written reference can briefly appear as incomplete. An upstream answer-rendering hook and a live flag in `ToolResultsContext` would address both.
+
+## Phase 5 comparison and reports
+
+```text
+selection → comparison (own source list) → useAiChat + scoped McpToolSource → JSON answer
+source records → metadata, passages, order            ↓ parseAnalysis (strict, all or nothing)
+                                  tool results → checkAnalysis (Phase 4 checker, 64-reference limit)
+                                                       ↓
+                       createReport: sources + AI text + retrieved passages, copied once
+                                                       ↓ reportDetails
+                                        preview · print · Markdown · copy
+```
+
+**SDK use.** `useAiChat` is exported and typed by the installed React package 0.1.27. It runs the same tool loop, guards, cancellation and sign-in handling as the panel, and exposes each turn's tool results. It has no response-format option, so the instructions describe a JSON object. The app accepts the object alone or surrounded by a remark or code fence, and never repairs it. An answer that is cut off, malformed, stopped, withheld or failed produces no analysis. A failure after tools have run leaves the turn unmarked, so the hook's error is checked too. A failed retry keeps the last complete analysis.
+
+**Scope.** The comparison holds its own IDs, separate from the checkboxes. Its tool source is created once for those IDs with the Phase 3 scope header. A new set of sources remounts the component, which cancels a running generation and creates a new scope and SDK conversation. Opening a passage only hides the comparison, so the analysis survives. The analysis itself is not stored and is lost on reload. Generate a report to keep it.
+
+**What is deterministic.** Publisher, date, language, type, passages, order, timeline, evidence list, appendix and all counts come from the source records through `byPublication` and `sourceEvidence`. The AI supplies the summary, findings, claims, agreements, conflicts and gaps. Its instructions forbid dates and order, but the app cannot detect such a sentence if a model writes one.
+
+| Label | Rule |
+| --- | --- |
+| References matched | At least one reference, all of them valid and retrieved, and no note below |
+| Check references | Some reference is invalid, unretrieved or beyond the limit, or a note applies |
+| No supporting passage | No valid reference |
+| AI observation, no passage cited | A gap without any reference |
+
+The notes cover quoted words missing from the cited passages, an agreement whose evidence comes from one source, and a claim that cites a source other than the one it is listed under. References written into the text are checked as well. Claims for sources outside the comparison are left out and named. Text mostly in the wrong language gets a warning.
+
+**Storage.** `signallens.reports.v1` holds the reports of this browser. Every write starts from the stored list, so another tab's report survives. Entries that fail the schema are counted, reported and kept. If storage is full or blocked, reports stay usable in the tab with a notice. If the library's copy of a source later differs from the report's, the report says so and keeps its own text.
+
+**Export.** The Markdown file is built from the same derived data as the preview. Generated and source text is escaped. Valid references are written in the exact form the checker accepts. Arabic reports are wrapped in `<div dir="rtl">`, which viewers that strip HTML ignore. Print styles hide the workspace, use light colors and let the report flow over pages.
+
+**Text direction.** App components set direction from the known language of a source or report, not from the first letter, and isolate runs of the other script. The SDK still lays out its own chat answers.
 
 ## Trust and limitations
 

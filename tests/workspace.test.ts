@@ -39,3 +39,14 @@ it("copies only a source ID and keeps selections out of navigation history", () 
   expect(snapshot).not.toHaveProperty("selected");
   expect(snapshot).not.toHaveProperty("saved");
 });
+
+it("restores a comparison of known sources and lets a shared link leave it", () => {
+  const raw = JSON.stringify({ screen: "compare", comparing: ["SL-102", "SL-999", "SL-102", "SL-105"], report: "r1" });
+  const state = restoreWorkspace(raw, library);
+  expect(state).toMatchObject({ screen: "compare", comparing: ["SL-102", "SL-105"], report: "r1" });
+  expect(resolveLink(state, library, "SL-101")).toMatchObject({ screen: "library", active: "SL-101", comparing: ["SL-102", "SL-105"] });
+  expect(resolveLink(state, library, "SL-999").screen).toBe("library");
+  expect(resolveLink(state, library, null).screen).toBe("compare");
+  expect(historySnapshot(state)).toMatchObject({ screen: "compare", report: "r1" });
+  expect(historySnapshot(state)).not.toHaveProperty("comparing");
+});

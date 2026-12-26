@@ -1,8 +1,34 @@
 # SignalLens progress
 
-**Phase 4 complete, awaiting independent review.** Updated 26 December 2026. Phase 5 has not started.
+**Phase 5 complete, awaiting independent review.** Updated 26 December 2026. Phase 6 has not started.
 
-## Phase 4 · evidence and citations
+## Phase 5 · comparison and reports
+
+Two to six sources can be compared side by side. Metadata, passages and publication order come from the records. The connected AI account adds claims, agreements, conflicts and gaps through the official SDK, and the app checks every reference. The reviewed analysis becomes a fixed report in English or Arabic that can be renamed, copied, downloaded as Markdown, printed or deleted. See the [comparison](docs/screenshots/comparison.png), [report](docs/screenshots/report.png) and [Arabic report](docs/screenshots/mobile-report-arabic.png). All three contain scripted test text, not model output.
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint | Passed with zero warnings allowed |
+| npm run typecheck | Passed next typegen and strict tsc |
+| npm test | 163 passed across eight Vitest files |
+| npm run build | Production build passed, static workspace and dynamic MCP route |
+| Playwright | 27 passed in Chromium. Eleven use a scripted provider through the SDK |
+| Fault injection | 18 deliberate breaks of order, evidence, snapshot, export, storage and follow-up code. Each makes at least one unit test fail. Run by hand, not part of npm test |
+| Docker | Built on Node 22 Alpine with an unchanged Dockerfile. All 27 browser tests passed against the container. In a single run 4 of them hit the limit of 90 calls a minute, and passed when run again separately. The Playwright setup now gives each test file its own server |
+| Live provider | **Not run for Phase 5.** The steps are in [TESTING.md](TESTING.md#live-check-with-your-own-account) |
+
+Fault injection first missed the export's list of failed references, so a test was added. Visual review found that **Compare again** discarded a finished analysis before the new run succeeded. A failed retry now keeps it, with a browser test.
+
+Known limits:
+
+- No label judges whether a passage supports a statement. An agreement that names one source too many, or a sentence about which report came first, is not detected.
+- Models differ in how well they follow the JSON format. A malformed answer is refused whole and the run must be repeated.
+- The analysis is lost on reload until a report is generated. Reports live in one browser, with no sync.
+- Only the report title can be edited.
+- A comparison holds six sources at most, and the 64-reference limit applies to the whole report.
+- Statuses and headings follow the report language. Buttons and menus are in English.
+
+## Phase 4 · approved
 
 Search now ranks by named match tiers and handles more Arabic spellings and prefixes. References in an answer are checked for scope, position, speaker, quotation and retrieval on that turn, then open the highlighted passage in the reader. See [checked citations](docs/screenshots/answer-citations.png), [citation lookup](docs/screenshots/citation.png), [mobile answer](docs/screenshots/mobile-answer.png) and [mobile evidence](docs/screenshots/mobile-evidence.png). The two answer images contain scripted test text, not model output. Methods are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -38,7 +64,7 @@ Known limits:
 - Claims are never judged. An unsupported claim beside a genuine reference is shown with its passage and the notice that claims remain unverified.
 - Statements and quotations on a line with no reference, block quotes and single-quoted text are not checked.
 - A quotation followed by several references is checked against the first.
-- Only this turn's tool results count as retrieved. A follow-up citing earlier evidence is flagged.
+- Only this turn's tool results count as retrieved. Since Phase 5, evidence from an earlier turn is labeled and counted separately.
 - References are links below the answer, not inside it, and can briefly show as incomplete while streaming. Both follow from SDK 0.1.27.
 - Search has no morphological analysis, so “use” does not match “used”. Partial matches soften this for the model's tools. The library search box still needs every significant term.
 
@@ -101,8 +127,8 @@ Local Windows environment with Node 24.18.0 and npm 11.16.0. See [TESTING.md](TE
 
 The [decision record](DECISIONS.md) covers the single TypeScript service, browser-owned session, JSON MCP transport, local quota and licensing. ESLint 9 is deprecated but compatible with the installed Next plugins. The SDK logs an expected warning without a site key. SDK connection, streaming and cancellation against real providers remain unverified. The deterministic SDK test uses a scripted session only in the test suite.
 
-The fixtures are public and bundled. State is local to this browser and origin, including search text. Concurrent tabs use last-write-wins. Share links open individual sources on the same app. They do not transfer a workspace. Search is lexical with up to five passages per result and six curated alias groups. Full-record tools preserve all passages within the schema limits. Scope filters public evidence and cannot authorize access to private content. Chat resets on scope changes or reload. Automated claim verification, a dedicated comparison workspace, reports, live evaluations and production access controls remain pending. The 90-request window is shared within each process.
+The fixtures are public and bundled. State is local to this browser and origin, including search text. Concurrent tabs use last-write-wins. Share links open individual sources on the same app. They do not transfer a workspace. Search is lexical with up to five passages per result and six curated alias groups. Full-record tools preserve all passages within the schema limits. Scope filters public evidence and cannot authorize access to private content. Chat resets on scope changes or reload. Automated claim verification, live evaluations and production access controls remain pending. The 90-request window is shared within each process.
 
 ## Next steps
 
-Reviewers can use the account-free MCP check, use Check a citation, inspect the sample discrepancies and optionally run the separate live checklist. Stop for independent review. [Phase 5](ROADMAP.md) remains pending approval.
+Reviewers can follow the account-free steps and the live check in [TESTING.md](TESTING.md#phase-5-comparison-and-report-checks). Stop for independent review. [Phase 6](ROADMAP.md) remains pending approval.

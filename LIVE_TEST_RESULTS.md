@@ -51,6 +51,18 @@ The results above come from commit d744cc5. These changes were made afterwards a
 | Comparison exceeded 16 references (test 10) | Limit raised to 64 | Test 10 without Stop | Passed. The reference list ended without the limit warning, and the visible references were retrieved with no warnings. The summary count and most of the answer were not visible |
 | Searches missing one word found nothing (tests 5 and 6) | Partial matches are returned with the missing words named | Test 6 | Passed on the visible part. “water demand tariff” returned SL-110 as a partial match without “demand”, and the model read it. SL-115 also appeared but has little to do with the tariff, and the model did not open it. The answer said the library does not show that the tariff caused the drop. Its reference list was not visible |
 
+## Phase 5 changes for these findings
+
+Checked by automated tests only. **No live provider has been used with Phase 5 yet.** The steps are in [TESTING.md](TESTING.md#live-check-with-your-own-account).
+
+| Finding | Change |
+| --- | --- |
+| Wrong publication order (test 5) | `compare_sources` returns the computed order, the instructions forbid working it out, and the app lists the order below answers that cite several sources. Reports build their timeline from the records |
+| Agreement overstated (test 10) | In comparisons and reports, an agreement whose evidence comes from one source is flagged. An agreement that names one source too many is not detected |
+| Follow-up references flagged as if never retrieved (test 10) | They are now marked as retrieved earlier in this chat and counted separately |
+| One passage listed twice (test 3) | Citations of one passage with and without a quotation share an entry. One with a warning stays separate |
+| English text laid out right to left (test 2) | App components set the direction from the known language. The SDK's own chat answers are unchanged |
+
 ## Failures and diagnosis
 
 - Display: an English paragraph that begins with an Arabic outlet name was laid out right to left (test 2, SL-108 paragraph). The SDK sets the direction of its own answer text. No content was lost.

@@ -322,7 +322,7 @@ test("restores language, order, sidebar and focus preferences without stale filt
 test("a mobile shared link opens the Arabic reader with keyboard return to the list", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/?source=SL-106");
-  await expect(page.locator("article [dir=rtl]")).toBeVisible();
+  await expect(page.locator("article .body-text[dir=rtl]")).toBeVisible();
   await page.getByRole("button", { name: "Add to selection" }).click();
   await page.getByRole("button", { name: "Back to sources" }).click();
   await expect(page.getByRole("checkbox", { name: /Select SL-106/ })).toBeChecked();

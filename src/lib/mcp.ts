@@ -52,7 +52,7 @@ export function createServer(sources: Source[]) {
     "Read an exact MM:SS start within a video by sourceId with optional adjacent turns. Never rounds to a nearby timestamp.",
     segmentInput, segmentOutput, input => segmentAt(sources, input));
   register("compare_sources", "Compare sources",
-    "Retrieve two to six distinct sources side by side in request order, with languages and topic overlap. Use the original passages to assess agreements and contradictions.",
+    "Retrieve two to six distinct sources side by side in request order, with languages, topic overlap and publicationOrder, oldest first. Use the original passages to assess agreements and contradictions.",
     compareInput, compareOutput, ({ sourceIds }) => compare(sources, sourceIds));
   register("get_timeline", "Build publication timeline",
     "List up to 16 matching publications oldest first with context, optionally filtering by keywords and language. A partial_terms entry lacks the words in unmatchedTerms. Dates indicate publication, not when reported events occurred.",

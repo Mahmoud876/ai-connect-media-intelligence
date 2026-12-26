@@ -2,6 +2,7 @@ import { ArrowLeft, Bookmark, Check, Copy, FileText, Link2, Maximize2, Minimize2
 import { useEffect, useRef, useState } from "react";
 import { formatReference, locatorOf, type PassageTarget } from "@/lib/citations";
 import { sourceEvidence } from "@/lib/evidence";
+import { directionOf } from "@/lib/report-labels";
 import type { Source } from "@/lib/source";
 import { sourceLink } from "@/lib/workspace";
 import { dateOf, IconButton, Illustration } from "./ui";
@@ -56,7 +57,7 @@ export function Reader({ target, source, saved, save, selected, select, expanded
       <div className="min-h-0 overflow-y-auto">
         <article>
           <div className="topic">{source.topic}<span className="sample-label"> · Synthetic source</span></div>
-          <h1 dir="auto" lang={source.language}>{source.title}</h1>
+          <h1 dir={directionOf(source.language)} lang={source.language}>{source.title}</h1>
           <div className="byline flex flex-wrap items-center gap-x-3 gap-y-1">
             <bdi lang={source.language}>{source.publisher}</bdi><span>·</span>
             <time dateTime={source.date}>{dateOf(source, true)}</time><span>·</span>

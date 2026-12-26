@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { metadata, evidence, reference, sourceEvidence, sourceId, timestamp, transcript, transcriptPassage } from "./evidence";
+import { byPublication, metadata, evidence, reference, sourceEvidence, sourceId, timestamp, transcript, transcriptPassage } from "./evidence";
 import { matchSource, searchInput, searchOutput } from "./search";
 import { kinds, languages, topics, type Source } from "./source";
 
@@ -32,6 +32,7 @@ export const segmentOutput = z.strictObject({
 export const compareOutput = z.strictObject({
   synthetic, sources: z.array(evidence).min(2).max(6),
   sameTopic: z.boolean(), languages: z.array(z.enum(languages)).min(1).max(languages.length),
+  publicationOrder: z.array(metadata.pick({ id: true, date: true })).min(2).max(6),
 });
 export const timelineOutput = z.strictObject({
   synthetic, basis: z.literal("publication_date"),
@@ -78,6 +79,7 @@ export function compare(sources: Source[], ids: string[]) {
     synthetic: true, sources: rows,
     sameTopic: rows.every(row => row.topic === rows[0].topic),
     languages: [...new Set(rows.map(row => row.language))],
+    publicationOrder: rows.map(({ id, date }) => ({ id, date })).sort(byPublication),
   };
 }
 
@@ -86,7 +88,7 @@ export function timeline(sources: Source[], { query, language, limit = 16 }: z.i
     if (language && language !== source.language) return [];
     const hit = matchSource(source, query ?? source.id);
     return hit ? [hit] : [];
-  }).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  }).sort(byPublication);
   return {
     synthetic: true, basis: "publication_date", total: matches.length,
     truncated: matches.length > limit, entries: matches.slice(0, limit),

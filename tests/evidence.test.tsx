@@ -4,11 +4,12 @@ import type { ChatTurn } from "@tensorpass/aiconnect-react";
 import { AnswerReferences } from "../src/components/citations";
 import { checkAnswer, checkReference, formatReference } from "../src/lib/citations";
 import { sourceEvidence } from "../src/lib/evidence";
+import { mixedRuns } from "../src/components/ui";
 import { library } from "../src/lib/library";
 import { searchSources } from "../src/lib/search";
 import { scopedTools } from "../src/lib/scoped-tools";
 import { scopeValue } from "../src/lib/scope";
-import { turnEvidence } from "../src/lib/turn-evidence";
+import { createLedger, retrievedBefore, turnEvidence } from "../src/lib/turn-evidence";
 import { initialState, visibleSources } from "../src/lib/workspace";
 import { POST } from "../src/app/api/mcp/route";
 import { conflict, finding, hostile, invalid, question, unsupported, variants } from "./fixtures/evidence";
@@ -277,4 +278,54 @@ it("checks scoped TensorPass results for actual passage provenance, excluding me
       expect(turnEvidence([{ call, result: altered }])(citation)).toBe(false);
     }
   }
+});
+
+describe("findings from live testing", () => {
+  const read = (id: string) => ({ call: { name: "get_source", id, arguments: { sourceId: id } },
+    result: JSON.stringify({ synthetic: true, source: sourceEvidence(library.find(row => row.id === id)!) }) });
+
+  it("lists a passage once when it is cited with and without a quotation", () => {
+    const markup = render('First [SL-108 §1].\n\nThen “ست محطات فقط” [SL-108 §1].', [read("SL-108")]);
+    expect(markup.match(/<button/g)).toHaveLength(1);
+    expect(markup).toContain("Quote matched");
+    expect(markup).toContain("1 of 1 references match");
+    // A repeated citation with a wrong quotation keeps its own entry and warning.
+    const mixed = render('First [SL-108 §1].\n\nThen "eight" was said there [SL-108 §1].', [read("SL-108")]);
+    expect(mixed.match(/<button/g)).toHaveLength(2);
+    expect(mixed).toContain("Nearby quotation not found");
+    expect(mixed).toContain("1 of 2 references match");
+  });
+
+  it("attributes follow-up evidence to earlier turns only, and forgets a closed conversation", () => {
+    const ledger = createLedger();
+    const [first, second, third] = [ledger.claim(), ledger.claim(), ledger.claim()];
+    ledger.record(first, [read("SL-101")]);
+    ledger.record(third, [read("SL-105")]);
+    const seen = (id: number, ref: string) => retrievedBefore(ledger.snapshot(), id)(checkReference(ref, library));
+    expect(seen(second, "[SL-101 §1]")).toBe(true);
+    expect(seen(second, "[SL-105 §1]")).toBe(false);
+    expect(seen(first, "[SL-101 §1]")).toBe(false);
+    ledger.drop(first);
+    expect(seen(second, "[SL-101 §1]")).toBe(false);
+  });
+
+  it("keeps the missing words of a partial match visible beside the reference", () => {
+    const call = { name: "search_sources", id: "s", arguments: { query: "water use tariff" } };
+    const partial = { call, result: JSON.stringify(find("water use tariff")) };
+    expect(render("[SL-110 §3]", [partial])).toContain("Found by a partial match that lacks: <bdi>use</bdi>");
+    expect(render("[SL-110 §3]", [partial, read("SL-110")])).not.toContain("partial match");
+  });
+
+  it("shows a computed publication order when an answer cites several sources", () => {
+    expect(render("[SL-105 §1] [SL-102 00:12 | Nadia Saleh] [SL-108 §1]"))
+      .toMatch(/Publication order.*SL-108.*2026-06-15.*SL-105.*2026-06-18.*SL-102.*2026-06-21/);
+    expect(render("[SL-105 §1] [SL-105 §2]")).not.toContain("Publication order");
+  });
+
+  it("isolates runs of the other script without changing the text", () => {
+    const english = "أخبار المرسى 15 June: six stations (سوق الشرق).";
+    expect(mixedRuns(english, "en").map(run => run.join("")).join("")).toBe(english);
+    expect(mixedRuns(english, "en").filter(run => run[1]).map(run => run[1])).toEqual(["أخبار المرسى", "سوق الشرق"]);
+    expect(mixedRuns("أفادت Bayline TV بذلك.", "ar").filter(run => run[1]).map(run => run[1])).toEqual(["Bayline TV"]);
+  });
 });
