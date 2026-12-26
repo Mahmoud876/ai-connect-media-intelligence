@@ -13,3 +13,12 @@
 | Synthetic fixtures with durable IDs | Keep conflicting claims intact and retain original timestamps. All thumbnails and covers are generated illustrations. There is no underlying video playback. |
 | MIT for original code | Keep reuse straightforward. Third-party licenses and notices remain separate. |
 | ESLint 9.39.5 for now | Several React and import plugins in the Next configuration exclude ESLint 10. Version 9 emits a deprecation warning. Revisit when compatible tooling is available. |
+
+## 2026-12-26 · Phase 1.1 and Phase 2
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Bounded lexical context | Return up to five passages per source. Preserve the original excerpt for compatibility. Neighbors keep questions and answers together on the fixtures. Longer material can still be truncated. |
+| Separate reading, selection and bookmarks | Opening a source leaves checks intact. A selection may cross filters. Saving unions checked IDs into bookmarks, and clearing the selection does not undo that save. |
+| Versioned browser storage | Retain workspace state on reload without user accounts or a persistence backend. This stores search text locally and offers no cross-device sync. |
+| Source IDs in URLs | Share the current item independently of local searches. Browser history stores navigation only. UI selection does not constrain TensorPass search in this milestone. |

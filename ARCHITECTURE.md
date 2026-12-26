@@ -28,7 +28,14 @@ src/lib/sources.json → collectionSchema → server page → Workspace + Reader
                                            visitor's account / provider
 ```
 
-The server page passes the validated public collection to the browser. A shared lexical matcher handles case, Unicode normalization and Arabic vocalization in both environments. The reader displays original strings with React text rendering, language metadata and directionality. Native browser state holds search, filters, current source and temporary saved IDs. The only persisted app preference is the theme. SDK-managed chat and sign-in state have separate lifetimes.
+The server page passes the validated public collection to the browser. A shared lexical matcher handles case, Unicode normalization and Arabic vocalization in both environments. The reader displays original strings with React text rendering, language metadata and directionality. The workspace stores local preferences separately from SDK-managed chat and sign-in state.
+
+## Phase 2 navigation and storage
+
+- `src/lib/workspace.ts` holds the schema and pure filtering, link and selection helpers. `active` is a single reader target. `selected` is a working set independent of `saved`. Selecting visible rows preserves hidden checks. Bulk save is a set union. Clearing a selection never removes bookmarks.
+- `useWorkspace` hydrates after server rendering and gates writes until restoration. The versioned localStorage entry `signallens.workspace.v1` includes filter text, so treat it as local browsing data. Schema recovery handles corrupt preferences. Restored IDs are deduplicated and checked against the corpus. Storage failures keep the React state usable with a notice. Concurrent tabs use last-write-wins.
+- Direct links use `?source=SL-106`. The target wins over conflicting local filters. Unknown IDs show a notice and are removed from the URL. Explicit opens push a history entry. Other navigation updates the current entry. Back and Forward restore navigation without rolling back saved or checked IDs. Copying a link strips unrelated parameters and fragments.
+- Keyboard navigation uses native buttons and checkboxes. In narrow views opening a source moves focus to the reader and the back control restores list focus. The SDK remains mounted across view changes and searches the entire library. No new tool, account or server-side store is involved.
 
 The interactive boundary is in `src/components`. Inter is served locally. Tailwind utilities handle alignment and sizing, while CSS variables define surfaces, text, controls and TensorPass theme tokens. Local UI wrappers compose Radix dialogs, menus and tooltips. The screenshot set covers responsive changes to the navigation and reader.
 

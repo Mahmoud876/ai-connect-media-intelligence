@@ -1,33 +1,39 @@
-import { ArrowLeft, Bookmark, Check, Copy, FileText, Maximize2, Minimize2, Newspaper, Video } from "lucide-react";
+import { ArrowLeft, Bookmark, Check, Copy, FileText, Link2, Maximize2, Minimize2, Newspaper, Square, SquareCheck, Video } from "lucide-react";
 import { useState } from "react";
 import type { Source } from "@/lib/source";
+import { sourceLink } from "@/lib/workspace";
 import { dateOf, IconButton, Illustration } from "./ui";
 
 export const mediaIcons = { Article: Newspaper, "Video transcript": Video, Document: FileText };
 
-export function Reader({ source, saved, save, expanded, expand, back }: {
+export function Reader({ source, saved, save, selected, select, expanded, expand, back }: {
+  selected: boolean; select: () => void;
   source: Source; saved: boolean; save: () => void; expanded: boolean; expand: () => void; back: () => void;
 }) {
   const [copy, setCopy] = useState("");
   const Icon = mediaIcons[source.kind];
-  async function copyReference() {
+  async function copySource(link: boolean) {
     try {
-      await navigator.clipboard.writeText(`[${source.id}] ${source.title} — ${source.publisher}, ${source.date} (synthetic)`);
-      setCopy("Reference copied");
+      const reference = `[${source.id}] ${source.title} — ${source.publisher}, ${source.date} (synthetic)`;
+      await navigator.clipboard.writeText(link ? sourceLink(location.href, source.id) : reference);
+      setCopy(link ? "Link copied" : "Reference copied");
     } catch {
       setCopy("Clipboard unavailable");
     }
     window.setTimeout(() => setCopy(""), 2000);
   }
   return (
-    <section className="reader flex min-w-0 flex-1 flex-col" aria-label="Source reader">
+    <section className="reader flex min-w-0 flex-1 flex-col" aria-label="Source reader" tabIndex={-1}>
       <div className="reader-bar flex items-center">
         <IconButton label="Back to sources" icon={ArrowLeft} onClick={back} className="back" />
-        <Icon size={16} /><span>{source.kind}</span><span className="slash">/</span><span>{source.id}</span>
+        <Icon size={16} /><span className="kind">{source.kind}</span><span className="slash">/</span><span>{source.id}</span>
         <div className="ml-auto flex items-center gap-1">
+          <IconButton label={selected ? "Remove from selection" : "Add to selection"}
+            icon={selected ? SquareCheck : Square} aria-pressed={selected} onClick={select} className={selected ? "active" : ""} />
           <IconButton label={saved ? "Remove from saved" : "Save source"} icon={Bookmark} onClick={save}
             aria-pressed={saved} className={saved ? "bookmarked" : ""} />
-          <IconButton label="Copy reference" icon={copy === "Reference copied" ? Check : Copy} onClick={copyReference} />
+          <IconButton label="Copy reference" icon={copy === "Reference copied" ? Check : Copy} onClick={() => copySource(false)} />
+          <IconButton label="Copy source link" icon={copy === "Link copied" ? Check : Link2} onClick={() => copySource(true)} />
           <IconButton label={expanded ? "Exit focus mode" : "Expand reader"} icon={expanded ? Minimize2 : Maximize2}
             className="expand" onClick={expand} />
         </div>

@@ -3,6 +3,7 @@ import { McpToolSource } from "@tensorpass/aiconnect";
 
 async function capture(page: Page, name: string) {
   if (process.env.CAPTURE) {
+    await expect(page.getByText("Checking AI…")).toBeHidden();
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `docs/screenshots/${name}.png`, animations: "disabled" });
   }
@@ -84,4 +85,116 @@ test("TensorPass client discovers and calls the running endpoint", async ({ base
   expect((await source.listTools()).map(tool => tool.name)).toEqual(["search_sources"]);
   const result = await source.callTool("search_sources", { query: "توقفت" });
   expect(JSON.stringify(result)).toContain("SL-108");
+});
+
+test("selection spans filters, saves in bulk and survives reload", async ({ page }) => {
+  const check = (id: string) => page.getByRole("checkbox", { name: new RegExp("Select " + id) });
+  await check("SL-101").check();
+  await page.getByRole("button", { name: "Video transcripts 5" }).click();
+  await page.getByRole("checkbox", { name: "Select all visible sources" }).check();
+  await expect(page.getByText("6 selected · 5 visible")).toBeVisible();
+  await page.getByRole("button", { name: "Save selected sources" }).click();
+  await page.getByRole("button", { name: "Selected 6" }).click();
+  // Removing a checkbox from this filtered view unmounts it immediately.
+  await check("SL-115").click();
+  await expect(check("SL-115")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Selected 5" })).toBeVisible();
+  await page.getByRole("button", { name: /Inside the first week/ }).click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Selected", exact: true })).toBeVisible();
+  await expect(page.getByText("SL-102")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Saved 6" })).toBeVisible();
+  await expect(check("SL-102")).toBeChecked();
+  await expect(check("SL-115")).toHaveCount(0);
+  await capture(page, "selection");
+  await page.getByRole("button", { name: "Clear selection" }).click();
+  await expect(page.getByText("Use the checkboxes to select sources.")).toBeVisible();
+  await page.getByRole("button", { name: "Saved 6" }).click();
+  await expect(check("SL-115")).not.toBeChecked();
+});
+
+test("copy a clean link, restore the reader on Back and Forward and handle missing IDs", async ({ page, context, baseURL }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: /Inside the first week/ }).click();
+  await expect(page).toHaveURL(/source=SL-102/);
+  await page.getByRole("button", { name: /Water board reports/ }).click();
+  await page.getByRole("button", { name: "Save source" }).click();
+  await page.goBack();
+  await expect(page.getByText("SL-102")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Saved 1" })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByText("SL-104")).toBeVisible();
+  await page.getByRole("button", { name: "Copy source link" }).click();
+  await expect(page.getByText("Link copied")).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toBe(`${baseURL}/?source=SL-104`);
+  await page.getByPlaceholder("Search sources…").fill("SL-106");
+  await page.reload();
+  await expect(page.getByPlaceholder("Search sources…")).toHaveValue("SL-106");
+  await page.goto(link);
+  await expect(page.getByText("SL-104")).toBeVisible();
+  await page.goto("/?source=SL-999");
+  await expect(page.getByText(/Source not found/)).toBeVisible();
+  await expect(page).toHaveURL("/");
+});
+
+test("keyboard search, list movement, selection and focus mode", async ({ page }) => {
+  await page.keyboard.press("/");
+  await page.keyboard.insertText("East Market");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  const entry = page.getByRole("button", { name: /Inside the first week/ });
+  await expect(entry).toBeFocused();
+  await page.keyboard.press("x");
+  await expect(page.getByRole("checkbox", { name: /Select SL-102/ })).toBeChecked();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("SL-102")).toBeVisible();
+  await page.getByRole("button", { name: "Expand reader" }).click();
+  await page.keyboard.press("Escape");
+  await expect(entry).toBeFocused();
+});
+
+test("storage failures keep the workspace usable", async ({ page }) => {
+  await page.addInitScript(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "signallens.workspace.v1") throw new DOMException("Quota exceeded", "QuotaExceededError");
+      write.call(this, key, value);
+    };
+  });
+  await page.reload();
+  await expect(page.getByText(/Storage unavailable/)).toBeVisible();
+  await page.getByRole("button", { name: "Save source" }).click();
+  await expect(page.getByRole("button", { name: "Saved 1" })).toBeVisible();
+});
+
+test("restores language, order, sidebar and focus preferences without stale filters on a shared link", async ({ page }) => {
+  await page.getByRole("button", { name: "Hide navigation" }).click();
+  await page.getByRole("button", { name: "Filter by language" }).click();
+  await page.getByRole("menuitemradio", { name: "Arabic" }).click();
+  await page.getByRole("button", { name: "Sort sources" }).click();
+  await page.getByRole("menuitemradio", { name: "Oldest first" }).click();
+  await page.getByRole("button", { name: "Expand reader" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Exit focus mode" })).toBeVisible();
+  await expect(page.getByText("SL-116")).toBeVisible();
+  await page.getByRole("button", { name: "Exit focus mode" }).click();
+  await expect(page.getByRole("button", { name: "Show navigation" })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /Select SL-/ })).toHaveCount(5);
+  await page.goto("/?source=SL-101");
+  await expect(page.getByText("SL-101")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /Select SL-/ })).toHaveCount(16);
+});
+
+test("a mobile shared link opens the Arabic reader with keyboard return to the list", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/?source=SL-106");
+  await expect(page.locator("article [dir=rtl]")).toBeVisible();
+  await page.getByRole("button", { name: "Add to selection" }).click();
+  await page.getByRole("button", { name: "Back to sources" }).click();
+  await expect(page.getByRole("checkbox", { name: /Select SL-106/ })).toBeChecked();
+  await expect(page.getByRole("button", { name: /قياس استهلاك/ })).toBeFocused();
+  await page.getByRole("checkbox", { name: /Select SL-101/ }).check();
+  await expect(page.getByText("2 selected")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.body.scrollWidth)).toBe(320);
 });

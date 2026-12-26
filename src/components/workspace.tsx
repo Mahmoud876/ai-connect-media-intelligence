@@ -3,25 +3,23 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import {
-  ArrowDownUp, Bookmark, ChevronRight, CircleHelp, Database, Droplets, Library, ListFilter,
-  Menu, Moon, PanelLeft, Search, SearchX, Sun, TrainFront, X, type LucideIcon,
+  Bookmark, ChevronRight, CircleHelp, Database, Droplets, Library, ListChecks,
+  Menu, Moon, PanelLeft, Sun, TrainFront, X, type LucideIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { kinds, topics, type Source } from "@/lib/source";
-import { matchSource } from "@/lib/search";
+import { toggleGroup, type View } from "@/lib/workspace";
 import { Assistant, AssistantProvider } from "./assistant";
 import { Reader, mediaIcons } from "./reader";
-import { ChoiceMenu, dateOf, IconButton, Illustration } from "./ui";
+import { SourceList } from "./source-list";
+import { IconButton } from "./ui";
+import { useWorkspace } from "./use-workspace";
 
 const topicIcons = { "Coastal rail": TrainFront, "Solar energy": Sun, "Water supply": Droplets };
 const formats = { Article: "Articles", "Video transcript": "Video transcripts", Document: "Documents" };
-const languages = ["All languages", "English", "Arabic"] as const;
-const orders = ["Newest first", "Oldest first"] as const;
-type View = "All sources" | "Saved" | Source["kind"] | Source["topic"];
-
-function Navigation({ sources, view, choose, saved }: {
-  sources: Source[]; view: View; choose: (next: View) => void; saved: string[];
+function Navigation({ sources, view, choose, saved, selected }: {
+  sources: Source[]; view: View; choose: (next: View) => void; saved: string[]; selected: string[];
 }) {
   const { resolvedTheme, setTheme } = useTheme();
   function item(key: View, Icon: LucideIcon, count?: number, label: string = key) {
@@ -36,6 +34,7 @@ function Navigation({ sources, view, choose, saved }: {
       <h2>Library</h2>
       {item("All sources", Library, sources.length)}
       {item("Saved", Bookmark, saved.length)}
+      {item("Selected", ListChecks, selected.length)}
       <h2>Source type</h2>
       {kinds.map(kind => item(kind, mediaIcons[kind], sources.filter(row => row.kind === kind).length, formats[kind]))}
       <h2>Topics</h2>
@@ -53,7 +52,8 @@ function Navigation({ sources, view, choose, saved }: {
             <Dialog.Content className="guide">
               <Dialog.Title>Workspace guide</Dialog.Title>
               <Dialog.Description>All reporting, outlets and illustrations here are fictional.</Dialog.Description>
-              <p>Press <kbd>/</kbd> to search within a view by keyword or source ID. Save sources for this page session or copy a reference from the reader.</p>
+              <p>Press <kbd>/</kbd> to search within a view by keyword or source ID. Use ↑ and ↓ to move between sources, <kbd>Enter</kbd> to open one and <kbd>X</kbd> to toggle its checkbox. Press <kbd>Esc</kbd> to leave the reader or clear a search.</p>
+              <p>Checked sources stay selected across filters. Save the selection or open Selected to review it. This browser remembers your workspace. Copy a source link to share just that item.</p>
               <p>Ask AI searches the whole library using TensorPass AI Connect. Your provider receives your questions and tool results. Avoid sensitive information and check claims against the source IDs.</p>
               <Dialog.Close className="ask">Got it</Dialog.Close>
             </Dialog.Content>
@@ -65,54 +65,48 @@ function Navigation({ sources, view, choose, saved }: {
 }
 
 export function Workspace({ sources }: { sources: Source[] }) {
-  const [view, setView] = useState<View>("All sources");
-  const [query, setQuery] = useState("");
-  const [language, setLanguage] = useState<typeof languages[number]>("All languages");
-  const [order, setOrder] = useState<typeof orders[number]>("Newest first");
-  const [saved, setSaved] = useState<string[]>([]);
-  const [selected, setSelected] = useState("");
-  const [collapsed, setCollapsed] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const [reading, setReading] = useState(false);
+  const { state, apply, current, filtered, open, warning, dismiss } = useWorkspace(sources);
+  const { view, saved, selected, collapsed, expanded, reading } = state;
   const [drawer, setDrawer] = useState(false);
-  const field = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const filtered = sources.filter(source =>
-    (view === "All sources" || view === source.kind || view === source.topic ||
-      (view === "Saved" && saved.includes(source.id))) &&
-    (language === "All languages" || source.language === (language === "Arabic" ? "ar" : "en")) &&
-    (!query || matchSource(source, query)),
-  );
-  if (order === "Oldest first") filtered.reverse();
-  const current = filtered.find(row => row.id === selected) ?? filtered[0];
-  const label = kinds.find(kind => kind === view);
 
-  function choose(next: View) {
-    setView(next);
-    setQuery("");
-    setLanguage("All languages");
-    setSelected("");
+  function choose(view: View) {
+    apply({ view, query: "", language: "All languages", active: "", reading: false, expanded: false });
     setDrawer(false);
-    setReading(false);
-    setExpanded(false);
-    list.current?.scrollTo(0, 0);
   }
+
+  const back = useCallback(() => {
+    apply({ reading: false, expanded: false });
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(".entry[aria-current=true]")?.focus());
+  }, [apply]);
 
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey ||
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey ||
+          document.querySelector("[role=dialog]:not([hidden]), [role=menu]") ||
           event.target instanceof HTMLElement && (event.target.isContentEditable ||
-          event.target.closest("input, textarea, [role=dialog], [role=menu]"))) return;
-      event.preventDefault();
-      setExpanded(false);
-      setReading(false);
-      requestAnimationFrame(() => field.current?.focus());
+          event.target.closest("input, textarea, select"))) return;
+      if (event.key === "/") {
+        event.preventDefault();
+        apply({ expanded: false, reading: false });
+        requestAnimationFrame(() => document.getElementById("source-search")?.focus());
+      } else if (event.key === "Escape" && (reading || expanded)) {
+        back();
+      }
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, []);
+  }, [apply, back, reading, expanded]);
 
-  const nav = <Navigation sources={sources} saved={saved} view={view} choose={choose} />;
+  useEffect(() => {
+    if (reading) {
+      document.querySelector(".entry[aria-current=true]")?.scrollIntoView({ block: "nearest" });
+      if (!document.querySelector<HTMLElement>(".sources")?.offsetWidth) {
+        document.querySelector<HTMLElement>(".reader")?.focus();
+      }
+    }
+  }, [current, reading]);
+
+  const nav = <Navigation sources={sources} saved={saved} selected={selected} view={view} choose={choose} />;
   return (
     <AssistantProvider>
       <Tooltip.Provider delayDuration={350}>
@@ -133,65 +127,21 @@ export function Workspace({ sources }: { sources: Source[] }) {
             <div className="brand flex items-center gap-2">
               <span aria-hidden />SignalLens
               <IconButton label={collapsed ? "Show navigation" : "Hide navigation"} icon={PanelLeft}
-                className="ml-auto collapse-nav" onClick={() => setCollapsed(!collapsed)} />
+                className="ml-auto collapse-nav" onClick={() => apply({ collapsed: !collapsed })} />
             </div>
             <div className="path flex items-center gap-3">Workspace<ChevronRight size={14} /><b>Source library</b></div>
             <div className="ml-auto flex items-center gap-3"><Assistant /></div>
           </header>
+          {warning && <div className="workspace-notice" role="status">{warning}
+            <IconButton icon={X} label="Dismiss notice" onClick={dismiss} /></div>}
           <div className="panes flex min-h-0 flex-1">
             <aside>{nav}</aside>
-            <section className="sources flex min-h-0 flex-col" aria-label="Source list">
-              <div className="tools">
-                <div className="flex items-center">
-                  <h2>{label ? formats[label] : view}</h2>
-                  <span className="count" aria-live="polite">{filtered.length}</span>
-                  <div className="ml-auto flex">
-                    <ChoiceMenu icon={ArrowDownUp} label="Sort sources" options={orders} value={order}
-                      onChange={value => { setOrder(value); setSelected(""); list.current?.scrollTo(0, 0); }} active={order !== orders[0]} />
-                    <ChoiceMenu icon={ListFilter} label="Filter by language" options={languages} value={language}
-                      onChange={value => { setLanguage(value); setSelected(""); }} active={language !== languages[0]} />
-                  </div>
-                </div>
-                <div className="search flex items-center gap-2">
-                  <Search size={16} />
-                  <input ref={field} dir="auto" className="min-w-0 flex-1" placeholder="Search sources…" aria-label="Search sources"
-                    value={query} maxLength={100} onChange={event => { setQuery(event.target.value); setSelected(""); }} />
-                  {query ? <IconButton icon={X} label="Clear search" onClick={() => setQuery("")} /> : <kbd>/</kbd>}
-                </div>
-              </div>
-              <div className="min-h-0 overflow-y-auto" ref={list}>
-                {filtered.map(source => {
-                  const Icon = mediaIcons[source.kind];
-                  return (
-                    <button className="entry" key={source.id} aria-current={source.id === current.id}
-                      onClick={() => { setSelected(source.id); setReading(true); }}>
-                      <div className="meta flex items-center gap-2">
-                        <Icon size={14} /><span>{source.kind}</span>·<time dateTime={source.date}>{dateOf(source)}</time>
-                        {saved.includes(source.id) && <Bookmark className="ml-auto" size={13} fill="currentColor" />}
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="min-w-0 flex-1" lang={source.language}>
-                          <h3 dir="auto">{source.title}</h3>
-                          <div className="outlet"><bdi>{source.publisher}</bdi><span>{source.language.toUpperCase()}</span></div>
-                        </div>
-                        <Illustration index={source.illustration} />
-                      </div>
-                    </button>
-                  );
-                })}
-                {!current && (
-                  <div className="empty">
-                    <SearchX size={24} />
-                    {view === "Saved" && !saved.length ? "Save a source to find it here." : "No matching sources."}
-                    <button onClick={() => choose("All sources")}>Show all sources</button>
-                  </div>
-                )}
-              </div>
-            </section>
+            <SourceList key={view} state={state} apply={apply} rows={filtered} active={current?.id}
+              open={open} reset={() => choose("All sources")} />
             {current && <Reader key={current.id} source={current} saved={saved.includes(current.id)}
-              save={() => setSaved(ids => ids.includes(current.id) ? ids.filter(id => id !== current.id) : [...ids, current.id])}
-              expanded={expanded} expand={() => { setExpanded(!expanded); setReading(true); }}
-              back={() => { setReading(false); setExpanded(false); }} />}
+              save={() => apply({ saved: toggleGroup(saved, [current.id]) })}
+              selected={selected.includes(current.id)} select={() => apply({ selected: toggleGroup(selected, [current.id]) })}
+              expanded={expanded} expand={() => apply({ expanded: !expanded, reading: true })} back={back} />}
           </div>
         </div>
       </Tooltip.Provider>

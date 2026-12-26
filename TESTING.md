@@ -12,7 +12,7 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright starts the production build on 127.0.0.1 port 3210 and reuses a running instance there outside CI. Leave the port free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the four review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
+Playwright starts the production build on 127.0.0.1 port 3210 and reuses a running instance there outside CI. Leave the port free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the five review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
 
 ## What the tests prove
 
@@ -47,9 +47,15 @@ Run the account-free check with each query below. The primary excerpt remains av
 
 The contextual tests also send every panel suggestion verbatim through the real MCP client using an in-process HTTP handler. This tests retrieval only. It cannot predict which arguments a live model will choose.
 
+## Workspace regression checks
+
+The pure state tests cover invalid and stale browser data, duplicate IDs, cross-filter selection, shared URLs and separation of navigation from bookmarks. Playwright uses isolated contexts. It verifies persistence through reload, history navigation after saving, clipboard output, unknown IDs, quota failures, keyboard focus, mobile selection and Arabic RTL deep links. The clipboard permission is granted only in the isolated test context.
+
+To repeat the workflow manually, check SL-101, switch to Video transcripts and check all visible results. Expect six selected and five visible. Save the set and open Selected. Remove one check, reload, and verify that five remain selected and six saved. Copy a source link and open it in a new private browser window on the same server. Only that source should carry over.
+
 ## Separate manual live check
 
-This optional check uses an account already connected through the SDK and may consume credits. Never share credentials or store them in the project. No live provider was used for the recorded Phase 1 results.
+This optional check uses an account already connected through the SDK and may consume credits. Never share credentials or store them in the project. No live provider was used in any of the reported runs through Phase 2.
 
 1. Open Ask AI. Confirm the provider shown corresponds to the chosen account.
 2. Ask “How do reports about East Market differ?” Check for tool activity, streamed text and matching source IDs. Compare the answer with the passages in SL-101, SL-102 and SL-105.
