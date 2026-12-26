@@ -21,7 +21,7 @@ Two related gaps were closed. After a failed write, the tab kept its own version
 | Playwright | 32 passed in Chromium. Fifteen use a scripted provider through the SDK |
 | Fault injection | 14 deliberate breaks of the new rules. Each makes at least one unit test fail. Run by hand |
 | Docker | Rebuilt with an unchanged Dockerfile. All 32 browser tests passed against the image, with one container per test file as in the Playwright setup |
-| Live provider | **Not run for Phase 5 or 5.1.** The steps are in [TESTING.md](TESTING.md#live-check-with-your-own-account) |
+| Live provider | **Main workflow passed with Grok**, one attempt each in Arabic and English, including the language change, Stop and download. Some AI statements do not fit their sources although every reference matches. Print, rename, a second topic and a follow-up are open. See [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md#phase-51-live-session) |
 
 Known limits of the corrections:
 

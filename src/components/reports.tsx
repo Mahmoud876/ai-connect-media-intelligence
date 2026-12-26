@@ -71,7 +71,7 @@ function Document({ report, library, navigate }: { report: Report; library: Sour
         <h3><bdi dir="ltr">{row.id}</bdi> · <bdi lang={row.language}>{row.title}</bdi></h3>
         <p><bdi>{row.publisher}</bdi> · {t.published}: <bdi dir="ltr">{row.date}</bdi> · {t.format}: {t.kinds[row.kind]} · {
           t.language}: {t.languages[row.language]} · {t.topic}: {t.topics[row.topic]} · {t.passagesCited}: {
-          details.evidence.filter(item => item.source.id === row.id).length} / {sourceEvidence(row).passages.length}</p>
+          details.evidence.filter(item => item.source.id === row.id).length}/{sourceEvidence(row).passages.length}</p>
       </section>)}
     </article>
   );

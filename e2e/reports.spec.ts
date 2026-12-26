@@ -168,6 +168,8 @@ test("an Arabic report in dark mode on a narrow screen", async ({ page }) => {
   await expect(report.locator(".timeline li").first()).toContainText("15 يونيو 2026");
   await expect(report.locator(".statement bdi[lang=en]", { hasText: "Bayline TV" })).toHaveCSS("direction", "ltr");
   await expect(report.locator("blockquote[lang=en]").first()).toHaveCSS("direction", "ltr");
+  // The count of cited passages reads 1/5, not 5/1, and cannot break across lines.
+  await expect(report.locator(".appendix", { hasText: "SL-102" })).toContainText(/: 1\/5$/);
   await expect.poll(() => page.evaluate(() => document.body.scrollWidth)).toBe(390);
   await capture(page, "mobile-report-arabic");
   await page.getByRole("button", { name: "Back to reports" }).click();

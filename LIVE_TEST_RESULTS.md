@@ -1,6 +1,8 @@
 # Live provider results
 
-**Status: all 12 tests run with one provider and model. Tests 1, 4, 6 to 10 and 12 passed. Tests 2, 3 and 5 passed on what was visible. Test 11 passed for the 6 references opened. Gradual streaming is not confirmed.** Only record what actually happened. This is an exploratory check, not an accuracy score. The background is in [TESTING.md](TESTING.md#separate-manual-live-check).
+**Phase 5.1: one Arabic and one English comparison with Grok each became a report. The language change, Stop and download worked. All references and quotations matched, but some AI statements do not fit their sources. Print, rename, a second topic and a follow-up are not tested yet.** See [Phase 5.1 live session](#phase-51-live-session).
+
+**Phase 4 status: all 12 tests run with one provider and model. Tests 1, 4, 6 to 10 and 12 passed. Tests 2, 3 and 5 passed on what was visible. Test 11 passed for the 6 references opened. Gradual streaming is not confirmed.** Only record what actually happened. This is an exploratory check, not an accuracy score. The background is in [TESTING.md](TESTING.md#separate-manual-live-check).
 
 ## Setup checked on 26 December 2026
 
@@ -51,9 +53,41 @@ The results above come from commit d744cc5. These changes were made afterwards a
 | Comparison exceeded 16 references (test 10) | Limit raised to 64 | Test 10 without Stop | Passed. The reference list ended without the limit warning, and the visible references were retrieved with no warnings. The summary count and most of the answer were not visible |
 | Searches missing one word found nothing (tests 5 and 6) | Partial matches are returned with the missing words named | Test 6 | Passed on the visible part. “water demand tariff” returned SL-110 as a partial match without “demand”, and the model read it. SL-115 also appeared but has little to do with the tariff, and the model did not open it. The answer said the library does not show that the tariff caused the drop. Its reference list was not visible |
 
-## Phase 5 changes for these findings
+## Phase 5.1 live session
 
-Checked by automated tests only. **No live provider has been used with Phase 5 or 5.1 yet.** The steps are in [TESTING.md](TESTING.md#live-check-with-your-own-account).
+26 December 2026, 22:24 to 22:31 local, container `signallens-phase5.1-live` at commit 9d509e2, Grok with grok-4.6. Checked from the tester's screenshots, both downloaded reports and the container's tool log. One attempt per language, so this is no measure of accuracy. The numbers are those in [TESTING.md](TESTING.md#live-check-with-your-own-account).
+
+| # | Step | Observed | Result |
+| --- | --- | --- | --- |
+| 1 | English comparison and report of SL-102, SL-105 and SL-108 | One `compare_sources` call with the right three sources, no tool error. Accepted as complete at the first attempt. 31 statements, all with matched references and quotations. One conflict with all three accounts and no winner. No sentence about which report came first. 10 of 11 passages cited. The gaps point out that Bayline TV gives no date for its ride | Passed. See the statements below |
+| 2 | Open references | SL-105 §2 and SL-108 §2 opened with the passage highlighted and a way back to the comparison | Passed for the 2 opened |
+| 3 | Rename and download | Both reports downloaded. Each file has all eight sections, the timeline in the right order, every label and the notice that references are no proof. Renaming was not tried | Download passed, rename open |
+| 4 | Buttons after a language change | With the English analysis on screen and Arabic selected: **Compare in Arabic**, **Save English report**, no **Generate report**, and a line that explains why | Passed |
+| 4b | Arabic comparison and report of SL-102, SL-105 and SL-108 | One `compare_sources` call with the right three sources, no tool error. The answer was accepted as complete at the first attempt. 33 statements, all with matched references and quotations. Two conflicts, each with all three accounts and no winner. Timeline in the right order. All 11 passages cited. Arabic right to left, English passages left to right | Passed. See the statements below |
+| 5, 6, 7 | Print, changed selection, second topic | Not shown | Open |
+| 8 | Stop | “Stopped before it finished. The earlier Arabic analysis is still below.” No tool had run yet. The report count stayed at one | Passed |
+| 9 | Follow-up in Ask AI | Not run | Open |
+
+Statements that carry **References matched** but do not fit the cited passage:
+
+| Where | Statement | Source |
+| --- | --- | --- |
+| Arabic, summary | Mira Rami told Harbor Dispatch that all eight stations admitted passengers | SL-105 §1: Rami told the council. The claims column has it right |
+| Arabic, summary and first conflict topic | All three sources are about the stations open on opening day | SL-102 covers the first week and gives no day for its count. The two counts may therefore not describe the same day, which this report does not mention. The English one does |
+| Arabic, information gaps | Harbor Dispatch does not say what the photographs showed | SL-105 §3 calls them photographs of locked entrances |
+| English, claims of SL-102 | The crew's ride started just past eight at North Pier | SL-102 00:00: at that time the ride was already over |
+| English, summary | Rami's statement was based on a readiness sheet, citing only SL-105 §1 | True, but it is in §2, which is not cited there |
+| English, summary | Omar Aziz describes a shuttle wait and a change at Port Square, citing only SL-102 00:12 | True, but it is at 00:24, which is not cited there |
+
+Smaller slips in the Arabic report: “a rider” for riders in SL-108 §2, a role for Nadia Saleh that the transcript does not give, and an agreement saying that Harbor Dispatch does not mention the closures, although it reports the opposite. The conflict section states that correctly.
+
+This is the documented limit: the app checks that a passage exists, was retrieved and is quoted exactly. It does not judge the statement, and it does not notice when one part of a sentence has no citation.
+
+Display: in the Arabic appendix, “5 / 5” broke across two lines. With the spaces, right-to-left layout could also show “4 / 5” as “5 / 4”. The count is now written without spaces, on screen and in the download, with a test for each. This was changed after the session.
+
+## Phase 5 changes for the Phase 4 findings
+
+Checked by automated tests, and by the session above where it says so.
 
 | Finding | Change |
 | --- | --- |

@@ -176,7 +176,7 @@ export function toMarkdown(report: Report) {
     lines.push(`- ${t.format}: ${t.kinds[row.kind]}`);
     lines.push(`- ${t.language}: ${t.languages[row.language]}`);
     lines.push(`- ${t.topic}: ${t.topics[row.topic]}`);
-    lines.push(`- ${t.passagesCited}: ${details.evidence.filter(item => item.source.id === row.id).length} / ${sourceEvidence(row).passages.length}`, "");
+    lines.push(`- ${t.passagesCited}: ${details.evidence.filter(item => item.source.id === row.id).length}/${sourceEvidence(row).passages.length}`, "");
   }
   const body = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
   // Markdown has no direction of its own. Viewers that allow this tag lay the report out correctly.

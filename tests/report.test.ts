@@ -295,6 +295,8 @@ describe("Markdown export", () => {
     expect(text).toContain("ست محطات فقط");
     expect(text).toContain(t.notProof);
     expect(text).toContain(t.synthetic);
+    // Without spaces the count stays on one line and keeps its order in right-to-left text.
+    expect(text).toMatch(new RegExp(t.passagesCited + ": \\d/\\d\n"));
     expect(text.startsWith(language === "ar" ? '<div dir="rtl" lang="ar">\n\n# ' : "# ")).toBe(true);
   });
 
