@@ -21,13 +21,13 @@ const tools = () => new McpToolSource(url, "vitest", {
 });
 
 describe("stateless MCP", () => {
-  it("exposes one read-only tool with both schemas and no session", async () => {
+  it("exposes seven read-only tools with both schemas and no session", async () => {
     const response = await rpc("tools/list");
     expect(response.headers.has("mcp-session-id")).toBe(false);
     const { result } = await response.json();
-    expect(result.tools).toHaveLength(1);
-    expect(result.tools[0]).toMatchObject({
-      name: "search_sources", annotations: { readOnlyHint: true, openWorldHint: false },
+    expect(result.tools).toHaveLength(7);
+    for (const tool of result.tools) expect(tool).toMatchObject({
+      annotations: { readOnlyHint: true, openWorldHint: false },
       inputSchema: { type: "object" }, outputSchema: { type: "object" },
     });
   });

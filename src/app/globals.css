@@ -45,6 +45,17 @@ button:disabled { cursor: default; }
 .connection { color: var(--secondary); padding: 0 9px; }
 .dot { height: 7px; width: 7px; background: #969aaa; border-radius: 50%; }
 .online { background: #21a17f; }
+.scope-picker { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--secondary); }
+.scope-picker select { background: var(--side); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; font: 500 13px var(--aic-font); cursor: pointer; }
+.scope-header .scope-picker span { display: none; }
+.scope-controls { margin: 0 4px 6px; text-align: start; }
+.scope-controls .scope-picker { margin-bottom: 7px; font-size: 13px; font-weight: 540; }
+.scope-controls [role=status] { color: var(--accent); font-weight: 550; }
+@media (max-width: 960px) { .scope-header { display: none; } }
+@media (max-width: 370px) {
+  .scope-controls .scope-picker { font-size: 12px; }
+  .scope-picker select { font-size: 12px; padding-inline: 4px; }
+}
 .icon-button { display: inline-grid; place-items: center; color: var(--secondary); width: 32px; height: 32px; border-radius: 6px; }
 .icon-button:hover, .connection:hover, nav button:hover, .entry:hover, .icon-button[data-state=open] { background: var(--hover); color: var(--ink); }
 .hint { font-size: 12px; background: var(--ink); color: var(--paper); border-radius: 6px; padding: 5px 9px; z-index: 110; }

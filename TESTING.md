@@ -12,7 +12,7 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright starts the production build on 127.0.0.1 port 3210 and reuses a running instance there outside CI. Leave the port free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the five review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
+Playwright starts the production build on 127.0.0.1 port 3210 and reuses a running instance there outside CI. Leave the port free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the seven review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
 
 ## What the tests prove
 
@@ -29,7 +29,7 @@ With the application running on port 3000, run this command from the project roo
 node --input-type=module -e "import { McpToolSource } from '@tensorpass/aiconnect'; const m = new McpToolSource('http://127.0.0.1:3000/api/mcp', 'manual', { announce: false }); console.log(await m.listTools()); console.log(await m.callTool('search_sources', { query: 'East Market', limit: 2 }));"
 ```
 
-Expect only `search_sources`. The result should have `synthetic: true`, a total of three and two returned records, SL-101 and SL-102. The second passage starts at 00:12. Try a term absent from the fixtures for an empty result.
+Expect all seven tools listed in README. The search result has `synthetic: true`, a total of four and two returned records, SL-101 and SL-102. The second record's primary hit starts at 00:12, with surrounding turns in passages. The Arabic report SL-108 also matches when the limit is raised. Try a term absent from the fixtures for an empty result.
 
 | Argument | Contract |
 | --- | --- |
@@ -45,7 +45,39 @@ Run the account-free check with each query below. The primary excerpt remains av
 - `noon output` should return SL-109 including the 90 MW reading at 00:13 and SL-114 reporting the developer's 120 MW claim.
 - `SL-102` should return five segments through 00:51, with no truncation.
 
-The contextual tests also send every panel suggestion verbatim through the real MCP client using an in-process HTTP handler. This tests retrieval only. It cannot predict which arguments a live model will choose.
+The contextual tests also send the three original keyword-oriented library suggestions verbatim through the real MCP client using an in-process HTTP handler. This tests retrieval only. It cannot predict which arguments a live model will choose.
+
+## Phase 3 scope and evidence checks
+
+For a manual scoped call, save the following as a local .mjs file in the project and run with Node against port 3000. The header travels separately from model arguments.
+
+```js
+import { McpToolSource } from "@tensorpass/aiconnect";
+
+const scope = { mode: "selected", ids: ["SL-102", "SL-108"] };
+const tools = new McpToolSource("http://127.0.0.1:3000/api/mcp?scoped=1", "review", {
+  announce: false,
+  fetch(url, init) {
+    const headers = new Headers(init?.headers);
+    headers.set("X-SignalLens-Scope", JSON.stringify(scope));
+    return fetch(url, { ...init, headers });
+  },
+});
+console.log(await tools.listTools());
+console.log(await tools.callTool("get_statistics", {}));
+console.log(await tools.callTool("search_sources", { query: "سوق الشرق" }));
+console.log(await tools.callTool("get_transcript_segment", { sourceId: "SL-102", timestamp: "00:12" }));
+```
+
+Expect two sources, one in each language. The segment is Nadia Saleh's report of six open stations. A request at 00:11 must yield SEGMENT_UNAVAILABLE. A request for SL-105 must yield SOURCE_UNAVAILABLE. For UI verification, compare SL-105 and SL-108 in Selected sources and then uncheck both. The count should drop to zero. Current source follows reader changes. Each scope transition resets the draft.
+
+| Automated layer | Verified behavior |
+| --- | --- |
+| research.test.ts | Six alias groups in both directions, literal Arabic fragments, all fixture paragraphs and timestamps, contradictory reports, ordering and counts |
+| catalog.test.ts | Every tool's valid and invalid calls, mirrored output, scope override rejection, adjacent-turn limits, stale and missing headers, parallel SDK clients, output guards, size ceiling, salted tool envelopes and a scripted scoped turn |
+| workspace.spec.ts | Chromium scope selector, actual scoped inventory requests, empty selection, reader updates, draft reset, mobile Arabic navigation and independent tab scope. The suite also calls all seven tools over HTTP with the official TensorPass client from the Playwright runner. |
+
+Deterministic SDK sessions verify tool plumbing only. Checking that hostile text stays inside a tool envelope does not establish how a provider will respond to it.
 
 ## Workspace regression checks
 
@@ -55,10 +87,10 @@ To repeat the workflow manually, check SL-101, switch to Video transcripts and c
 
 ## Separate manual live check
 
-This optional check uses an account already connected through the SDK and may consume credits. Never share credentials or store them in the project. No live provider was used in any of the reported runs through Phase 2.
+This optional check uses an account already connected through the SDK and may consume credits. Never share credentials or store them in the project. No live provider was used in any of the reported runs through Phase 3.
 
 1. Open Ask AI. Confirm the provider shown corresponds to the chosen account.
-2. Ask “How do reports about East Market differ?” Check for tool activity, streamed text and matching source IDs. Compare the answer with the passages in SL-101, SL-102 and SL-105.
+2. Ask “How do reports about East Market differ?” Check for tool activity, streamed text and matching source IDs. Compare the answer with SL-101, SL-102, SL-105 and SL-108. Repeat with only SL-105 and SL-108 selected. Verify that the model uses only in-scope evidence. Return to Entire library before the next step.
 3. Ask “بحسب المصدر SL-103، كم ميغاواط سلّمت محطة شمس الوادي للشبكة عند ظهر الثلاثاء بحسب مدير التشغيل، وكم تبلغ قدرتها المركبة بحسب المطور؟” Check for ٩٠ ميغاواط delivered at noon according to the operations manager and ١٢٠ ميغاواط of installed capacity according to the developer. SL-103 does not provide a meter reading. Ask about a topic outside the samples and check whether the model acknowledges missing evidence.
-4. Stop an in-progress response. Verify that a new turn works. Disconnect the account and verify that no answer is simulated.
+4. Switch to Current source on SL-106 and check that the model distinguishes the question at 00:00 from the finding at 00:08. Stop an in-progress response. Verify that a new turn works. Disconnect the account and verify that no answer is simulated.
 5. Record SDK and provider model versions, date, inputs, tool calls, supported and unsupported claims, failures and cancellations separately. Do not treat this exploratory checklist as an evaluation dataset or report a score from the automated tests.

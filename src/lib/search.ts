@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { kinds, languages, topics, type Source } from "./source";
+import { languages, type Source } from "./source";
+import { metadata, passage, sourceEvidence, timestamp, type Passage } from "./evidence";
+import { normalize, searchable } from "./entities";
 
 export const searchInput = z.strictObject({
   query: z.string().trim().min(1).max(100)
@@ -9,26 +11,14 @@ export const searchInput = z.strictObject({
 });
 
 const maxPassages = 5;
-const text = z.string().min(1).max(1000);
-const time = z.string().regex(/^\d{2}:[0-5]\d$/);
-const transcriptPassage = z.strictObject({ text, timestamp: time, speaker: text });
-const paragraph = z.strictObject({ text, paragraph: z.number().int().min(1).max(12) });
-type Passage = z.infer<typeof transcriptPassage> | z.infer<typeof paragraph>;
 
 export const searchOutput = z.strictObject({
   synthetic: z.literal(true),
   total: z.number().int().nonnegative(),
-  results: z.array(z.strictObject({
-    id: z.string().regex(/^SL-\d{3}$/),
-    title: z.string().min(1).max(1000),
-    publisher: z.string().min(1).max(1000),
-    date: z.iso.date(),
-    kind: z.enum(kinds),
-    topic: z.enum(topics),
-    language: z.enum(languages),
-    excerpt: text,
-    timestamp: time.optional(),
-    passages: z.array(z.union([transcriptPassage, paragraph])).min(1).max(maxPassages),
+  results: z.array(metadata.extend({
+    excerpt: z.string().min(1).max(1000),
+    timestamp: timestamp.optional(),
+    passages: z.array(passage).min(1).max(maxPassages),
     truncated: z.boolean(),
   }).refine(row =>
     row.passages.every(p => ("timestamp" in p) === (row.kind === "Video transcript")) &&
@@ -36,15 +26,11 @@ export const searchOutput = z.strictObject({
   "Expected a primary excerpt and passages from the same source format")).max(8),
 });
 
-function normalize(text: string) {
-  return text.normalize("NFKC").toLowerCase().replace(/[\u0640\u064b-\u065f\u0670]/g, "");
-}
-
 // Fall back to all significant words across fields, never to any one word.
 // Keep the vocabulary narrow so "noon" cannot match "afternoon".
 const filler = new Set(["what", "do", "the", "sources", "say", "report", "about", "ماذا", "تقول", "المصادر", "عن"]);
 function words(value: string) {
-  return (normalize(value).match(/[\p{L}\p{N}]+/gu) ?? []).map(word =>
+  return (searchable(value).match(/[\p{L}\p{N}]+/gu) ?? []).map(word =>
     ["export", "exported", "delivered"].includes(word) ? "output" : word);
 }
 
@@ -63,16 +49,14 @@ function context(rows: Passage[], hits: number[]) {
 }
 
 export function matchSource(source: Source, term: string) {
-  const query = normalize(term.trim());
-  if (!query) return;
-  const { id, title, publisher, date, kind, topic, language } = source;
-  const metadata = { id, title, publisher, date, kind, topic, language };
-  const rows: Passage[] = source.kind === "Video transcript"
-    ? source.segments.map(row => ({ text: row.text, timestamp: row.at, speaker: row.speaker }))
-    : source.paragraphs.map((text, i) => ({ text, paragraph: i + 1 }));
-  const fields = [id, title, publisher, topic];
-  const hits = rows.flatMap((row, i) => normalize(row.text).includes(query) ? [i] : []);
-  if (!hits.length && !fields.some(field => normalize(field).includes(query))) {
+  const literal = normalize(term);
+  if (!literal) return;
+  const query = searchable(literal);
+  const matches = (value: string) => normalize(value).includes(literal) || searchable(value).includes(query);
+  const { passages: rows, ...details } = sourceEvidence(source);
+  const fields = [details.id, details.title, details.publisher, details.topic];
+  const hits = rows.flatMap((row, i) => matches(row.text) ? [i] : []);
+  if (!hits.length && !fields.some(matches)) {
     const terms = words(query).filter(term => !filler.has(term));
     if (terms.length < 2 || /^sl-\d+$/i.test(query)) return;
     const tokens = rows.map(row => words(row.text));
@@ -85,7 +69,7 @@ export function matchSource(source: Source, term: string) {
   if (!hits.length) hits.push(0);
   const primary = rows[hits[0]];
   return {
-    ...metadata,
+    ...details,
     excerpt: primary.text,
     ...("timestamp" in primary ? { timestamp: primary.timestamp } : {}),
     passages: context(rows, hits),

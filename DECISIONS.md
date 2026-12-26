@@ -22,3 +22,12 @@
 | Separate reading, selection and bookmarks | Opening a source leaves checks intact. A selection may cross filters. Saving unions checked IDs into bookmarks, and clearing the selection does not undo that save. |
 | Versioned browser storage | Retain workspace state on reload without user accounts or a persistence backend. This stores search text locally and offers no cross-device sync. |
 | Source IDs in URLs | Share the current item independently of local searches. Browser history stores navigation only. UI selection does not constrain TensorPass search in this milestone. |
+
+## 2026-12-26 · Phase 3
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Request-local scope | An immutable TensorPass fetch callback supplies the scope outside model arguments. Every MCP handler uses the same prefiltered collection. This isolates research over public data without claiming private-data authorization. |
+| Fresh conversations on scope changes | A new panel and unique SDK history key prevent prior answers, calls and drafts from influencing the next scope. A reload starts a new chat. |
+| Shared bilingual alias groups | Match names and places across languages without changing evidence. Coverage is limited to curated vocabulary. |
+| Deterministic evidence tools | Preserve full original evidence for comparisons and count the source records directly. Publication order and topic overlap are deterministic. Claim interpretation remains a provider task. |

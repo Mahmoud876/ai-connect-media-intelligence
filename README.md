@@ -1,10 +1,10 @@
 # SignalLens
 
-SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 2 review build**. It includes a working library reader and one real, read-only MCP search tool. All reporting, organizations, people, transcripts and illustrations are fictional.
+SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 3 review build**. It includes an Arabic and English reader and seven read-only MCP tools behind the official TensorPass panel. All reporting, organizations, people, transcripts and illustrations are fictional.
 
 ![Source library and reader](docs/screenshots/library.png)
 
-[Multi-source selection](docs/screenshots/selection.png) · [Arabic transcript in dark mode](docs/screenshots/arabic-dark.png) · [AI Connect panel](docs/screenshots/assistant.png) · [Mobile reader](docs/screenshots/mobile.png)
+[Scoped research](docs/screenshots/scoped-research.png) · [Mobile research](docs/screenshots/mobile-research.png) · [Multi-source selection](docs/screenshots/selection.png) · [Arabic transcript in dark mode](docs/screenshots/arabic-dark.png) · [AI Connect panel](docs/screenshots/assistant.png) · [Mobile reader](docs/screenshots/mobile.png)
 
 ## Run locally
 
@@ -20,8 +20,8 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000). No database, account or environmen
 Alternatively, with Docker running, use
 
 ```sh
-docker build -t signallens:phase1 .
-docker run --rm -p 127.0.0.1:3000:3000 signallens:phase1
+docker build -t signallens:phase3 .
+docker run --rm -p 127.0.0.1:3000:3000 signallens:phase3
 ```
 
 ## Try a source check
@@ -29,7 +29,33 @@ docker run --rm -p 127.0.0.1:3000:3000 signallens:phase1
 1. Press `/` and search for **East Market**. Compare SL-101 with SL-105, then read SL-102 at **00:12**. The operator and field reporters disagree over which stations opened.
 2. Search for **المياه** or filter by Arabic. Open SL-106 for a second estimate of a reported change in water use.
 3. Check two or more rows and open **Selected** to review them. Click **Save** to bookmark the selection. The header checkbox selects or deselects all visible rows. It leaves hidden selections alone. **Clear** removes the full selection and keeps saved items.
-4. Open **Ask AI**. When connected, ask “What do sources say about East Market?” Look for the search activity and check any cited IDs in the reader. Chat searches the entire sample library, independent of filters.
+4. Open **Ask AI**. When connected, ask “What do sources say about East Market?” Look for the search activity and check any cited IDs in the reader. Search for **سوق الشرق** to check the same reporting from Arabic and English outlets.
+
+## Choose a research scope
+
+Use the selector beside **Ask AI** or inside the panel on any screen. Opening the panel checks the available records through TensorPass's MCP client without sending a provider question.
+
+| Scope | What the tools can retrieve | Try it |
+| --- | --- | --- |
+| Entire library | All 16 public fixtures, independent of the list filters | Compare coverage of East Market. |
+| Selected sources | Only checked IDs, including checked rows hidden by filters | Check SL-105 and SL-108, then compare the reports about station access. |
+| Current source | Only the source displayed in the reader | Open SL-106 and ask for the measured result at 00:08. |
+
+The scope defaults to the entire library on a new page. Switching modes or changing the IDs in the active scope starts a fresh conversation, including the draft. Closing and reopening the panel in the same scope retains the conversation. Empty selections and empty readers expose zero sources. The scope is a research boundary on public fixtures, not an access control system.
+
+### MCP catalog
+
+| Tool | Arguments | Evidence |
+| --- | --- | --- |
+| `search_sources` | query, optional language and limit | Matching passages with original references |
+| `get_source` | sourceId | Complete source with paragraphs or transcript turns |
+| `get_transcript` | sourceId | All speaker turns and timestamps for one video |
+| `get_transcript_segment` | sourceId, timestamp, optional context | Exact MM:SS start with up to two neighbors on each side |
+| `compare_sources` | sourceIds, two to six distinct IDs | Parallel evidence, languages and topic overlap |
+| `get_timeline` | Optional query, language and limit | Earliest publications first, up to 16 |
+| `get_statistics` | Empty object | Counts by format, topic and language with contributing records |
+
+The server calculates counts and publication order and returns original text. The model interprets claims, differences and uncertainties. Check all interpretations against the cited records.
 
 ## Resume and share
 
@@ -53,7 +79,7 @@ This browser stores saved IDs, checked IDs, search text, filters, order, open so
 
 To enable site-key features such as TensorPass sign-in and eligible free answers, follow the [site key guide](https://tensorpass.app/docs/quickstart/site-key). Copy `.env.example` to `.env.local` and set only the **public** `NEXT_PUBLIC_TENSORPASS_SITE_KEY`. Restart development or rebuild production. Docker accepts the same public value via `--build-arg NEXT_PUBLIC_TENSORPASS_SITE_KEY` from the build environment. Never use a provider API key here.
 
-A connected question may use the visitor's provider credits. The provider sees the prompt, history and tool results. The SDK manages account state and can restore chat from tab storage. Use public sample material only.
+A connected question may use the visitor's provider credits. The provider sees the prompt, history and tool results. The SDK manages account state and can keep chat data in tab storage. The app isolates fresh research sessions from earlier conversations. Use public sample material only.
 
 ## Review
 

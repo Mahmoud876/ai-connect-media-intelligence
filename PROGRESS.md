@@ -1,8 +1,26 @@
 # SignalLens progress
 
-**Phase 2 complete, awaiting independent review.** Updated 26 December 2026. Phase 3 has not started.
+**Phase 3 complete, awaiting independent review.** Updated 26 December 2026. Phase 4 has not started.
 
 ## Latest completed milestone
+
+After Phase 1.1 and Phase 2 approval, rechecked upstream and installed SDK 0.1.27 contracts. The official AI Connect panel now uses a scoped McpToolSource. The seven read-only operations cover search, complete source reads, transcripts, exact segments, comparisons, publication timelines and statistics. Each operation validates input and output and returns bounded original evidence or a tool error.
+
+Entire library, Selected sources and Current source apply before tool execution. Empty scope remains empty. Switching effective scope replaces the chat and draft. Suggestions follow the active scope. English and Arabic entity names share a vocabulary without translated or invented passages. See [selected-source research](docs/screenshots/scoped-research.png) and [mobile research](docs/screenshots/mobile-research.png).
+
+## Phase 3 verification
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint | Passed with zero warnings allowed |
+| npm run typecheck | Passed next typegen and strict tsc |
+| npm test | 69 passed across six Vitest files |
+| npm run build | Production build passed, static workspace and dynamic MCP route |
+| npm run test:e2e | 13 passed in Chromium, including actual SDK scope requests, draft reset, mobile RTL, tab isolation and calls to all seven tools over HTTP |
+| Docker | Built and ran the Phase 3 image on loopback. GET returned 200. TensorPass discovered and called seven tools scoped to SL-102 and SL-108. Arabic search, publication timeline and statistics each reported two sources. Exact segment lookup returned the original 00:12 text. |
+| Live provider | Not run. SDK tests with scripted sessions and account-free MCP calls do not establish model quality, tool choice or live streaming behavior. |
+
+## Phase 2 · approved
 
 Phase 2 adds selection independent of the open reader, select-visible controls, a Selected view, bulk bookmarking, browser-local persistence and source-only links. Back and Forward preserve saves and selection. Keyboard navigation, mobile return focus, Arabic deep links, unknown IDs and unavailable storage have regression coverage. See the [selection screenshot](docs/screenshots/selection.png).
 
@@ -24,7 +42,7 @@ The browser SDK panel, single stateless search tool and bilingual reader share a
 - Integrated AiConnectProvider, AiChatPanel and connection status. Added one read-only search_sources tool, strict validation, SDK guards, request size and rate limits.
 - Saved [desktop](docs/screenshots/library.png), [Arabic dark mode](docs/screenshots/arabic-dark.png), [assistant](docs/screenshots/assistant.png) and [mobile](docs/screenshots/mobile.png) screenshots. Adjusted the wide layout after observing panel overlap and checked the updated rendering.
 
-## Phase 2 executed checks
+## Phase 2 executed checks (historical)
 
 Local Windows environment with Node 24.18.0 and npm 11.16.0. See [TESTING.md](TESTING.md) for reproduction.
 
@@ -43,8 +61,8 @@ Local Windows environment with Node 24.18.0 and npm 11.16.0. See [TESTING.md](TE
 
 The [decision record](DECISIONS.md) covers the single TypeScript service, browser-owned session, JSON MCP transport, local quota and licensing. ESLint 9 is deprecated but compatible with the installed Next plugins. The SDK logs an expected warning without a site key. SDK connection, streaming and cancellation against real providers remain unverified. The deterministic SDK test uses a scripted session only in the test suite.
 
-The fixtures are public and bundled. State is local to this browser and origin, including search text. Concurrent tabs use last-write-wins. Share links open individual sources on the same app. They do not transfer a workspace. Search is lexical with up to five passages per result. The assistant still searches the full library. No media playback, ingestion, verified clickable citations, reports, comparisons, live evaluations or production access controls are implemented. The 90-request window is shared within each process.
+The fixtures are public and bundled. State is local to this browser and origin, including search text. Concurrent tabs use last-write-wins. Share links open individual sources on the same app. They do not transfer a workspace. Search is lexical with up to five passages per result and six curated alias groups. Full-record tools preserve all passages within the schema limits. Scope filters public evidence and cannot authorize access to private content. Chat resets on scope changes or reload. Automated claim verification, clickable citations, a dedicated comparison workspace, reports, live evaluations and production access controls remain pending. The 90-request window is shared within each process.
 
 ## Next steps
 
-Reviewers can use the account-free MCP check, inspect the sample discrepancies and optionally run the separate live checklist. Stop for independent review. [Phase 3](ROADMAP.md) remains pending approval.
+Reviewers can use the account-free MCP check, inspect the sample discrepancies and optionally run the separate live checklist. Stop for independent review. [Phase 4](ROADMAP.md) remains pending approval.

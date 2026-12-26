@@ -21,7 +21,7 @@ describe("synthetic collection", () => {
 
   it("preserves conflicting accounts as distinct reports", () => {
     const { results } = searchSources(library, { query: "EAST MARKET" });
-    expect(results.map(row => row.id)).toEqual(["SL-101", "SL-102", "SL-105"]);
+    expect(results.map(row => row.id)).toEqual(["SL-101", "SL-102", "SL-105", "SL-108"]);
     expect(results[1]).toMatchObject({ timestamp: "00:12", excerpt: expect.stringContaining("six open") });
     expect(results[2].excerpt).toContain("All eight");
   });

@@ -54,7 +54,7 @@ function Navigation({ sources, view, choose, saved, selected }: {
               <Dialog.Description>All reporting, outlets and illustrations here are fictional.</Dialog.Description>
               <p>Press <kbd>/</kbd> to search within a view by keyword or source ID. Use ↑ and ↓ to move between sources, <kbd>Enter</kbd> to open one and <kbd>X</kbd> to toggle its checkbox. Press <kbd>Esc</kbd> to leave the reader or clear a search.</p>
               <p>Checked sources stay selected across filters. Save the selection or open Selected to review it. This browser remembers your workspace. Copy a source link to share just that item.</p>
-              <p>Ask AI searches the whole library using TensorPass AI Connect. Your provider receives your questions and tool results. Avoid sensitive information and check claims against the source IDs.</p>
+              <p>In Ask AI, choose the entire library, checked sources or the current source. Changing scope or its source IDs starts a new chat. Your provider receives your questions and tool results. Check claims against the original evidence.</p>
               <Dialog.Close className="ask">Got it</Dialog.Close>
             </Dialog.Content>
           </Dialog.Portal>
@@ -130,7 +130,9 @@ export function Workspace({ sources }: { sources: Source[] }) {
                 className="ml-auto collapse-nav" onClick={() => apply({ collapsed: !collapsed })} />
             </div>
             <div className="path flex items-center gap-3">Workspace<ChevronRight size={14} /><b>Source library</b></div>
-            <div className="ml-auto flex items-center gap-3"><Assistant /></div>
+            <div className="ml-auto flex items-center gap-3">
+              <Assistant sources={sources} selected={selected} current={current?.id} />
+            </div>
           </header>
           {warning && <div className="workspace-notice" role="status">{warning}
             <IconButton icon={X} label="Dismiss notice" onClick={dismiss} /></div>}
