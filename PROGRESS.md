@@ -25,7 +25,7 @@ What it found:
 | Check | Observed result |
 | --- | --- |
 | npm run lint, npm run typecheck, npm run build | Passed. The build contains the same two routes as before |
-| npm test | 366 passed across 17 Vitest files, and 2 known defects fail as expected |
+| npm test | 369 passed across 17 Vitest files, and 2 known defects fail as expected |
 | Playwright | 34 passed in Chromium. Two are new and use scripted answers on the evaluation page |
 | Fault injection | 14 deliberate breaks of the runner, scoring and wording. Each makes at least one unit test fail. Run by hand |
 | Docker | Built with an unchanged Dockerfile. The image contains no evaluation code or hostile source |

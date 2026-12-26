@@ -13,7 +13,7 @@ export default function Page() {
       It uses your plan or credit. Answers are saved on this computer in <code>evals/runs</code>, with the name of the provider and model
       and nothing else about your account.</p>
     {kind === "scripted" && <p className="note"><strong>Scripted answers.</strong> This run tests the page itself. Its results never count as AI accuracy.</p>}
-    <Runner tasks={cases.map(taskOf)} sources={hostile} />
+    <Runner tasks={cases.map(taskOf)} sources={hostile} gapMs={kind === "scripted" ? 0 : 5000} />
     <p>Cases {datasetHash()} · application code {code} · commit {commit}</p>
   </main>;
 }

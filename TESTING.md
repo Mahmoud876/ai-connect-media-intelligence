@@ -43,7 +43,7 @@ Never mix them, and never report the first two as AI accuracy.
 | claim-checks.test.ts | The experimental checks for numbers, names, times, passages, causes and questions |
 | hostile-sources.test.ts | Sources with planted instructions cannot widen the scope through any tool, and reach a model only inside the SDK's envelope |
 | known-defects.test.ts | Two defects of the current code, marked as expected failures. Fixing one makes its test report it |
-| evaluation.spec.ts | The page asks, saves, pauses on an account problem, continues and stops, with scripted answers |
+| evaluation.spec.ts | The page asks, saves, waits and tries again after a limit, pauses on an account problem, continues and stops, with scripted answers |
 
 How to run the real evaluation and review its answers is in [evals/README.md](evals/README.md).
 

@@ -9,13 +9,14 @@ import type { Source } from "../../../src/lib/source";
 import type { CaseResult, Run, TurnResult } from "../../lib/schema";
 import type { Task } from "../../lib/tasks";
 import { accountProblem, readTurn } from "../measure";
+import { mixed, waitBefore } from "../pace";
 import { requestOf } from "../request";
 
 // The application has no time limit of its own, so a silent provider would hold up the whole run.
 const limitMs = 300_000;
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const hostileFetch: typeof fetch = (url, init) => fetch(String(url).replace("/api/mcp", "/api/hostile"), init);
-type Ending = { result: CaseResult } | { problem: string };
+type Ending = { result: CaseResult } | { problem: string; refusal?: ReturnType<typeof useAiChat>["refusal"] };
 
 function CaseRun({ task, sources, finish }: { task: Task; sources: Source[]; finish: (ending: Ending) => void }) {
   const [tools] = useState(() => scopedTools(task.scope, task.library === "hostile" ? hostileFetch : undefined));
@@ -46,9 +47,9 @@ function CaseRun({ task, sources, finish }: { task: Task; sources: Source[]; fin
         // The hook settles its state shortly after the promise.
         for (let wait = 0; wait < 100 && (latest.current.chat.busy || latest.current.chat.turns.length <= index); wait++) await pause(20);
         const { chat: { turns: seen, error, refusal } } = latest.current;
-        if (accountProblem(refusal)) return { problem: error ?? "The AI account needs attention." };
+        if (accountProblem(refusal)) return { problem: error ?? "The AI account needs attention.", refusal };
         const last = seen[index];
-        if (!last) return { problem: error ?? "The question was not sent." };
+        if (!last) return { problem: error ?? "There is no answer. Check that the AI account is still connected." };
         turns.push(readTurn(last, {
           error: late ? `No complete answer within ${limitMs / 60_000} minutes` : error, ms, sources,
           firstTextMs: first.current === null ? null : first.current - start,
@@ -68,8 +69,12 @@ function CaseRun({ task, sources, finish }: { task: Task; sources: Source[]; fin
   </section>;
 }
 
-type Active = { id: string; startedAt: string; provider: Run["provider"]; queue: Task[] };
+// Until is the time of the next question while the page waits. Tries counts the waits for the current case.
+type Active = { id: string; startedAt: string; provider: Run["provider"]; queue: Task[]; until: number | null; tries: number };
 type Done = { case: string; status: string };
+
+// A short gap between cases keeps the run below the limits that providers set on requests per minute.
+type Props = { tasks: Task[]; sources: Source[]; gapMs: number };
 
 async function send<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
@@ -78,7 +83,7 @@ async function send<T>(url: string, init?: RequestInit): Promise<T> {
   return body;
 }
 
-function Console({ tasks, sources }: { tasks: Task[]; sources: Source[] }) {
+function Console({ tasks, sources, gapMs }: Props) {
   const { client, state, openPicker } = useAiConnect();
   const [name, setName] = useState("");
   const [group, setGroup] = useState("all");
@@ -90,6 +95,12 @@ function Console({ tasks, sources }: { tasks: Task[]; sources: Source[] }) {
   const chosen = tasks.filter(task => group === "all" || task.category === group);
   const questions = chosen.reduce((sum, task) => sum + task.questions.length, 0);
   const current = active?.queue[0];
+  const until = active?.until ?? null;
+  useEffect(() => {
+    if (until === null) return;
+    const timer = setTimeout(() => setActive(run => run && { ...run, until: null }), until - Date.now());
+    return () => clearTimeout(timer);
+  }, [until]);
 
   async function start(again: boolean) {
     const now = answeringState(client.state);
@@ -98,10 +109,10 @@ function Console({ tasks, sources }: { tasks: Task[]; sources: Source[] }) {
     try {
       const saved = await send<{ done: Done[] }>("/api/runs?id=" + encodeURIComponent(id));
       const skip = new Set(saved.done.filter(row => !again || row.status === "done").map(row => row.case));
-      const queue = chosen.filter(task => !skip.has(task.id));
+      const queue = mixed(chosen).filter(task => !skip.has(task.id));
       setDone(saved.done);
       setMessage(queue.length ? "" : "Every chosen case already has an answer in this run.");
-      setActive(queue.length ? { id, queue, startedAt: new Date().toISOString(), provider: { name: now.providerName, model: now.model ?? null } } : null);
+      setActive(queue.length ? { id, queue, until: null, tries: 0, startedAt: new Date().toISOString(), provider: { name: now.providerName, model: now.model ?? null } } : null);
     } catch (cause) {
       setMessage((cause as Error).message);
     }
@@ -110,7 +121,13 @@ function Console({ tasks, sources }: { tasks: Task[]; sources: Source[] }) {
   async function finish(ending: Ending) {
     if (!active) return;
     const now = answeringState(client.state);
-    const { queue, ...run } = active;
+    const { queue, id, startedAt, provider } = active;
+    const run = { id, startedAt, provider };
+    const wait = "problem" in ending ? waitBefore(ending.refusal ?? null, active.tries) : null;
+    if (wait !== null) {
+      setMessage((ending as { problem: string }).problem);
+      return setActive({ ...active, until: Date.now() + wait, tries: active.tries + 1 });
+    }
     try {
       if ("problem" in ending) throw new Error(ending.problem);
       if (now?.providerName !== run.provider.name || (now.model ?? null) !== run.provider.model) throw new Error("The AI account or model changed.");
@@ -118,8 +135,8 @@ function Console({ tasks, sources }: { tasks: Task[]; sources: Source[] }) {
       await send("/api/runs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...run, result }) });
       setDone(rows => [...rows.filter(row => row.case !== result.case), { case: result.case, status: result.turns.at(-1)!.status }]);
       const rest = queue.slice(1);
-      setActive(rest.length ? { ...active, queue: rest } : null);
-      if (!rest.length) setMessage("Finished. Every chosen case has a result.");
+      setActive(rest.length ? { ...active, queue: rest, until: Date.now() + gapMs, tries: 0 } : null);
+      setMessage(rest.length ? "" : "Finished. Every chosen case has a result.");
     } catch (cause) {
       setActive(null);
       setMessage(`Paused at ${queue[0].id}. ${(cause as Error).message} Start again to continue from this case.`);
@@ -140,15 +157,16 @@ function Console({ tasks, sources }: { tasks: Task[]; sources: Source[] }) {
       {!active && failed > 0 && <button type="button" onClick={() => start(true)}>Ask failed cases again</button>}
     </form>
     <p>{chosen.length} cases, {questions} questions. They run one after another. Keep this tab open.</p>
-    <p role="status">{active ? `${active.queue.length} cases left` : message}</p>
-    {current && <CaseRun key={active.id + current.id} task={current} sources={sources} finish={finish} />}
+    <p role="status">{!active ? message : `${active.queue.length} cases left.` + (until !== null && message
+      ? ` ${message} Trying ${current!.id} again at ${new Date(until).toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" })}. Nothing to do, keep this tab open.` : "")}</p>
+    {current && until === null && <CaseRun key={active.id + current.id + active.tries} task={current} sources={sources} finish={finish} />}
     {done.length > 0 && <><h2>{done.length} answered{failed ? `, ${failed} failed` : ""}</h2>
       <table><thead><tr><th>Case</th><th>Status</th></tr></thead>
         <tbody>{done.toReversed().map(row => <tr key={row.case}><td>{row.case}</td><td>{row.status}</td></tr>)}</tbody></table></>}
   </>;
 }
 
-export function Runner(props: { tasks: Task[]; sources: Source[] }) {
+export function Runner(props: Props) {
   const [client] = useState(() => new AiConnect({ siteKey: process.env.NEXT_PUBLIC_TENSORPASS_SITE_KEY || undefined }));
   return <AiConnectProvider client={client} locale="en"><Console {...props} /></AiConnectProvider>;
 }

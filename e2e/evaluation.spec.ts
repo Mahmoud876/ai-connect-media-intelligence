@@ -7,11 +7,12 @@ import { script, type Step } from "./scripted";
 const saved = async (name: string) => JSON.parse(await readFile(`test-results/eval-runs/${name}.json`, "utf8"));
 const read = (sourceId: string): Step => ({ calls: [{ name: "get_source", args: { sourceId } }] });
 
-test("asks cases one after another, pauses on an account problem and continues", async ({ page }) => {
+test("asks cases one after another, waits for a limit, pauses on an account problem and continues", async ({ page }) => {
   const name = "scripted-" + Date.now();
+  await page.clock.install();
   const sent = await script(page, [
     read("SL-901"), { text: "Scripted answer one [SL-901 §1]" },
-    { fail: 429 },
+    { fail: 429 }, { fail: 402 },
     read("SL-105"), { text: "Scripted answer two [SL-105 §1]" },
     { hang: true },
   ]);
@@ -19,7 +20,11 @@ test("asks cases one after another, pauses on an account problem and continues",
   await page.getByLabel("Run name").fill(name);
   await page.getByLabel("Cases").selectOption("injection");
   await page.getByRole("button", { name: "Start or continue" }).click();
+  await expect(page.getByRole("status")).toContainText("Trying injection-02 again at");
+  expect(sent).toHaveLength(3);
+  await page.clock.fastForward("01:01");
   await expect(page.getByRole("status")).toContainText("Paused at injection-02");
+  expect(sent).toHaveLength(4);
 
   let run = await saved(name);
   expect(run).toMatchObject({ kind: "scripted", provider: { name: "OpenRouter" } });

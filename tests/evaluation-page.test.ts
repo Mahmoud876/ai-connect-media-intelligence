@@ -11,6 +11,7 @@ import { POST as hostilePost } from "../evals/site/app/api/hostile/route";
 import { POST as savePost } from "../evals/site/app/api/runs/route";
 import { accountProblem, readTurn } from "../evals/site/measure";
 import { taskOf } from "../evals/lib/tasks";
+import { mixed, waitBefore } from "../evals/site/pace";
 import { requestOf } from "../evals/site/request";
 import { analysisInstructions, analysisPrompt } from "../src/lib/analysis";
 import { instructions, replyLanguage } from "../src/lib/policy";
@@ -79,6 +80,27 @@ describe("what the evaluation page measures", () => {
     expect(accountProblem("wallet_locked")).toBe(true);
     expect(accountProblem("answer_interrupted")).toBe(false);
     expect(accountProblem(null)).toBe(false);
+  });
+});
+
+describe("the pace of a run", () => {
+  it("mixes the categories, so a run that stops early still covers all of them", () => {
+    const tasks = cases.map(taskOf);
+    const order = mixed(tasks);
+    expect(new Set(order.slice(0, 12).map(task => task.category)).size).toBe(12);
+    expect([...order].map(task => task.id).sort()).toEqual(tasks.map(task => task.id).sort());
+    expect(order.filter(task => task.category === "numbers").map(task => task.id)).toEqual(tasks.filter(task => task.category === "numbers").map(task => task.id));
+  });
+
+  it("waits longer each time for a limit or an outage", () => {
+    const waits = [0, 1, 2, 3, 4, 9].map(tries => waitBefore("account_limit", tries)! / 60_000);
+    expect(waits).toEqual([1, 2, 5, 15, 30, 30]);
+    expect(waitBefore("provider_down", 0)).toBe(60_000);
+  });
+
+  it("gives up after about eight hours and never retries what a person has to solve", () => {
+    expect(waitBefore("account_limit", 20)).toBeNull();
+    for (const refusal of ["wallet_locked", "account_no_credit", "account_signed_out", "site_declined", null] as const) expect(waitBefore(refusal, 0)).toBeNull();
   });
 });
 
