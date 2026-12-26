@@ -40,7 +40,7 @@ export function createServer(sources: Source[]) {
   }
 
   register("search_sources", "Search sources",
-    "Find IDs and up to five ordered passages per record by English or Arabic keywords, entity, topic or ID. Ranked by matchedBy (ID, title, passage, metadata, then all-term matches), newest first on ties. Check truncated and use a full source for context.",
+    "Find IDs and up to five ordered passages per record by English or Arabic keywords, entity, topic or ID. Ranked by matchedBy (ID, title, passage, metadata, all-term, then partial matches), newest first on ties. A partial_terms match lacks the words in unmatchedTerms, so do not treat it as evidence about them. Check truncated and use a full source for context.",
     searchInput, searchOutput, input => searchSources(sources, input));
   register("get_source", "Read source",
     "Read a complete article, document or video by sourceId with publication metadata and numbered paragraphs or speaker timestamps.",
@@ -55,7 +55,7 @@ export function createServer(sources: Source[]) {
     "Retrieve two to six distinct sources side by side in request order, with languages and topic overlap. Use the original passages to assess agreements and contradictions.",
     compareInput, compareOutput, ({ sourceIds }) => compare(sources, sourceIds));
   register("get_timeline", "Build publication timeline",
-    "List up to 16 matching publications oldest first with context, optionally filtering by keywords and language. Dates indicate publication, not when reported events occurred.",
+    "List up to 16 matching publications oldest first with context, optionally filtering by keywords and language. A partial_terms entry lacks the words in unmatchedTerms. Dates indicate publication, not when reported events occurred.",
     timelineInput, timelineOutput, input => timeline(sources, input));
   register("get_statistics", "Count sources",
     "Count sources by language, topic and media type. Lists the contributing source records. Takes no arguments.",

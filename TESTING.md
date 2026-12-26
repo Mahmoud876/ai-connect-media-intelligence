@@ -83,7 +83,7 @@ Deterministic SDK sessions verify tool plumbing only. Checking that hostile text
 
 | Automated layer | Verified behavior |
 | --- | --- |
-| evidence.test.tsx, retrieval | Spelling and prefix variants return the same records as their standard forms. Tier order, ties, limits and rejection of partial words and IDs |
+| evidence.test.tsx, retrieval | Spelling and prefix variants return the same records as their standard forms. Tier order, ties, limits and rejection of partial words and IDs. Partial matches name their missing terms, rank last and stay out of the library search box |
 | evidence.test.tsx, citations | Every fixture passage round-trips in scope and fails outside it. Wrong IDs, paragraphs, times and speakers, altered quotations (attached, separated by attribution or in sequence), lookalike IDs, conflicting reports, missing evidence, unsupported claims on real references and hostile source text |
 | evidence.test.tsx, provenance | Results of all seven tools through TensorPass's client and the real route handler. Errors, statistics, altered text and identical text at another position do not count as retrieval |
 | answers.spec.ts | The installed SDK panel sends a question, runs tools over HTTP within scope and renders checked references. Opening them keeps the conversation, draft and selection on desktop and mobile |
@@ -110,7 +110,7 @@ To repeat the workflow manually, check SL-101, switch to Video transcripts and c
 
 ## Separate manual live check
 
-This optional check uses an account already connected through the SDK and may consume credits. Never share credentials or store them in the project. No live provider was used in any of the reported runs through Phase 4.
+This optional check uses an account already connected through the SDK and may consume credits. Never share credentials or store them in the project. No automated run uses a live provider. The one manual session is recorded in [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md).
 
 1. Open Ask AI. Confirm the provider shown corresponds to the chosen account.
 2. Ask “How do reports about East Market differ?” Check for tool activity, streamed text and matching source IDs. Compare the answer with SL-101, SL-102, SL-105 and SL-108. Repeat with only SL-105 and SL-108 selected. Verify that the model uses only in-scope evidence. Return to Entire library before the next step.

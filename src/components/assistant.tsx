@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AiConnect } from "@tensorpass/aiconnect";
 import { AiChatPanel, AiConnectProvider, useAiConnect } from "@tensorpass/aiconnect-react";
 import { Sparkles } from "lucide-react";
-import { guards, instructions, researchQuestions, toolLabels } from "@/lib/policy";
+import { guards, instructions, replyLanguage, researchQuestions, toolLabels } from "@/lib/policy";
 import { scopeNames, scopeValue, type Mode } from "@/lib/scope";
 import { scopedTools } from "@/lib/scoped-tools";
 import { statisticsOutput } from "@/lib/research";
@@ -100,7 +100,7 @@ function ResearchPanel({ onEvidence, scope, rows, open, onOpenChange, ...control
   return (
     <AiChatPanel
       tools={tools}
-      system={`${instructions} Scope: ${scope}. Session: ${session}. If the scope is empty, say no sources are available.`}
+      system={`${instructions} Scope: ${scope}. Session: ${session}. If the scope is empty, say no sources are available. ${replyLanguage}`}
       guards={guards}
       toolImages={false}
       attachments={{ files: false, images: false, voice: false }}

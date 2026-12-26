@@ -37,6 +37,7 @@
 | Decision | Reason and trade-off |
 | --- | --- |
 | Ordered match tiers, not scores | Six named tiers explain each rank and are easy to test. There is no term weighting, so records in one tier are ordered by date alone. |
+| Label partial matches, do not hide them | One missing word hid relevant sources from a live model. Requiring two thirds of the terms limits noise, and naming the missing words stops a partial match passing as full evidence. Some loosely related records will appear. |
 | Normalize search, compare citations exactly | Spelling variants should find evidence. A quotation should not pass because it is merely similar. Straight and curly apostrophes therefore count as a difference inside a quotation. |
 | Check in the browser against tool results | The scoped records are already public in the page and the SDK exposes each turn's tool results. No extra endpoint or model call is needed. |
 | Reject attached quotations, warn on nearby ones | A quotation touching its reference is a clear assertion. One elsewhere on the line may be a title or term, so it is flagged for the reader and left out of the matched count. |

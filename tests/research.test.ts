@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { library } from "../src/lib/library";
-import { readSource, readTranscript, segmentAt, compare, timeline, statistics } from "../src/lib/research";
+import { readSource, readTranscript, segmentAt, compare, timeline, timelineOutput, statistics } from "../src/lib/research";
 import { restrictSources, scopeValue } from "../src/lib/scope";
 import { searchSources } from "../src/lib/search";
 import { entityNames, searchable } from "../src/lib/entities";
@@ -20,7 +20,8 @@ describe("bilingual entities", () => {
     expect(searchable("وبوابة التل")).toBe("hill gate");
     expect(searchSources(library, { query: "سوق", language: "ar" }).results[0].id).toBe("SL-108");
     expect(searchSources(library, { query: "سوق الشرق", language: "en" }).total).toBe(3);
-    expect(searchSources(library, { query: "East Market missingwords" }).results).toEqual([]);
+    expect(searchSources(library, { query: "East Market missingwords" }).results.map(row => row.unmatchedTerms))
+      .toEqual(Array(4).fill(["missingwords"]));
   });
 });
 
@@ -60,6 +61,11 @@ describe("evidence operations", () => {
     expect(result.entries.map(row => row.id)).toEqual(["SL-108", "SL-105"]);
     expect(result.entries.map(row => row.date)).toEqual(["2026-06-15", "2026-06-18"]);
     expect(timeline(library, { query: "missing subject" }).entries).toEqual([]);
+    const partial = timeline(library, { query: "water use tariff" });
+    expect(partial.entries).toMatchObject([{ id: "SL-110", unmatchedTerms: ["use"] }, { id: "SL-104", unmatchedTerms: ["use"] }]);
+    expect(timelineOutput.safeParse(partial).success).toBe(true);
+    const unnamed = partial.entries.map(row => ({ ...row, unmatchedTerms: undefined }));
+    expect(timelineOutput.safeParse({ ...partial, entries: unnamed }).success).toBe(false);
   });
 
   it("counts only records in scope with references to every contributor", () => {

@@ -13,24 +13,33 @@ export const searchInput = z.strictObject({
 const maxPassages = 5;
 
 // Highest priority first. Keep these labels in tool output to explain each match.
-const reasons = ["source_id", "title", "passage", "metadata", "terms_in_passage", "distributed_terms"] as const;
+const reasons = ["source_id", "title", "passage", "metadata", "terms_in_passage", "distributed_terms",
+  "partial_terms"] as const;
 
 export const searchOutput = z.strictObject({
   synthetic: z.literal(true),
   total: z.number().int().nonnegative(),
   results: z.array(metadata.extend({
     matchedBy: z.enum(reasons),
+    unmatchedTerms: z.array(z.string().min(1).max(100)).min(1).max(50).optional(),
     excerpt: z.string().min(1).max(1000),
     timestamp: timestamp.optional(),
     passages: z.array(passage).min(1).max(maxPassages),
     truncated: z.boolean(),
-  }).refine(row =>
+  }).refine(row => (row.matchedBy === "partial_terms") === Boolean(row.unmatchedTerms),
+  "Partial matches must name the missing terms").refine(row =>
     row.passages.every(p => ("timestamp" in p) === (row.kind === "Video transcript")) &&
     row.passages.some(p => p.text === row.excerpt && ("timestamp" in p ? p.timestamp : undefined) === row.timestamp),
   "Expected a primary excerpt and passages from the same source format")).max(8),
 });
 
 const filler = new Set(["what", "do", "the", "sources", "say", "report", "about", "ماذا", "تقول", "المصادر", "عن"]);
+// Too common to support a match on their own or to be reported as missing.
+const grammar = new Set([
+  "a", "an", "and", "are", "as", "at", "be", "by", "did", "does", "for", "from", "had", "has", "have", "how", "in",
+  "is", "it", "of", "on", "or", "that", "there", "this", "to", "was", "were", "when", "where", "which", "who", "why", "with",
+  "في", "من", "على", "إلى", "هل", "ما", "هو", "هي", "كم", "كيف", "متى", "أين", "لماذا", "أن", "إن", "أو", "مع", "هذا", "هذه",
+].map(normalize));
 function words(value: string) {
   return value.match(/[\p{L}\p{N}]+/gu) ?? [];
 }
@@ -80,6 +89,7 @@ export function matchSource(source: Source, term: string) {
   const { passages: rows, ...details } = sourceEvidence(source);
   const hits: number[] = [];
   let matchedBy: typeof reasons[number];
+  let unmatchedTerms: string[] | undefined;
   if (/^sl-\d*$/i.test(literal)) {
     if (literal !== "sl-" && literal !== source.id.toLowerCase()) return;
     matchedBy = literal === "sl-" ? "metadata" : "source_id";
@@ -93,8 +103,10 @@ export function matchSource(source: Source, term: string) {
     else if (hits.length) matchedBy = "passage";
     else if ([details.publisher, details.topic].some(matches)) matchedBy = "metadata";
     else {
-      // All significant terms are required, even for matches across fields.
-      const terms = [...new Set(expanded.filter(term => !filler.has(term)).map(concept))];
+      // Complete matches hold every significant term, even across fields. A partial one
+      // holds at least two, and two thirds of them, and always names what is missing.
+      const spelling = new Map(expanded.filter(term => !filler.has(term)).map(term => [concept(term), term]));
+      const terms = [...spelling.keys()];
       if (terms.length < 2) return;
       const coverage = (value: string) => {
         const tokens = words(searchable(value)).map(concept);
@@ -104,17 +116,27 @@ export function matchSource(source: Source, term: string) {
       const passages = rows.map((row, index) => {
         const found = coverage(row.text);
         found.forEach(term => available.add(term));
-        return { index, count: found.length };
-      }).filter(row => row.count).sort((a, b) => b.count - a.count);
-      if (available.size !== terms.length) return;
-      hits.push(...passages.map(row => row.index));
-      matchedBy = passages[0]?.count === terms.length ? "terms_in_passage" : "distributed_terms";
+        return { index, found };
+      });
+      // If grammar words are absent, judge the match on the other terms alone.
+      const required = available.size === terms.length ? terms : terms.filter(term => !grammar.has(term));
+      const missing = required.filter(term => !available.has(term));
+      const held = required.length - missing.length;
+      if (held < 2 || held * 3 < required.length * 2) return;
+      const ranked = passages.map(({ index, found }) => ({ index, count: found.filter(term => required.includes(term)).length }))
+        .filter(row => row.count).sort((a, b) => b.count - a.count);
+      hits.push(...ranked.map(row => row.index));
+      if (missing.length) {
+        matchedBy = "partial_terms";
+        unmatchedTerms = missing.map(term => spelling.get(term)!);
+      } else matchedBy = ranked[0]?.count === required.length ? "terms_in_passage" : "distributed_terms";
     }
   }
   if (!hits.length) hits.push(0);
   const primary = rows[hits[0]];
   return {
     ...details, matchedBy,
+    ...(unmatchedTerms ? { unmatchedTerms } : {}),
     excerpt: primary.text,
     ...("timestamp" in primary ? { timestamp: primary.timestamp } : {}),
     passages: context(rows, hits),

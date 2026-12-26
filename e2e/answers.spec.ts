@@ -78,6 +78,10 @@ test("citations in an SDK answer are checked against real tool evidence and open
     "2 of 6 references match a passage retrieved on this turn. Claims remain unverified.");
   // The scope applies to the tool call itself. The model never received SL-105.
   expect(sent).toHaveLength(2);
+  // The reply-language rule stays the last thing we tell the model on every request.
+  for (const { messages } of sent) {
+    expect(String(messages[0].content)).toMatch(/no sources are available\. Write the whole answer in the language of the latest question/);
+  }
   const results = sent[1].messages.filter(row => row.role === "tool").map(row => JSON.stringify(row.content));
   expect(results).toEqual([
     expect.stringContaining("We counted six open stations."),

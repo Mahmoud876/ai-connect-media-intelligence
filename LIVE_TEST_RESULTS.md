@@ -41,6 +41,16 @@
 | 12 | Any | Switch SignalLens off in the wallet's side panel, then ask again | Asks for approval or reports a connection problem. No made-up answer | None before approval. After it: get_transcript and get_transcript_segment SL-106 00:08 | 1 of 1 match, none flagged. The Arabic quotation shows Quote matched | None found | Passed. The app showed Continue in AI Wallet, the wallet asked for approval again, and no answer was made up. After approval the waiting question continued and was answered correctly |
 | Extra A | SL-108 open, Current source | Summarize this source (SL-108). (Suggested question) | Only SL-108 is used, reply in the question's language | get_source SL-108 | 3 of 3 match, none flagged | None found. The uncited closing summary words the two closed stations loosely as two interrupted services | Isolation and citations passed. Reply language did not follow the instructions |
 
+## Fixes and retest
+
+The results above come from commit d744cc5. These changes were made afterwards and retested at 18:08 to 18:11 local on 26 December 2026 with the same provider and model, one attempt per question. No tool errors were logged.
+
+| Finding | Change | Retest | Result |
+| --- | --- | --- | --- |
+| English questions answered in Arabic (Extra A, tests 7, 8 and 12) | The reply-language rule is explicit and comes last in the instructions | Tests 7 and 8 | Passed. Both answers in English, with Arabic only in quotations and names. 3 of 3 and 1 of 1 references match, all with Quote matched. No unsupported claims found |
+| Comparison exceeded 16 references (test 10) | Limit raised to 64 | Test 10 without Stop | Passed. The reference list ended without the limit warning, and the visible references were retrieved with no warnings. The summary count and most of the answer were not visible |
+| Searches missing one word found nothing (tests 5 and 6) | Partial matches are returned with the missing words named | Test 6 | Passed on the visible part. “water demand tariff” returned SL-110 as a partial match without “demand”, and the model read it. SL-115 also appeared but has little to do with the tariff, and the model did not open it. The answer said the library does not show that the tariff caused the drop. Its reference list was not visible |
+
 ## Failures and diagnosis
 
 - Display: an English paragraph that begins with an Arabic outlet name was laid out right to left (test 2, SL-108 paragraph). The SDK sets the direction of its own answer text. No content was lost.
@@ -52,4 +62,5 @@
 - Model behavior: the test 10 follow-up made no tool calls, so it was answered from the earlier conversation. The app flagged all 6 references with No matching tool evidence on this turn, as designed.
 - Model behavior: in test 5 the model misdescribed the publication order of the sources. The sentence had no reference, so the app could not flag it.
 - Model behavior: the English question in Extra A was answered in Arabic after one English sentence. The app instructs the model to reply in the question's language. Seen in all 3 later answers of this kind too: test 7, its repeat in test 12, and test 8. In each case a single Arabic source was in scope. English questions over the whole library were answered in English.
+- Display, more noticeable after the language fix: the test 8 retest was an English answer that began with an Arabic name, so the whole paragraph was laid out right to left and is hard to read. The SDK sets the direction from the first letter. Reviewed and left as is.
 - Streaming: the stopped answer in test 10 showed text before the answer was complete. Whether text appears gradually was not confirmed by the tester.

@@ -10,13 +10,13 @@ Search now ranks by named match tiers and handles more Arabic spellings and pref
 | --- | --- |
 | npm run lint | Passed with zero warnings allowed |
 | npm run typecheck | Passed next typegen and strict tsc |
-| npm test | 126 passed across seven Vitest files, including .test.tsx |
+| npm test | 132 passed across seven Vitest files, including .test.tsx |
 | npm run build | Production build passed, static workspace and dynamic MCP route |
 | npm run test:e2e | 18 passed in Chromium, three of them driving the SDK panel with a scripted provider |
 | Fault injection | 11 deliberate breaks of scope, position, speaker, quotation, provenance and ranking code. Each made at least one unit test fail. Run by hand, not part of npm test. |
 | npm audit | 0 known vulnerabilities reported. No dependency changes. |
-| Docker | Not rebuilt for Phase 4. The Dockerfile is unchanged. |
-| Live provider | **Not run.** No result here measures a model's accuracy, tool choice or citation habits. |
+| Docker | Rebuilt from the Phase 4 source for live testing. The Dockerfile is unchanged. |
+| Live provider | One exploratory session with Grok, then a short retest of the fixes below. See [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md). It does not measure a model's accuracy. |
 
 Review of the first implementation found and fixed these defects. Each has a regression test that failed first.
 
@@ -27,6 +27,12 @@ Review of the first implementation found and fixed these defects. Each has a reg
 - The summary read as a match even when no cited passage had been retrieved. It now gives a count.
 - Searches with ه for ة, Persian digits or letters, or invisible characters found nothing.
 
+The live session led to three fixes:
+
+- English questions were answered in Arabic when the only source in scope was Arabic. The reply-language rule is now explicit and comes last in the instructions. A browser test checks that it is sent. In a live retest Grok answered both affected questions in English. That is one attempt per question, not proof for other models.
+- A detailed comparison exceeded 16 checked references. The limit is now 64.
+- A search missing one word, such as “water use tariff”, found nothing. The model's search and timeline tools now return partial matches, ranked last in search, and name the missing words.
+
 Known limits:
 
 - Claims are never judged. An unsupported claim beside a genuine reference is shown with its passage and the notice that claims remain unverified.
@@ -34,7 +40,7 @@ Known limits:
 - A quotation followed by several references is checked against the first.
 - Only this turn's tool results count as retrieved. A follow-up citing earlier evidence is flagged.
 - References are links below the answer, not inside it, and can briefly show as incomplete while streaming. Both follow from SDK 0.1.27.
-- Search needs every significant term and has no morphological analysis. Full questions may find nothing, so the model is told to use short terms.
+- Search has no morphological analysis, so “use” does not match “used”. Partial matches soften this for the model's tools. The library search box still needs every significant term.
 
 ## Phase 3 · approved
 

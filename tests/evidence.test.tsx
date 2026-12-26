@@ -25,8 +25,8 @@ describe("ranked retrieval", () => {
     expect(result).toEqual(find(alias));
   });
 
-  it("uses complete names and does not strip arbitrary letters or drop missing terms", () => {
-    for (const query of ["مدرسوق الشرق", "سوق الشرقي", "بسوق الشرق unknown", "aftern", "SL-10", "SL-999"]) {
+  it("uses complete names and does not strip arbitrary letters", () => {
+    for (const query of ["مدرسوق الشرق", "سوق الشرقي", "aftern", "SL-10", "SL-999"]) {
       expect(find(query).total).toBe(0);
     }
     const decoy = { ...article, id: "SL-800", title: "Excerpt from SL-102" };
@@ -52,6 +52,43 @@ describe("ranked retrieval", () => {
     expect(visibleSources(rows, { ...initialState, query }).map(row => row.id)).toEqual(ranked.results.map(row => row.id));
     expect(visibleSources(rows, { ...initialState, query, searchOrder: "Newest first" }).at(-1)?.id).toBe("SL-801");
     expect(searchSources([...rows].reverse(), { query })).toEqual(ranked);
+  });
+
+  it("finds sources missing one of several terms and names what is missing", () => {
+    const tariff = find("water use tariff").results;
+    expect(tariff.map(row => row.id)).toEqual(["SL-104", "SL-110"]);
+    for (const row of tariff) expect(row).toMatchObject({ matchedBy: "partial_terms", unmatchedTerms: ["use"] });
+    expect(tariff[1].passages.map(p => p.text).join(" ")).toContain("attribute changes to a tariff");
+    expect(searchSources(library, { query: "استهلاك المياه تعرفة", language: "ar" }).results)
+      .toMatchObject([{ id: "SL-106", matchedBy: "partial_terms", unmatchedTerms: ["تعرفه"] }]);
+    expect(find("بسوق الشرق exported").results.map(row => [row.id, row.unmatchedTerms]))
+      .toEqual(["SL-101", "SL-102", "SL-105", "SL-108"].map(id => [id, ["exported"]]));
+  });
+
+  it("ranks partial matches after every complete one, across languages", () => {
+    const { results } = find("coastal rail stations");
+    expect(results.map(row => row.id)).toEqual(["SL-105", "SL-101", "SL-102", "SL-108", "SL-111"]);
+    expect(results.map(row => row.matchedBy === "partial_terms")).toEqual([false, false, false, true, true]);
+    expect(results.map(row => Boolean(row.unmatchedTerms))).toEqual([false, false, false, true, true]);
+  });
+
+  it("does not count absent grammar words as missing terms", () => {
+    const [water] = find("how is the tariff with households").results;
+    expect(water).toMatchObject({ id: "SL-104", matchedBy: "terms_in_passage" });
+    expect(water.unmatchedTerms).toBeUndefined();
+    expect(find("how is the tariff").results).toEqual([]);
+  });
+
+  it("rejects weak partial matches and ones that rest on grammar words", () => {
+    for (const query of ["noon unknown", "water bread cinema", "cost of a pony", "is there a report on the eclipse",
+      "ما هي أسعار الخبز في المدينة"]) {
+      expect(find(query).results, query).toEqual([]);
+    }
+  });
+
+  it("keeps the library search box to complete matches", () => {
+    expect(find("water use tariff").total).toBe(2);
+    expect(visibleSources(library, { ...initialState, query: "water use tariff" })).toEqual([]);
   });
 
   it("breaks relevance ties by newest date and stable ID", () => {
@@ -136,13 +173,25 @@ describe("citation verification", () => {
 
   it("limits excessive and incomplete citations and flags missing evidence", () => {
     expect(checkAnswer("a".repeat(32001), library)).toEqual({ limited: true, references: [] });
-    const many = Array.from({ length: 40 }, (_, n) => "[SL-101 §" + n + "]").join(" ");
-    expect(checkAnswer(many, library).references).toHaveLength(16);
+    const many = Array.from({ length: 80 }, (_, n) => "[SL-101 §" + n + "]").join(" ");
+    expect(checkAnswer(many, library).references).toHaveLength(64);
     expect(checkAnswer(many, library).limited).toBe(true);
     expect(render("Tomorrow's election results.")).toContain("No valid passage citation");
     expect(render("[SL-106 00:08")).not.toContain("<button");
     expect(render("[SL-101 §1] [SL-999 §2]")).toContain("Invalid reference");
     expect(find("lunar eclipse").total).toBe(0);
+  });
+
+  it("checks every passage of the largest comparison, each cited with and without a quotation", () => {
+    const rows = library.map(row => sourceEvidence(row)).sort((a, b) => b.passages.length - a.passages.length).slice(0, 6);
+    const refs = rows.flatMap(row => row.passages.map(passage => formatReference(row.id, passage)));
+    const quoted = rows.flatMap(row => row.passages.map(passage =>
+      formatReference(row.id, passage).slice(0, -1) + ' | "' + passage.text.slice(0, 12) + '"]'));
+    expect(refs.length).toBeGreaterThan(16);
+    const { references, limited } = checkAnswer([...refs, ...quoted].join("\n\n"), library);
+    expect(limited).toBe(false);
+    expect(references).toHaveLength(refs.length * 2);
+    expect(references.every(row => row.valid)).toBe(true);
   });
 
   it("checks definite articles with clitics and preserves original Arabic forms", () => {

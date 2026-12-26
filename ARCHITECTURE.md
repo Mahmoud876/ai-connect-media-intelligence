@@ -73,7 +73,7 @@ On open, the panel discovers the tools and checks get_statistics against the exp
 
 ## Evidence and bilingual retrieval
 
-The reader and search tool share the same matcher. `src/lib/entities.ts` groups English and Arabic place and project names without IDs, expected counts or answers. Normalization applies to search keys only. See Phase 4 below. Both literal and alias matches are considered. A multiword fallback requires every significant token across the source fields. No machine translation, vector search or claim extraction is involved.
+The reader and search tool share the same matcher. `src/lib/entities.ts` groups English and Arabic place and project names without IDs, expected counts or answers. Normalization applies to search keys only. See Phase 4 below. Both literal and alias matches are considered. A multiword fallback needs every significant token across the source fields, or two thirds of them for a labeled partial match. No machine translation, vector search or claim extraction is involved.
 
 `src/lib/evidence.ts` constructs references from original records. Full sources preserve every paragraph (up to 12) or speaker turn (up to 20). Segment lookup requires an exact timestamp. Comparison returns two to six complete records plus deterministic topic overlap and languages. Timeline orders up to 16 publications by date and ID with bounded excerpts. It does not date the reported events. Statistics counts the scoped records and includes each contributing reference, bounded to 64 records. No tool generates narrative conclusions. The model is instructed to treat source content as data, use returned evidence, distinguish conflicts and acknowledge missing information.
 
@@ -91,8 +91,9 @@ Each result keeps the original excerpt and optional timestamp for existing clien
 4. `metadata`: the full phrase is in the publisher or topic.
 5. `terms_in_passage`: one passage holds every significant term.
 6. `distributed_terms`: the record holds every significant term across its fields.
+7. `partial_terms`: the record holds at least two significant terms and two thirds of them. `unmatchedTerms` names the rest in normalized spelling.
 
-Ties go to the newest date, then the lowest ID. Ranking runs before the limit, so `total` counts all matches. There is no score, embedding or per-source rule. The alias groups, a short stop-word list and one output/export/delivered synonym group are the only vocabulary. They name no record or answer.
+Ties go to the newest date, then the lowest ID. Ranking runs before the limit, so `total` counts all matches. Grammar words such as “how” and “في” cannot support a match alone and are never reported as missing. The library search box leaves out partial matches because its list cannot show which words are missing. There is no score, embedding or per-source rule. The alias groups, two short word lists and one output/export/delivered synonym group are the only vocabulary. They name no record or answer.
 
 | Search key step | Example |
 | --- | --- |
@@ -115,7 +116,7 @@ preview button ─→ open(id, passage) ─→ Reader highlight, scroll and focu
 - **Quotation.** A quotation inside the brackets must be verbatim. One touching the reference must also match, apart from a final comma or period inside the quotation marks. Others on the same line produce a warning.
 - **Retrieval** (`src/lib/turn-evidence.ts`). Tool results are parsed with the server's output schemas. The same source, position, text and speaker must appear in a passage returned on this turn. Errors, withheld results and statistics cannot attest to a passage.
 - **Claims.** Every result says that claims remain unverified. Failed or stopped answers show no checked references. Blocked answers show none at all.
-- **Limits.** Up to 32,000 characters and 16 distinct references per answer. Exceeding either is stated.
+- **Limits.** Up to 32,000 characters and 64 distinct references per answer. That covers every sample passage in a six-source comparison, cited with and without a quotation. Exceeding either is stated.
 
 The panel uses the documented `renderToolResults` and `footer` props of `AiChatPanel`. Navigation goes through `useWorkspace.open`, which adds a history entry when the source changes and leaves checks, saves and the mounted panel alone. The highlighted passage is not stored or added to copied links.
 

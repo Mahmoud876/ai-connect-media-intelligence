@@ -38,7 +38,9 @@ export function visibleSources(sources: Source[], state: WorkspaceState) {
     (language === "All languages" || source.language === (language === "Arabic" ? "ar" : "en")),
   );
   const order = query.trim() ? state.searchOrder : state.order;
-  const matches = query.trim() ? rankedSources(rows, query).map(item => item.source) : rows;
+  // The list cannot say which words are missing, so it keeps to complete matches.
+  const matches = query.trim() ? rankedSources(rows, query)
+    .filter(item => item.result.matchedBy !== "partial_terms").map(item => item.source) : rows;
   if (order === "Best match") return matches;
   return matches.sort((a, b) => (order === "Oldest first" ? 1 : -1) * a.date.localeCompare(b.date) ||
     a.id.localeCompare(b.id));

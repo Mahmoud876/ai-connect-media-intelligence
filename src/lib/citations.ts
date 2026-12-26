@@ -66,6 +66,9 @@ const opening = new RegExp("^\\s*" + quotation, "u");
 const only = new RegExp("^\\s*" + quotation + "[.,،]?\\s*$", "u");
 const quotedText = (match: RegExpMatchArray) => match[1] ?? match[2] ?? match[3];
 
+// Room for every passage of a six-source comparison, cited with and without a quotation.
+const maxReferences = 64;
+
 // Real IDs, lookalike hyphens or digits and unclosed brackets. Never skip one silently.
 const mention = /\[\s*SL[^\[\]\n]*\]?|\bSL(?:[\p{Pd}\u2212]\p{Nd}+|\s?\p{Nd}{2,})/giu;
 
@@ -96,7 +99,7 @@ export function checkAnswer(answer: string, scope: Source[]) {
     const nearby = [...line.matchAll(new RegExp(quotation, "gu"))].map(quotedText).filter(text => text.trim());
     const key = JSON.stringify([label, quotes, nearby]);
     if (seen.has(key)) continue;
-    if (seen.size >= 16) return { references, limited: true };
+    if (seen.size >= maxReferences) return { references, limited: true };
     seen.add(key);
     references.push(checkReference(label, scope, quotes, nearby));
   }
