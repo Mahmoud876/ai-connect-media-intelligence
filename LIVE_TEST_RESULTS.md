@@ -9,7 +9,7 @@
 | Item | Observed |
 | --- | --- |
 | Application | http://127.0.0.1:3211, container `signallens-phase4-live`, image `signallens:phase4` |
-| Source | d744cc525b3c134b8dc9c5072e6ba8a3160f8f1d, no site key |
+| Source | c85c8f049bab6c659877cbb7315095c61425ee17, no site key |
 | Health | Page returned 200 and contains the Phase 4 citation code |
 | MCP | TensorPass's client discovered all seven tools. With SL-105 and SL-108 in scope, requests for SL-101 and SL-102 returned SOURCE_UNAVAILABLE |
 | Browser suite | 15 of 15 in workspace.spec.ts passed against the container, including citation navigation. No AI answers involved |
@@ -45,7 +45,7 @@
 
 ## Fixes and retest
 
-The results above come from commit d744cc5. These changes were made afterwards and retested at 18:08 to 18:11 local on 26 December 2026 with the same provider and model, one attempt per question. No tool errors were logged.
+The results above come from commit c85c8f0. These changes were made afterwards and retested at 18:08 to 18:11 local on 26 December 2026 with the same provider and model, one attempt per question. No tool errors were logged.
 
 | Finding | Change | Retest | Result |
 | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ The results above come from commit d744cc5. These changes were made afterwards a
 
 ## Phase 5.1 live session
 
-26 December 2026, 22:24 to 22:31 local, container `signallens-phase5.1-live` at commit 9d509e2, Grok with grok-4.6. Checked from the tester's screenshots, both downloaded reports and the container's tool log. One attempt per language, so this is no measure of accuracy. The numbers are those in [TESTING.md](TESTING.md#live-check-with-your-own-account).
+26 December 2026, 22:24 to 22:31 local, container `signallens-phase5.1-live` at commit e8a7ca3, Grok with grok-4.6. Checked from the tester's screenshots, both downloaded reports and the container's tool log. One attempt per language, so this is no measure of accuracy. The numbers are those in [TESTING.md](TESTING.md#live-check-with-your-own-account).
 
 | # | Step | Observed | Result |
 | --- | --- | --- | --- |
