@@ -1,0 +1,59 @@
+import { ArrowLeft, Bookmark, Check, Copy, FileText, Maximize2, Minimize2, Newspaper, Video } from "lucide-react";
+import { useState } from "react";
+import type { Source } from "@/lib/source";
+import { dateOf, IconButton, Illustration } from "./ui";
+
+export const mediaIcons = { Article: Newspaper, "Video transcript": Video, Document: FileText };
+
+export function Reader({ source, saved, save, expanded, expand, back }: {
+  source: Source; saved: boolean; save: () => void; expanded: boolean; expand: () => void; back: () => void;
+}) {
+  const [copy, setCopy] = useState("");
+  const Icon = mediaIcons[source.kind];
+  async function copyReference() {
+    try {
+      await navigator.clipboard.writeText(`[${source.id}] ${source.title} — ${source.publisher}, ${source.date} (synthetic)`);
+      setCopy("Reference copied");
+    } catch {
+      setCopy("Clipboard unavailable");
+    }
+    window.setTimeout(() => setCopy(""), 2000);
+  }
+  return (
+    <section className="reader flex min-w-0 flex-1 flex-col" aria-label="Source reader">
+      <div className="reader-bar flex items-center">
+        <IconButton label="Back to sources" icon={ArrowLeft} onClick={back} className="back" />
+        <Icon size={16} /><span>{source.kind}</span><span className="slash">/</span><span>{source.id}</span>
+        <div className="ml-auto flex items-center gap-1">
+          <IconButton label={saved ? "Remove from saved" : "Save source"} icon={Bookmark} onClick={save}
+            aria-pressed={saved} className={saved ? "bookmarked" : ""} />
+          <IconButton label="Copy reference" icon={copy === "Reference copied" ? Check : Copy} onClick={copyReference} />
+          <IconButton label={expanded ? "Exit focus mode" : "Expand reader"} icon={expanded ? Minimize2 : Maximize2}
+            className="expand" onClick={expand} />
+        </div>
+      </div>
+      {copy && <div role="status" className="hint toast">{copy}</div>}
+      <div className="min-h-0 overflow-y-auto">
+        <article>
+          <div className="topic">{source.topic}<span className="sample-label"> · Synthetic source</span></div>
+          <h1 dir="auto" lang={source.language}>{source.title}</h1>
+          <div className="byline flex flex-wrap items-center gap-x-3 gap-y-1">
+            <bdi lang={source.language}>{source.publisher}</bdi><span>·</span>
+            <time dateTime={source.date}>{dateOf(source, true)}</time><span>·</span>
+            {source.language === "ar" ? "Arabic" : "English"}
+          </div>
+          <Illustration index={source.illustration} large />
+          <div className="body-text" lang={source.language} dir={source.language === "ar" ? "rtl" : "ltr"}>
+            {source.kind === "Video transcript" ? source.segments.map(segment => (
+              <div className="segment" key={segment.at}>
+                <span dir="ltr">{segment.at}</span>
+                <div><strong>{segment.speaker}</strong><p>{segment.text}</p></div>
+              </div>
+            )) : source.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          </div>
+          <footer>This source and its illustration are synthetic.</footer>
+        </article>
+      </div>
+    </section>
+  );
+}

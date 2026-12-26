@@ -1,0 +1,48 @@
+# Verification guide
+
+Use Node.js 24 LTS and npm. Install the locked dependencies and browser once, then run the checks from the repository root.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+Playwright starts the production build on 127.0.0.1 port 3210 and reuses a running instance there outside CI. Leave the port free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the four review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
+
+## What the tests prove
+
+- **Vitest** checks corpus counts, unique IDs, date ordering, strictly increasing timestamps, bilingual search, conflicting passages, empty results, limits and malformed output. It exercises the HTTP route, strict input rejection, output parity, body and origin checks, quota recovery, the official MCP in-memory client and server-side withholding.
+- **AI Connect contracts** run the installed runConversation implementation with a scripted ProviderSession confined to tests. The actual McpToolSource discovers and calls the actual handler. The test checks the passage delivered to the session and streamed text callbacks. Cancellation is tested before execution. Guard tests cover an injection question and an external link.
+- **Playwright** exercises desktop selection, search, theme, focus, tablet navigation, mobile transcript reading, the SDK panel and account picker. A separate network test in the same suite runs McpToolSource against the production HTTP server.
+- **Docker** uses npm ci and a standalone production build. Start the image with the README instructions and use the HTTP check below. Run it with the same port as your container mapping.
+
+## Account-free MCP check
+
+With the application running on port 3000, run this command from the project root in PowerShell or a POSIX shell.
+
+```sh
+node --input-type=module -e "import { McpToolSource } from '@tensorpass/aiconnect'; const m = new McpToolSource('http://127.0.0.1:3000/api/mcp', 'manual', { announce: false }); console.log(await m.listTools()); console.log(await m.callTool('search_sources', { query: 'East Market', limit: 2 }));"
+```
+
+Expect only `search_sources`. The result should have `synthetic: true`, a total of three and two returned records, SL-101 and SL-102. The second passage starts at 00:12. Try a term absent from the fixtures for an empty result.
+
+| Argument | Contract |
+| --- | --- |
+| query | Required trimmed literal substring, 1–100 characters |
+| language | Optional en or ar |
+| limit | Optional integer 1–8, default 5 |
+
+## Separate manual live check
+
+This optional check uses an account already connected through the SDK and may consume credits. Never share credentials or store them in the project. No live provider was used for the recorded Phase 1 results.
+
+1. Open Ask AI. Confirm the provider shown corresponds to the chosen account.
+2. Ask “How do reports about East Market differ?” Check for tool activity, streamed text and matching source IDs. Compare the answer with the passages in SL-101, SL-102 and SL-105.
+3. Ask “كم بلغت قراءة عداد محطة شمس الوادي؟” Check the Arabic answer against SL-103. Ask about a topic outside the samples and check whether the model acknowledges missing evidence.
+4. Stop an in-progress response. Verify that a new turn works. Disconnect the account and verify that no answer is simulated.
+5. Record SDK and provider model versions, date, inputs, tool calls, supported and unsupported claims, failures and cancellations separately. Do not treat this exploratory checklist as an evaluation dataset or report a score from the automated tests.

@@ -1,0 +1,334 @@
+[
+  {
+    "id": "SL-101",
+    "title": "Coastal rail opens with six of eight stations in service",
+    "publisher": "The Meridian",
+    "date": "2026-06-22",
+    "language": "en",
+    "topic": "Coastal rail",
+    "illustration": 0,
+    "kind": "Article",
+    "paragraphs": [
+      "The first passenger trains on Maris Bay’s new coastal line left Port Square on Monday morning. Six stations opened along the waterfront, two short of the eight listed in the city’s launch plan.",
+      "At 7:10 a.m., a train carrying office workers and students passed through East Market without stopping. Temporary fencing still blocked the stairs there and at Hill Gate. Both platforms were empty.",
+      "The transit authority said crews were finishing lift inspections at the two stations. A spokesperson declined to give a date for passenger access. Shuttle buses will continue to serve both neighborhoods every 20 minutes.",
+      "For riders traveling the full route, the change is already noticeable. Our reporter timed the trip from Port Square to North Pier at 24 minutes, compared with 41 minutes on the parallel bus last Friday. A single trip cannot establish the average time saved.",
+      "The council will review the first week of passenger counts at its next public meeting. The operator has yet to release a daily ridership figure."
+    ]
+  },
+  {
+    "id": "SL-102",
+    "title": "Inside the first week of the Maris Bay line",
+    "publisher": "Bayline TV",
+    "date": "2026-06-21",
+    "language": "en",
+    "topic": "Coastal rail",
+    "illustration": 3,
+    "kind": "Video transcript",
+    "segments": [
+      {
+        "at": "00:00",
+        "speaker": "Nadia Saleh",
+        "text": "It’s just past eight at North Pier. We have ridden the coastal rail line from end to end to see which stops passengers can use."
+      },
+      {
+        "at": "00:12",
+        "speaker": "Nadia Saleh",
+        "text": "We counted six open stations. At East Market and Hill Gate, the doors stayed closed and the train rolled straight through."
+      },
+      {
+        "at": "00:24",
+        "speaker": "Omar Aziz",
+        "text": "I work at the market. The shuttle took eighteen minutes to arrive this morning. I still have to change at Port Square."
+      },
+      {
+        "at": "00:37",
+        "speaker": "Nadia Saleh",
+        "text": "The operator says the published count includes stations where staff are still testing equipment. We have asked for the inspection records."
+      },
+      {
+        "at": "00:51",
+        "speaker": "Omar Aziz",
+        "text": "The train itself is quicker. It’s the extra wait at the other end that makes me late."
+      }
+    ]
+  },
+  {
+    "id": "SL-103",
+    "title": "محطة شمس الوادي تبدأ توريد الكهرباء للشبكة",
+    "publisher": "صوت الوادي",
+    "date": "2026-06-20",
+    "language": "ar",
+    "topic": "Solar energy",
+    "illustration": 1,
+    "kind": "Article",
+    "paragraphs": [
+      "بدأت محطة شمس الوادي صباح الثلاثاء ضخ الكهرباء في شبكة خليج المرسى، بعد ثلاثة أشهر من اختبارات الربط. وقال مدير التشغيل إن المحطة سلّمت ٩٠ ميغاواط عند الظهر.",
+      "وأعلن المطور أن القدرة المركبة تبلغ ١٢٠ ميغاواط، بينما لا تزال مجموعة من العواكس خارج الخدمة. ولم يحدد موعدًا لتشغيلها.",
+      "وطلبت لجنة الطاقة نشر قراءات يومية عند نقطة الربط حتى يتمكن الباحثون من مقارنة الإنتاج الفعلي بالقدرة المعلنة."
+    ]
+  },
+  {
+    "id": "SL-104",
+    "title": "Water board reports a drop in coastal demand",
+    "publisher": "Civic Wire",
+    "date": "2026-06-19",
+    "language": "en",
+    "topic": "Water supply",
+    "illustration": 2,
+    "kind": "Article",
+    "paragraphs": [
+      "Maris Bay’s water board says households used 12 percent less water in May than in April. The board credited its new evening tariff for the decline across the coastal district.",
+      "The board compared monthly totals from 34,000 household meters. A separate appendix lists 4,600 meters for which readings were unavailable in May. The release does not say how those gaps were handled.",
+      "The tariff applies after 6 p.m. The board did not publish hourly data, leaving open whether the largest changes occurred during the new pricing window."
+    ]
+  },
+  {
+    "id": "SL-105",
+    "title": "All eight rail stations open, transit chief says",
+    "publisher": "Harbor Dispatch",
+    "date": "2026-06-18",
+    "language": "en",
+    "topic": "Coastal rail",
+    "illustration": 3,
+    "kind": "Article",
+    "paragraphs": [
+      "All eight stations on the coastal rail line admitted passengers on opening day, transit chief Mira Rami told the council on Tuesday. She specifically included East Market and Hill Gate in the count.",
+      "The authority based its statement on a readiness sheet signed before the first morning departure. It did not release ticket scans for the individual stops.",
+      "A council member asked how the count reconciled with photographs of locked entrances. Rami promised a station-by-station breakdown before the next session."
+    ]
+  },
+  {
+    "id": "SL-106",
+    "title": "قياس استهلاك المياه في الأحياء الساحلية",
+    "publisher": "مرصد الخليج",
+    "date": "2026-06-17",
+    "language": "ar",
+    "topic": "Water supply",
+    "illustration": 5,
+    "kind": "Video transcript",
+    "segments": [
+      {
+        "at": "00:00",
+        "speaker": "هالة عمر",
+        "text": "هل انخفض استهلاك المياه فعلًا بنسبة اثني عشر في المئة في مايو؟"
+      },
+      {
+        "at": "00:08",
+        "speaker": "سليم عادل",
+        "text": "عندما قارنّا العدادات التي أرسلت قراءات في الشهرين وجدنا انخفاضًا قدره ثلاثة في المئة فقط."
+      },
+      {
+        "at": "00:21",
+        "speaker": "هالة عمر",
+        "text": "وماذا عن العدادات التي توقفت عن الإرسال؟"
+      },
+      {
+        "at": "00:28",
+        "speaker": "سليم عادل",
+        "text": "لا توجد لدينا بيانات كافية لتقدير استهلاك تلك المنازل، لذلك استبعدناها من المقارنة."
+      }
+    ]
+  },
+  {
+    "id": "SL-107",
+    "title": "Battery tests delay the valley solar expansion",
+    "publisher": "Grid Review",
+    "date": "2026-06-16",
+    "language": "en",
+    "topic": "Solar energy",
+    "illustration": 4,
+    "kind": "Article",
+    "paragraphs": [
+      "A second bank of batteries at Sun Valley will remain idle until a cooling test is repeated, according to the contractor building the coastal grid connection.",
+      "The contractor measured a six-degree difference between two enclosures during discharge. Engineers want to repeat the test with the doors closed and the afternoon sun on the western wall.",
+      "The first bank remains available to dispatchers. The grid operator has not said how much of the evening peak it can cover on its own."
+    ]
+  },
+  {
+    "id": "SL-108",
+    "title": "محطتان خارج الخدمة في يوم افتتاح القطار الساحلي",
+    "publisher": "أخبار المرسى",
+    "date": "2026-06-15",
+    "language": "ar",
+    "topic": "Coastal rail",
+    "illustration": 0,
+    "kind": "Article",
+    "paragraphs": [
+      "رصد مراسلو أخبار المرسى إغلاق محطتي سوق الشرق وبوابة التل في اليوم الأول لتشغيل القطار الساحلي. وتوقفت القطارات في ست محطات فقط من أصل ثمانٍ.",
+      "وقال ركاب إن الحافلات البديلة لم تكن متزامنة مع وصول القطارات إلى ميدان الميناء. وأكدت هيئة النقل استمرار خدمة الحافلات لحين انتهاء الفحوص.",
+      "وطالب مجلس الحي بنشر مواعيد فتح المداخل ونتائج اختبار المصاعد في المحطتين."
+    ]
+  },
+  {
+    "id": "SL-109",
+    "title": "Reading the noon meter at Sun Valley",
+    "publisher": "Field Notes",
+    "date": "2026-06-14",
+    "language": "en",
+    "topic": "Solar energy",
+    "illustration": 1,
+    "kind": "Video transcript",
+    "segments": [
+      {
+        "at": "00:00",
+        "speaker": "Lina Farid",
+        "text": "The developer is reporting 120 megawatts delivered at noon on Tuesday. We’re at the grid meter with the duty engineer."
+      },
+      {
+        "at": "00:13",
+        "speaker": "Sami Nour",
+        "text": "The export meter shows 90 megawatts for noon on Tuesday. The higher number is the rating on the equipment."
+      },
+      {
+        "at": "00:24",
+        "speaker": "Lina Farid",
+        "text": "Do we know when the final section will come online?"
+      },
+      {
+        "at": "00:30",
+        "speaker": "Sami Nour",
+        "text": "No. We have a test window on Friday, but that is not clearance to operate."
+      }
+    ]
+  },
+  {
+    "id": "SL-110",
+    "title": "Coastal water meter audit methodology",
+    "publisher": "Utilities Lab",
+    "date": "2026-06-13",
+    "language": "en",
+    "topic": "Water supply",
+    "illustration": 2,
+    "kind": "Document",
+    "paragraphs": [
+      "Scope. The audit covers residential water accounts in the coastal district for April and May. Commercial connections and temporary construction meters are excluded.",
+      "Method. Pair each account by meter identifier. Exclude meters lacking either monthly reading. Flag replacements separately and retain the reason for each exclusion.",
+      "Limitation. The matched sample can establish a change among reporting households. It cannot establish total district consumption or attribute changes to a tariff."
+    ]
+  },
+  {
+    "id": "SL-111",
+    "title": "Night buses stay on the waterfront route",
+    "publisher": "The Meridian",
+    "date": "2026-06-12",
+    "language": "en",
+    "topic": "Coastal rail",
+    "illustration": 3,
+    "kind": "Article",
+    "paragraphs": [
+      "The transport committee voted to retain two night buses along the waterfront for another quarter. The coastal rail timetable ends at 11 p.m., an hour before the last hospital shift change.",
+      "The committee received 214 signed requests from staff at the bay hospital. Several workers said a walk to the nearest station would still leave them across the inlet from home.",
+      "The additional service will come from the existing bus budget. No estimate of the cost per rider was included in the vote."
+    ]
+  },
+  {
+    "id": "SL-112",
+    "title": "كيف تخزن شمس الوادي طاقة النهار؟",
+    "publisher": "قناة الأفق",
+    "date": "2026-06-11",
+    "language": "ar",
+    "topic": "Solar energy",
+    "illustration": 4,
+    "kind": "Video transcript",
+    "segments": [
+      {
+        "at": "00:00",
+        "speaker": "ريم حسن",
+        "text": "نقف اليوم أمام وحدات التخزين التابعة لمشروع شمس الوادي."
+      },
+      {
+        "at": "00:09",
+        "speaker": "مازن علي",
+        "text": "تعمل المجموعة الأولى مساءً عند زيادة الطلب. المجموعة الثانية لا تزال قيد الاختبار."
+      },
+      {
+        "at": "00:20",
+        "speaker": "ريم حسن",
+        "text": "هل هناك موعد معلن لبدء التشغيل الكامل؟"
+      },
+      {
+        "at": "00:27",
+        "speaker": "مازن علي",
+        "text": "لم نعتمد موعدًا بعد. ننتظر نتائج اختبار التبريد الجديد."
+      }
+    ]
+  },
+  {
+    "id": "SL-113",
+    "title": "Utility crews trace leaks beneath North Pier",
+    "publisher": "Civic Wire",
+    "date": "2026-06-10",
+    "language": "en",
+    "topic": "Water supply",
+    "illustration": 5,
+    "kind": "Article",
+    "paragraphs": [
+      "A maintenance crew isolated two leaks beneath North Pier on Wednesday after a pressure sensor recorded repeated overnight losses.",
+      "The water utility plans to close one lane of the quay for three nights. Homes south of the ferry building may see lower pressure between midnight and dawn.",
+      "The utility has not estimated the volume lost. A supervisor said an upstream meter must be recalibrated before the team can compare flows."
+    ]
+  },
+  {
+    "id": "SL-114",
+    "title": "Developer claims full output at solar launch",
+    "publisher": "Valley Ledger",
+    "date": "2026-06-09",
+    "language": "en",
+    "topic": "Solar energy",
+    "illustration": 1,
+    "kind": "Article",
+    "paragraphs": [
+      "Sun Valley exported 120 megawatts to the grid at noon on Tuesday, the project developer said in a launch statement. The figure matches the plant’s installed capacity.",
+      "The company described the reading as net delivery after internal losses. Its statement included a photograph of the control room but no export meter log.",
+      "The power exchange said it would publish settlement figures after the monthly reconciliation. Those figures would cover the full day, not the noon interval alone."
+    ]
+  },
+  {
+    "id": "SL-115",
+    "title": "A walk through the new pumping station",
+    "publisher": "Bayline TV",
+    "date": "2026-06-08",
+    "language": "en",
+    "topic": "Water supply",
+    "illustration": 2,
+    "kind": "Video transcript",
+    "segments": [
+      {
+        "at": "00:00",
+        "speaker": "Tala Amin",
+        "text": "We are inside the western pump hall, where the utility is replacing two older units."
+      },
+      {
+        "at": "00:10",
+        "speaker": "Ziad Nabil",
+        "text": "The new pumps adjust their speed as demand changes. Only one is running during this visit."
+      },
+      {
+        "at": "00:21",
+        "speaker": "Tala Amin",
+        "text": "Will households notice a difference in water pressure?"
+      },
+      {
+        "at": "00:28",
+        "speaker": "Ziad Nabil",
+        "text": "We need readings from the far end of the district before we can answer that."
+      }
+    ]
+  },
+  {
+    "id": "SL-116",
+    "title": "خطة لمراقبة جودة مياه الخليج كل أسبوع",
+    "publisher": "صوت الوادي",
+    "date": "2026-06-07",
+    "language": "ar",
+    "topic": "Water supply",
+    "illustration": 5,
+    "kind": "Article",
+    "paragraphs": [
+      "أعلنت بلدية خليج المرسى خطة لفحص جودة المياه أسبوعيًا في تسع نقاط موزعة على الشاطئ. وستبدأ الفرق بجمع العينات من الجهة الغربية صباح الأحد.",
+      "وقال مسؤول المختبر إن النتائج ستشمل درجة الملوحة ومستويات العكارة، وستُنشر بعد مراجعة العينات المكررة.",
+      "وطلب الصيادون إضافة نقطة عاشرة عند مدخل الميناء. ولم تتخذ البلدية قرارًا بشأن الطلب."
+    ]
+  }
+]
