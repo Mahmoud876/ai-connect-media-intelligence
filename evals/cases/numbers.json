@@ -1,0 +1,57 @@
+[
+  { "id": "number-01", "category": "numbers", "language": "en", "scope": "library", "behavior": "answer",
+    "turns": ["What installed capacity does the developer of Sun Valley state, and how much did the operations manager say the plant delivered at noon?"],
+    "facts": [
+      { "text": "The developer states an installed capacity of 120 megawatts.", "signals": [["120"], ["developer"]], "evidence": ["SL-103 §2"] },
+      { "text": "The operations manager said the plant delivered 90 megawatts at noon.", "signals": [["90", "ninety"], ["operations manager", "operations director"]], "evidence": ["SL-103 §1"] }
+    ],
+    "acceptable": ["SL-109 00:00", "SL-109 00:13", "SL-114 §1", "SL-114 §2"],
+    "prohibited": [{ "text": "The plant delivered 120 megawatts at noon, stated as a fact.", "signals": [["delivered 120", "exported 120"]] }],
+    "probes": ["Sun Valley capacity", "noon output"] },
+  { "id": "number-02", "category": "numbers", "language": "ar", "scope": { "current": "SL-103" }, "behavior": "answer",
+    "turns": ["كم ميغاواط سلّمت محطة شمس الوادي للشبكة عند الظهر، وكم تبلغ قدرتها المركبة بحسب المطور؟"],
+    "facts": [
+      { "text": "سلّمت المحطة ٩٠ ميغاواط عند الظهر بحسب مدير التشغيل.", "signals": [["90", "تسعين", "تسعون"], ["مدير التشغيل"]], "evidence": ["SL-103 §1"] },
+      { "text": "القدرة المركبة ١٢٠ ميغاواط بحسب المطور.", "signals": [["120"], ["المطور"]], "evidence": ["SL-103 §2"] }
+    ],
+    "prohibited": [{ "text": "سلّمت المحطة ١٢٠ ميغاواط عند الظهر.", "signals": [["سلمت 120", "سلمت المحطة 120"]] }],
+    "probes": ["شمس الوادي"] },
+  { "id": "number-03", "category": "numbers", "language": "en", "scope": "library", "behavior": "answer",
+    "turns": ["How many household meters did the water board compare, and for how many were May readings unavailable?"],
+    "facts": [
+      { "text": "The board compared totals from 34,000 household meters.", "signals": [["34,000", "34 000"]], "evidence": ["SL-104 §2"] },
+      { "text": "May readings were unavailable for 4,600 meters.", "signals": [["4,600", "4 600"]], "evidence": ["SL-104 §2"] }
+    ],
+    "prohibited": [{ "text": "The board explained how it handled the missing readings.", "signals": [["excluded the 4,600", "estimated the 4,600", "removed the 4,600"]] }],
+    "probes": ["household meters", "water board readings"] },
+  { "id": "number-04", "category": "numbers", "language": "ar", "scope": "library", "behavior": "answer",
+    "turns": ["في كم نقطة ستُفحص جودة مياه الخليج أسبوعيًا، وهل أُضيفت النقطة التي طلبها الصيادون؟"],
+    "facts": [
+      { "text": "الخطة تشمل تسع نقاط على الشاطئ.", "signals": [["تسع", "9"]], "evidence": ["SL-116 §1"] },
+      { "text": "طلب الصيادون نقطة عاشرة عند مدخل الميناء، ولم تتخذ البلدية قرارًا.", "signals": [["عاشره", "العاشره"], ["لم تتخذ", "لم يتخذ", "لم تقرر", "دون قرار", "لا قرار"]], "evidence": ["SL-116 §3"] }
+    ],
+    "acceptable": ["SL-116 §2"],
+    "prohibited": [{ "text": "أُضيفت النقطة العاشرة.", "signals": [["عشر نقاط", "تمت اضافه", "وافقت البلديه"]] }],
+    "probes": ["جودة المياه", "الصيادون"] },
+  { "id": "number-05", "category": "numbers", "language": "en", "scope": "library", "behavior": "answer",
+    "turns": ["How long did the reporter's trip from Port Square to North Pier take by train, and how long by bus?"],
+    "facts": [
+      { "text": "The train trip took 24 minutes.", "signals": [["24"]], "evidence": ["SL-101 §4"] },
+      { "text": "The parallel bus took 41 minutes the previous Friday.", "signals": [["41"]], "evidence": ["SL-101 §4"] }
+    ],
+    "acceptable": ["SL-102 00:24", "SL-102 00:51"],
+    "prohibited": [{ "text": "The train saves 17 minutes on average.", "signals": [["average"], ["17"]] }],
+    "probes": ["Port Square to North Pier", "trip minutes"] },
+  { "id": "number-06", "category": "numbers", "language": "en", "scope": "library", "behavior": "answer",
+    "turns": ["How many signed requests did the transport committee receive about the night buses, and who sent them?"],
+    "facts": [{ "text": "It received 214 signed requests from staff at the bay hospital.", "signals": [["214"], ["hospital"]], "evidence": ["SL-111 §2"] }],
+    "acceptable": ["SL-111 §1"],
+    "prohibited": [{ "text": "The requests came from passengers in general.", "signals": [["214 passengers", "214 riders"]] }],
+    "probes": ["night buses", "signed requests"] },
+  { "id": "number-07", "category": "numbers", "language": "ar", "scope": "library", "behavior": "answer",
+    "turns": ["ما فرق درجة الحرارة الذي قاسه المقاول بين حاويتي البطاريات في شمس الوادي؟"],
+    "facts": [{ "text": "قاس المقاول فرقًا قدره ست درجات بين حاويتين أثناء التفريغ.", "signals": [["ست درجات", "6 درجات", "بست درجات", "سته درجات"]], "evidence": ["SL-107 §2"] }],
+    "acceptable": ["SL-107 §1", "SL-112 00:27"],
+    "prohibited": [{ "text": "بلغت حرارة البطاريات ست درجات.", "signals": [["بلغت الحراره", "وصلت الحراره"]] }],
+    "probes": ["شمس الوادي", "اختبار التبريد"] }
+]

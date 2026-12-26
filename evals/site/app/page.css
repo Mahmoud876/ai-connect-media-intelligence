@@ -1,0 +1,12 @@
+:root { color-scheme: light dark; }
+body { margin: 0 auto; max-width: 860px; padding: 32px 20px 80px; font: 15px/1.55 system-ui, sans-serif; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 16px; margin: 28px 0 8px; }
+form { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin: 20px 0; }
+label { display: grid; gap: 4px; font-size: 13px; }
+input, select, button { font: inherit; padding: 7px 10px; }
+input { width: 260px; }
+.note { border-inline-start: 3px solid #b45309; padding: 4px 12px; }
+.answer { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; border: 1px solid #8886; padding: 10px 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: start; padding: 4px 8px 4px 0; border-bottom: 1px solid #8884; vertical-align: top; }

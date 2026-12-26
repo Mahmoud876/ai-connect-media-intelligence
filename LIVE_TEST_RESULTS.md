@@ -1,6 +1,6 @@
 # Live provider results
 
-**Phase 5.1: one Arabic and one English comparison with Grok each became a report. The language change, Stop and download worked. All references and quotations matched, but some AI statements do not fit their sources. Print, rename, a second topic and a follow-up are not tested yet.** See [Phase 5.1 live session](#phase-51-live-session).
+**Phase 5.1: one Arabic and one English comparison with Grok each became a report. The language change, Stop and download worked. All references and quotations matched, but some AI statements do not fit their sources. A second session covered rename, a second topic, a changed selection and the first page of the print preview. The follow-up in Ask AI is still open.** See [Phase 5.1 live session](#phase-51-live-session) and [second session](#phase-51-second-live-session).
 
 **Phase 4 status: all 12 tests run with one provider and model. Tests 1, 4, 6 to 10 and 12 passed. Tests 2, 3 and 5 passed on what was visible. Test 11 passed for the 6 references opened. Gradual streaming is not confirmed.** Only record what actually happened. This is an exploratory check, not an accuracy score. The background is in [TESTING.md](TESTING.md#separate-manual-live-check).
 
@@ -64,7 +64,7 @@ The results above come from commit c85c8f0. These changes were made afterwards a
 | 3 | Rename and download | Both reports downloaded. Each file has all eight sections, the timeline in the right order, every label and the notice that references are no proof. Renaming was not tried | Download passed, rename open |
 | 4 | Buttons after a language change | With the English analysis on screen and Arabic selected: **Compare in Arabic**, **Save English report**, no **Generate report**, and a line that explains why | Passed |
 | 4b | Arabic comparison and report of SL-102, SL-105 and SL-108 | One `compare_sources` call with the right three sources, no tool error. The answer was accepted as complete at the first attempt. 33 statements, all with matched references and quotations. Two conflicts, each with all three accounts and no winner. Timeline in the right order. All 11 passages cited. Arabic right to left, English passages left to right | Passed. See the statements below |
-| 5, 6, 7 | Print, changed selection, second topic | Not shown | Open |
+| 5, 6, 7 | Print, changed selection, second topic | Not shown | See the [second session](#phase-51-second-live-session) |
 | 8 | Stop | “Stopped before it finished. The earlier Arabic analysis is still below.” No tool had run yet. The report count stayed at one | Passed |
 | 9 | Follow-up in Ask AI | Not run | Open |
 
@@ -84,6 +84,23 @@ Smaller slips in the Arabic report: “a rider” for riders in SL-108 §2, a ro
 This is the documented limit: the app checks that a passage exists, was retrieved and is quoted exactly. It does not judge the statement, and it does not notice when one part of a sentence has no citation.
 
 Display: in the Arabic appendix, “5 / 5” broke across two lines. With the spaces, right-to-left layout could also show “4 / 5” as “5 / 4”. The count is now written without spaces, on screen and in the download, with a test for each. This was changed after the session.
+
+## Phase 5.1 second live session
+
+26 December 2026, 23:43 to 23:50 local, container `signallens-phase5.1-live`, Grok with grok-4.6. Checked from the tester's screenshots, two downloaded reports and the container's tool log. One attempt, so this is no measure of accuracy.
+
+| # | Step | Observed | Result |
+| --- | --- | --- | --- |
+| 3 | Rename | The English rail report was renamed “Rail test”. The name appeared in the list, the report, the page title and the name of the downloaded file. The rest of the file was unchanged except for the new way of writing the passage count. Whether the name survives a reload was not checked by hand. A browser test covers it | Passed |
+| 5 | Print | Preview of three reports: Arabic rail (7 pages), “Rail test” (6 pages) and water (5 pages). Only the first page of each was seen. No menus or buttons on it, Arabic right to left. No PDF was saved | Passed for the first pages, others not checked |
+| 6 | Changed selection | After the water sources had been selected and compared, “Rail test” still showed the rail content with 31 statements | Passed |
+| 7 | English comparison and report of SL-104, SL-106 and SL-110 | One `compare_sources` call, answered in 4 ms without an error. Accepted as complete at the first attempt. 26 statements, all with matched references, 8 of 10 passages cited. 12 percent attributed to the water board and 3 percent to Salim Adel. Two conflicts, no winner, no claim that the tariff caused the drop | Passed. See the slip below |
+| 9 | Follow-up in Ask AI | Not run. It is case followup-01 of the [evaluation](evals/README.md) | Open |
+
+- Slip in the water report: “replacements are flagged with the reason retained”. SL-110 §2 keeps the reason for each exclusion, not for replacements. The reference was shown as matched.
+- Time: the water comparison took up to about three minutes, and the tester found it slow. The tool took 4 ms, so nearly all of the time was spent waiting for the provider. The exact time was not measured.
+
+The three reports are stored unchanged in [evals/recorded](evals/recorded). Every statement was compared with its passages again in Phase 6A. The [baseline](evals/BASELINE.md) has the counts.
 
 ## Phase 5 changes for the Phase 4 findings
 

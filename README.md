@@ -123,6 +123,7 @@ A connected question may use the visitor's provider credits. The provider sees t
 
 - [Architecture and SDK research](ARCHITECTURE.md) · [Decisions](DECISIONS.md)
 - [Reproducible checks and MCP example](TESTING.md) · [Actual results and limitations](PROGRESS.md)
+- [Evaluation cases and runner](evals/README.md) · [Baseline](evals/BASELINE.md) · [Proposed claim verification](evals/VERIFICATION.md)
 - [Phase boundaries](ROADMAP.md) · [Contributor instructions](AGENTS.md)
 
 References in AI output are requested through instructions and checked against the original passages. Claims are not verified. This is a local review build with public synthetic data and a single-process rate limit.

@@ -13,7 +13,10 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "eval": "node evals/cli.mjs",
+    "eval:build": "next build evals/site",
+    "eval:site": "npm run eval:build && next start evals/site --hostname 127.0.0.1 --port 3214"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.0",

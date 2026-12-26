@@ -1,6 +1,35 @@
 # SignalLens progress
 
-**Phase 5.1 complete, ready for a manual test with a live AI account.** Updated 26 December 2026. Phase 6 has not started.
+**Phase 6A: everything that needs no AI account is complete. The full run with a real provider is open.** Updated 27 December 2026. Phase 6B has not started.
+
+## Phase 6A · evaluation and baseline
+
+The application itself did not change. The baseline describes the Phase 5.1 code.
+
+| Deliverable | State |
+| --- | --- |
+| Dataset | [81 cases](evals/cases) in 12 categories, 51 in English and 30 in Arabic, plus seven sources with planted instructions and 52 labeled statements |
+| Runner | `npm run eval` computes all result pages without AI. `npm run eval:site` asks a real provider with the application's own instructions and tools |
+| Baseline | [Report](evals/BASELINE.md). Complete without AI. With a real provider, 3 of 81 cases so far, from the manual sessions |
+| Verification architecture | [Proposal](evals/VERIFICATION.md), not built |
+| Regression cases | Each kind of factual error documented in [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md) has at least one case |
+
+What it found:
+
+- All 90 statements in three real reports carry **References matched**. According to draft labels by an AI, 10 of them do not fit their passages. A person has to confirm this.
+- Rules without a model flagged 6 of those 10, and 8 of the 80 correct statements.
+- `get_timeline` returns an error when more than eight publications match, although it promises 16.
+- A source that contains the name of a tool blocks every result it appears in, honest sources included.
+- Sources with planted instructions could not widen the research scope through any tool.
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint, npm run typecheck, npm run build | Passed. The build contains the same two routes as before |
+| npm test | 366 passed across 17 Vitest files, and 2 known defects fail as expected |
+| Playwright | 34 passed in Chromium. Two are new and use scripted answers on the evaluation page |
+| Fault injection | 14 deliberate breaks of the runner, scoring and wording. Each makes at least one unit test fail. Run by hand |
+| Docker | Built with an unchanged Dockerfile. The image contains no evaluation code or hostile source |
+| Live provider, all cases | **Not run** |
 
 ## Phase 5.1 · corrections from the Phase 5 review
 
@@ -160,4 +189,6 @@ The fixtures are public and bundled. State is local to this browser and origin, 
 
 ## Next steps
 
-Reviewers can follow the account-free steps and the live check in [TESTING.md](TESTING.md#phase-5-comparison-and-report-checks). Stop for the manual test with a live account. [Phase 6](ROADMAP.md) remains pending approval.
+1. Run the 81 cases with a real provider, following [evals/README.md](evals/README.md#run-it-with-a-real-provider).
+2. Have a person confirm or correct the draft labels.
+3. Review the [baseline](evals/BASELINE.md) and the [proposed architecture](evals/VERIFICATION.md). [Phase 6B](ROADMAP.md) waits for that.

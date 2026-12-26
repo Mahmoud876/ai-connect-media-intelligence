@@ -8,5 +8,6 @@
 - Keep citation checks exact and separate from search normalization. Never present a matching reference as proof of a claim. Label scripted answers in tests and screenshots.
 - Check the Git remote before pushing. Do not modify TensorPass upstream or publish deployments without authorization.
 - Preserve independent reader, selection and saved state. Test sharing against stale filters and keep local data out of copied links.
-- Keep scope outside model-controlled arguments and enforce it before tool registration. Test empty scopes, simultaneous clients, exact evidence and bilingual matching. Stop at Phase 5.1 until the live test is reviewed.
+- Keep scope outside model-controlled arguments and enforce it before tool registration. Test empty scopes, simultaneous clients, exact evidence and bilingual matching. Stop at Phase 6A until the baseline and the proposed verification architecture are reviewed.
 - Keep publication dates, order and metadata deterministic. Never let a report read the current selection or library. Keep every failed, unretrieved or unchecked reference visible on screen and in exports. Never make a report from an incomplete analysis, and never write over stored data that cannot be read.
+- Keep evaluation code in evals/ and out of the application. Never put scripted answers into evals/runs or change stored answers. Keep AI-drafted labels apart from reviews by a person. Do not tune prompts or checks on answers that are used to judge them.

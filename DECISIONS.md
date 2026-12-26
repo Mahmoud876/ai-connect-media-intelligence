@@ -71,3 +71,14 @@
 | Name the language when saving an earlier analysis | Disabling the action would strand a finished English analysis. A separate label cannot be mistaken for the Arabic report. |
 | Never write over an unreadable list, recover on request | An automatic repair could hide the damage or fail halfway. Until recovery, new reports last for the tab only, and both screens say so. |
 | Recovery takes whole, valid reports only | Repairing cut-off text could alter evidence. The original stays as a copy until the reader deletes it. |
+
+## 2026-12-27 · Phase 6A
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Leave `src/` unchanged, defects included | A baseline has to describe the code that was reviewed. Two known defects stay until Phase 6B. |
+| A separate local site instead of a page in the application | The connected account works only in the browser. A page inside the application would ship test material to readers. |
+| Automatic checks give signs, people give verdicts | Matching words can suspect a right answer and miss a wrong one. Review takes time, but an automatic score would claim too much. |
+| Keep labels drafted by an AI apart | They save time and are not ground truth. No result adds them to a review by a person. |
+| One file per run holds one model and one version of code and cases | Mixed results would have no meaning. A changed case needs a new run. |
+| Account problems pause a run, failed answers are recorded | A spent plan says nothing about reliability. A broken answer does. |

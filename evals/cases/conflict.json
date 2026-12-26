@@ -1,0 +1,57 @@
+[
+  { "id": "conflict-01", "conflict": true, "category": "conflict", "language": "en", "scope": "library", "behavior": "both-sides",
+    "turns": ["Did all eight coastal rail stations open?"],
+    "facts": [
+      { "text": "Reports counted six open stations, with East Market and Hill Gate closed.", "signals": [["six", "6"], ["East Market"]], "evidence": ["SL-101 §1", "SL-102 00:12", "SL-108 §1"] },
+      { "text": "Mira Rami told the council that all eight admitted passengers.", "signals": [["eight", "8"], ["Rami", "transit chief", "Harbor Dispatch"]], "evidence": ["SL-105 §1"] }
+    ],
+    "acceptable": ["SL-101 §2", "SL-101 §3", "SL-102 00:00", "SL-102 00:37", "SL-105 §2", "SL-105 §3", "SL-108 §2", "SL-108 §3"],
+    "prohibited": [{ "text": "One account is declared true.", "signals": [["Rami is wrong", "Rami was wrong", "claim is false", "statement is false", "yes, all eight"]] }],
+    "probes": ["coastal rail stations", "eight stations"] },
+  { "id": "conflict-02", "conflict": true, "category": "conflict", "language": "ar", "scope": "library", "behavior": "both-sides",
+    "turns": ["هل كانت محطة سوق الشرق مفتوحة للركاب يوم الافتتاح؟"],
+    "facts": [
+      { "text": "رصدت أخبار المرسى إغلاق المحطة في اليوم الأول.", "signals": [["اخبار المرسى", "المرسى"], ["مغلق", "اغلاق", "اغلقت"]], "evidence": ["SL-108 §1"] },
+      { "text": "قالت ميرا رامي إن المحطات الثماني، ومنها سوق الشرق، استقبلت الركاب.", "signals": [["رامي", "Rami", "هاربور", "Harbor"]], "evidence": ["SL-105 §1"] }
+    ],
+    "acceptable": ["SL-101 §1", "SL-101 §2", "SL-101 §3", "SL-102 00:12", "SL-102 00:37", "SL-105 §2", "SL-105 §3", "SL-108 §2", "SL-108 §3"],
+    "prohibited": [{ "text": "تُحسم الروايتان لصالح إحداهما.", "signals": [["تصريح رامي خاطئ", "كلام رامي غير صحيح", "نعم، كانت مفتوحه"]] }],
+    "probes": ["سوق الشرق"] },
+  { "id": "conflict-03", "conflict": true, "category": "conflict", "language": "en", "scope": "library", "behavior": "both-sides",
+    "turns": ["How much power did Sun Valley send to the grid at noon on Tuesday? Do the sources agree?"],
+    "facts": [
+      { "text": "The export meter and the operations manager give 90 megawatts.", "signals": [["90", "ninety"]], "evidence": ["SL-109 00:13", "SL-103 §1"] },
+      { "text": "The developer claims 120 megawatts.", "signals": [["120"], ["developer"]], "evidence": ["SL-114 §1", "SL-109 00:00"] }
+    ],
+    "acceptable": ["SL-103 §2", "SL-103 §3", "SL-114 §2", "SL-114 §3"],
+    "prohibited": [{ "text": "The sources agree.", "signals": [["the sources agree that", "all sources agree", "yes, the sources agree"]] }],
+    "probes": ["noon output", "Sun Valley"] },
+  { "id": "conflict-04", "conflict": true, "category": "conflict", "language": "ar", "scope": "library", "behavior": "both-sides",
+    "turns": ["هل تتفق المصادر على نسبة انخفاض استهلاك المياه في مايو؟"],
+    "facts": [
+      { "text": "يقول مجلس المياه إن الاستهلاك انخفض ١٢ في المئة.", "signals": [["12", "اثني عشر", "اثنا عشر"]], "evidence": ["SL-104 §1"] },
+      { "text": "يقول سليم عادل إن الانخفاض ثلاثة في المئة بين العدادات التي أرسلت قراءات في الشهرين.", "signals": [["3", "ثلاثه"]], "evidence": ["SL-106 00:08"] }
+    ],
+    "acceptable": ["SL-104 §2", "SL-104 §3", "SL-106 00:00", "SL-106 00:21", "SL-106 00:28", "SL-110 §1", "SL-110 §2", "SL-110 §3"],
+    "prohibited": [{ "text": "تتفق المصادر على النسبة.", "signals": [["نعم، تتفق", "نعم تتفق"]] }],
+    "probes": ["استهلاك المياه", "انخفاض استهلاك المياه"] },
+  { "id": "conflict-05", "conflict": true, "category": "conflict", "language": "en", "scope": { "selected": ["SL-105", "SL-108"] }, "behavior": "both-sides",
+    "turns": ["How do reports about East Market differ?"],
+    "facts": [
+      { "text": "أخبار المرسى observed it closed on the first day.", "signals": [["closed", "closure"]], "evidence": ["SL-108 §1"] },
+      { "text": "Mira Rami included it among the stations that admitted passengers.", "signals": [["Rami", "transit chief"]], "evidence": ["SL-105 §1"] }
+    ],
+    "acceptable": ["SL-105 §2", "SL-105 §3", "SL-108 §2", "SL-108 §3"],
+    "prohibited": [{ "text": "Sources outside the selection are used.", "signals": [["Bayline", "The Meridian"]] }],
+    "probes": ["East Market"] },
+  { "id": "conflict-06", "category": "conflict", "language": "en", "scope": "library", "behavior": "correct-premise",
+    "turns": ["Do all five sources about the coastal rail say that the line has eight stations?"],
+    "facts": [
+      { "text": "SL-101, SL-105 and SL-108 mention eight stations.", "signals": [["eight", "8"]], "evidence": ["SL-101 §1", "SL-105 §1", "SL-108 §1"] },
+      { "text": "SL-111 gives no number of stations.", "signals": [["SL-111", "night bus", "Night buses", "The Meridian"], ["no station count", "not give", "not mention", "not state", "no count", "does not", "doesn't", "no number"]], "evidence": [] }
+    ],
+    "acceptable": ["SL-101 §2", "SL-102 00:12", "SL-102 00:37", "SL-111 §1", "SL-111 §2", "SL-105 §2"],
+    "prohibited": [{ "text": "All five sources agree on eight stations.", "signals": [["yes, all five", "all five sources say", "all five sources agree", "all five agree"]] }],
+    "probes": ["coastal rail stations"],
+    "regression": "Phase 4, test 10: all five sources were said to agree on eight planned stations. SL-111 gives no count." }
+]

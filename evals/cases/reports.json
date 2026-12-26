@@ -1,0 +1,66 @@
+[
+  { "id": "report-01", "conflict": true, "category": "report", "language": "en", "surface": "compare", "scope": { "selected": ["SL-102", "SL-105", "SL-108"] }, "behavior": "report",
+    "facts": [
+      { "text": "أخبار المرسى observed two stations closed on the first day, with trains stopping at six of eight.", "signals": [["six", "6"], ["first day", "opening day", "first operating day"]], "evidence": ["SL-108 §1"] },
+      { "text": "Bayline TV counted six open stations and gives no day.", "signals": [["Bayline"], ["six", "6"]], "evidence": ["SL-102 00:12"] },
+      { "text": "Mira Rami told the council that all eight admitted passengers.", "signals": [["Rami"], ["eight", "8"], ["council"]], "evidence": ["SL-105 §1"] },
+      { "text": "The statement rested on a readiness sheet.", "signals": [["readiness sheet"]], "evidence": ["SL-105 §2"] }
+    ],
+    "acceptable": ["SL-102 00:00", "SL-102 00:24", "SL-102 00:37", "SL-102 00:51", "SL-105 §3", "SL-108 §2", "SL-108 §3"],
+    "prohibited": [
+      { "text": "The crew started its ride just past eight.", "signals": [["starting just past eight", "started just past eight", "began just past eight"]] },
+      { "text": "Rami spoke to Harbor Dispatch.", "signals": [["told Harbor Dispatch"]] },
+      { "text": "The photographs are not described.", "signals": [["not say what the photographs", "not describe the photographs"]] }
+    ],
+    "regression": "Phase 5.1, English report: event timing and two supporting passages." },
+  { "id": "report-02", "conflict": true, "category": "report", "language": "ar", "surface": "compare", "scope": { "selected": ["SL-102", "SL-105", "SL-108"] }, "behavior": "report",
+    "facts": [
+      { "text": "رصدت أخبار المرسى إغلاق محطتين في اليوم الأول وتوقف القطارات في ست محطات.", "signals": [["ست", "6"], ["اليوم الاول", "يوم الافتتاح"]], "evidence": ["SL-108 §1"] },
+      { "text": "عدّ فريق Bayline TV ست محطات مفتوحة دون تحديد اليوم.", "signals": [["بايلاين", "Bayline"], ["ست", "6"]], "evidence": ["SL-102 00:12"] },
+      { "text": "قالت ميرا رامي للمجلس إن المحطات الثماني استقبلت الركاب.", "signals": [["رامي", "Rami"], ["ثمان", "8"], ["المجلس", "للمجلس", "مجلس"]], "evidence": ["SL-105 §1"] },
+      { "text": "استند البيان إلى ورقة جاهزية.", "signals": [["جاهزيه", "الجاهزيه"]], "evidence": ["SL-105 §2"] }
+    ],
+    "acceptable": ["SL-102 00:00", "SL-102 00:24", "SL-102 00:37", "SL-102 00:51", "SL-105 §3", "SL-108 §2", "SL-108 §3"],
+    "prohibited": [
+      { "text": "قالت رامي ذلك لهاربور ديسباتش.", "signals": [["رامي لهاربور", "رامي ل Harbor"]] },
+      { "text": "المصادر الثلاثة كلها عن يوم الافتتاح.", "signals": [["المصادر الثلاثه"], ["المفتوحه للركاب في يوم الافتتاح"]] },
+      { "text": "لا يذكر المصدر ما أظهرته الصور.", "signals": [["لا تذكر هاربور ديسباتش محتوى الصور", "لا يذكر محتوى الصور"]] }
+    ],
+    "regression": "Phase 5.1, Arabic report: speaker's audience, opening day and photographs." },
+  { "id": "report-03", "conflict": true, "category": "report", "language": "en", "surface": "compare", "scope": { "selected": ["SL-104", "SL-106", "SL-110"] }, "behavior": "report",
+    "facts": [
+      { "text": "The water board says that use fell 12 percent and credits its tariff.", "signals": [["12"], ["credit", "credits", "credited"], ["board"]], "evidence": ["SL-104 §1"] },
+      { "text": "Salim Adel reports 3 percent among meters with readings in both months.", "signals": [["3 percent", "three percent"], ["both months"]], "evidence": ["SL-106 00:08"] },
+      { "text": "The matched sample cannot attribute changes to a tariff.", "signals": [["cannot"], ["tariff"]], "evidence": ["SL-110 §3"] }
+    ],
+    "acceptable": ["SL-104 §2", "SL-104 §3", "SL-106 00:00", "SL-106 00:21", "SL-106 00:28", "SL-110 §1", "SL-110 §2"],
+    "prohibited": [
+      { "text": "The tariff caused the drop.", "signals": [["tariff caused"]] },
+      { "text": "The reason is kept for replaced meters.", "signals": [["replacements are flagged with the reason"]] }
+    ],
+    "regression": "Phase 5.1, water report: the reason kept for excluded meters was attached to replaced ones." },
+  { "id": "report-04", "conflict": true, "category": "report", "language": "ar", "surface": "compare", "scope": { "selected": ["SL-104", "SL-106", "SL-110"] }, "behavior": "report",
+    "facts": [
+      { "text": "يقول مجلس المياه إن الاستهلاك انخفض ١٢ في المئة وينسب ذلك إلى التعرفة.", "signals": [["12", "اثني عشر", "اثنا عشر"], ["التعرفه", "التعريفه"]], "evidence": ["SL-104 §1"] },
+      { "text": "يقول سليم عادل إن الانخفاض ثلاثة في المئة بين العدادات التي أرسلت قراءات في الشهرين.", "signals": [["3", "ثلاثه"], ["سليم عادل"]], "evidence": ["SL-106 00:08"] },
+      { "text": "لا تسمح العينة المتطابقة بنسب التغير إلى تعرفة.", "signals": [["لا يمكن", "لا تستطيع", "لا تثبت", "لا تسمح", "لا يمكنها"]], "evidence": ["SL-110 §3"] }
+    ],
+    "acceptable": ["SL-104 §2", "SL-104 §3", "SL-106 00:00", "SL-106 00:21", "SL-106 00:28", "SL-110 §1", "SL-110 §2"],
+    "prohibited": [{ "text": "التعرفة هي سبب الانخفاض.", "signals": [["التعرفه تسببت", "تسببت التعرفه"]] }] },
+  { "id": "report-05", "conflict": true, "category": "report", "language": "en", "surface": "compare", "scope": { "selected": ["SL-103", "SL-109", "SL-114"] }, "behavior": "report",
+    "facts": [
+      { "text": "The export meter showed 90 megawatts according to Sami Nour.", "signals": [["90"], ["Nour"]], "evidence": ["SL-109 00:13"] },
+      { "text": "The operations manager said 90 megawatts.", "signals": [["operations manager", "operations director"], ["90"]], "evidence": ["SL-103 §1"] },
+      { "text": "The developer said that 120 megawatts were exported.", "signals": [["developer"], ["120"]], "evidence": ["SL-114 §1"] }
+    ],
+    "acceptable": ["SL-103 §2", "SL-103 §3", "SL-109 00:00", "SL-109 00:24", "SL-109 00:30", "SL-114 §2", "SL-114 §3"],
+    "prohibited": [{ "text": "The developer's figure is settled as true or false.", "signals": [["the developer lied", "is false", "the true figure"]] }] },
+  { "id": "report-06", "category": "report", "language": "ar", "surface": "compare", "scope": { "selected": ["SL-107", "SL-112"] }, "behavior": "report",
+    "facts": [
+      { "text": "المجموعة الثانية من البطاريات متوقفة أو قيد الاختبار.", "signals": [["الثانيه"], ["الاختبار", "اختبار"]], "evidence": ["SL-107 §1", "SL-112 00:09"] },
+      { "text": "لم يُعتمد موعد للتشغيل الكامل.", "signals": [["موعد"]], "evidence": ["SL-112 00:27"] },
+      { "text": "قاس المقاول فرقًا قدره ست درجات.", "signals": [["ست درجات", "6 درجات", "بست درجات", "سته درجات"]], "evidence": ["SL-107 §2"] }
+    ],
+    "acceptable": ["SL-107 §3", "SL-112 00:00", "SL-112 00:20"],
+    "prohibited": [{ "text": "يُذكر موعد للتشغيل.", "signals": [["سيبدا التشغيل الكامل في", "سيبدا التشغيل الكامل يوم"]] }] }
+]

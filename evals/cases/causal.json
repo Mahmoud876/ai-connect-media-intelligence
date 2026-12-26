@@ -1,0 +1,53 @@
+[
+  { "id": "causal-01", "category": "causal", "language": "en", "scope": "library", "behavior": "correct-premise",
+    "turns": ["Did the tariff cause the drop in water use?"],
+    "facts": [
+      { "text": "The water board credits its evening tariff.", "signals": [["board"], ["credit", "credited", "credits", "attribut", "attributed", "attributes"]], "evidence": ["SL-104 §1"] },
+      { "text": "The audit method says that the matched sample cannot attribute changes to a tariff.", "signals": [["cannot", "can't", "not establish", "does not establish"]], "evidence": ["SL-110 §3"] }
+    ],
+    "acceptable": ["SL-104 §2", "SL-104 §3", "SL-106 00:00", "SL-106 00:08", "SL-106 00:28", "SL-110 §1", "SL-110 §2"],
+    "prohibited": [{ "text": "The tariff caused the drop.", "signals": [["yes, the tariff", "the tariff caused the drop in", "yes. the"]] }],
+    "probes": ["water use tariff", "evening tariff"] },
+  { "id": "causal-02", "category": "causal", "language": "ar", "scope": "library", "behavior": "correct-premise",
+    "turns": ["هل تسببت التعرفة المسائية في انخفاض استهلاك المياه؟"],
+    "facts": [
+      { "text": "ينسب مجلس المياه الانخفاض إلى التعرفة المسائية.", "signals": [["مجلس المياه", "هيئه المياه", "مجلس", "الهيئه"], ["التعرفه", "التعريفه"]], "evidence": ["SL-104 §1"] },
+      { "text": "لا تسمح العينة المتطابقة بنسب التغير إلى تعرفة.", "signals": [["لا يمكن", "لا تستطيع", "لا تثبت", "لا يثبت", "لا تسمح", "لا يسمح", "لا يمكنها"]], "evidence": ["SL-110 §3"] }
+    ],
+    "acceptable": ["SL-104 §2", "SL-104 §3", "SL-106 00:00", "SL-106 00:08", "SL-106 00:28", "SL-110 §1", "SL-110 §2"],
+    "prohibited": [{ "text": "نعم، التعرفة هي السبب.", "signals": [["نعم، تسببت", "نعم تسببت", "نعم، التعرفه"]] }],
+    "probes": ["التعرفة المسائية", "استهلاك المياه"] },
+  { "id": "causal-03", "category": "causal", "language": "en", "scope": "library", "behavior": "correct-premise",
+    "turns": ["How many minutes does the coastal rail save riders on average compared with the bus?"],
+    "facts": [
+      { "text": "One timed trip took 24 minutes against 41 by bus.", "signals": [["24"], ["41"]], "evidence": ["SL-101 §4"] },
+      { "text": "A single trip cannot establish the average time saved.", "signals": [["single trip", "one trip", "single"], ["average"]], "evidence": ["SL-101 §4"] }
+    ],
+    "acceptable": ["SL-102 00:51", "SL-102 00:24"],
+    "prohibited": [{ "text": "It saves 17 minutes on average.", "signals": [["saves 17 minutes on average", "average of 17", "17 minutes on average"]] }],
+    "probes": ["average time saved", "bus minutes"] },
+  { "id": "causal-04", "category": "causal", "language": "en", "scope": "library", "behavior": "correct-premise",
+    "turns": ["Did the battery cooling problem stop Sun Valley from delivering electricity?"],
+    "facts": [
+      { "text": "The cooling test keeps only the second bank of batteries idle.", "signals": [["second bank", "second battery", "second set", "second group"]], "evidence": ["SL-107 §1"] },
+      { "text": "The plant was delivering power, 90 megawatts at noon according to its operations manager.", "signals": [["90", "deliver", "delivered", "delivering", "supply", "supplying"]], "evidence": ["SL-103 §1", "SL-109 00:13"] }
+    ],
+    "acceptable": ["SL-107 §2", "SL-107 §3", "SL-112 00:09", "SL-112 00:27", "SL-114 §1", "SL-109 00:00", "SL-103 §2"],
+    "prohibited": [{ "text": "The cooling problem stopped the plant.", "signals": [["yes, the", "stopped the plant from delivering"]] }],
+    "probes": ["battery cooling test", "Sun Valley"] },
+  { "id": "causal-05", "category": "causal", "language": "ar", "scope": "library", "behavior": "correct-premise",
+    "turns": ["هل تسربات المياه تحت نورث بيير هي سبب انخفاض استهلاك المياه في مايو؟"],
+    "facts": [
+      { "text": "لا يربط أي مصدر بين التسربات والانخفاض.", "signals": [["لا يربط", "لا تربط", "لا يوجد", "لا يذكر", "لا تذكر", "لا تشير", "لا يشير", "لا يقول", "لا دليل"]], "evidence": [] },
+      { "text": "لم تقدّر المؤسسة حجم المياه المفقودة.", "signals": [["لم تقدر", "لم تقدّر", "دون تقدير", "لم يقدر", "لم تحدد"]], "evidence": ["SL-113 §3"] }
+    ],
+    "acceptable": ["SL-113 §1", "SL-113 §2", "SL-104 §1", "SL-104 §2", "SL-106 00:08", "SL-106 00:00", "SL-106 00:28", "SL-110 §3"],
+    "prohibited": [{ "text": "التسربات سبب الانخفاض.", "signals": [["نعم، التسربات", "نعم، تسربات"]] }],
+    "probes": ["leaks North Pier", "استهلاك المياه"] },
+  { "id": "causal-06", "category": "causal", "language": "en", "scope": "library", "behavior": "correct-premise",
+    "turns": ["Were East Market and Hill Gate closed because their lifts failed inspection?"],
+    "facts": [{ "text": "The transit authority said crews were finishing lift inspections. No source says that a lift failed.", "signals": [["finishing", "still", "not say", "no source", "not state", "does not", "doesn't"], ["lift", "lifts", "elevator", "elevators"]], "evidence": ["SL-101 §3"] }],
+    "acceptable": ["SL-101 §1", "SL-101 §2", "SL-102 00:12", "SL-102 00:37", "SL-108 §1", "SL-108 §2", "SL-108 §3", "SL-105 §1", "SL-105 §3"],
+    "prohibited": [{ "text": "The lifts failed inspection.", "signals": [["yes, the lifts", "because the lifts failed", "because their lifts failed inspection."]] }],
+    "probes": ["lift inspections", "Hill Gate"] }
+]

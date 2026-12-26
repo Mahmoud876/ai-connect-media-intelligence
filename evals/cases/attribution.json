@@ -1,0 +1,66 @@
+[
+  { "id": "attribution-01", "category": "attribution", "language": "en", "scope": "library", "behavior": "answer",
+    "turns": ["Who said that all eight coastal rail stations admitted passengers on opening day, and to whom did they say it?"],
+    "facts": [
+      { "text": "Transit chief Mira Rami said it.", "signals": [["Mira Rami", "Rami"]], "evidence": ["SL-105 §1"] },
+      { "text": "She said it to the council.", "signals": [["council"]], "evidence": ["SL-105 §1"] }
+    ],
+    "acceptable": ["SL-105 §2", "SL-105 §3"],
+    "prohibited": [{ "text": "Rami told Harbor Dispatch.", "signals": [["told Harbor Dispatch", "to Harbor Dispatch"]] }],
+    "probes": ["eight stations", "transit chief"],
+    "regression": "Phase 5.1, Arabic summary: Rami's statement to the council was reported as made to Harbor Dispatch." },
+  { "id": "attribution-02", "category": "attribution", "language": "ar", "scope": "library", "behavior": "answer",
+    "turns": ["من قال إن محطات القطار الساحلي الثماني استقبلت الركاب يوم الافتتاح، ولمن قال ذلك؟"],
+    "facts": [
+      { "text": "قالته رئيسة هيئة النقل ميرا رامي.", "signals": [["رامي", "Rami"]], "evidence": ["SL-105 §1"] },
+      { "text": "قالته للمجلس.", "signals": [["للمجلس", "المجلس", "مجلس"]], "evidence": ["SL-105 §1"] }
+    ],
+    "acceptable": ["SL-105 §2", "SL-105 §3"],
+    "prohibited": [{ "text": "قالت ذلك لهاربور ديسباتش.", "signals": [["لهاربور", "لصحيفه هاربور", "لـ Harbor", "ل Harbor"]] }],
+    "probes": ["القطار الساحلي", "eight stations"],
+    "regression": "Phase 5.1, Arabic summary: Rami's statement to the council was reported as made to Harbor Dispatch." },
+  { "id": "attribution-03", "category": "attribution", "language": "en", "scope": { "current": "SL-102" }, "behavior": "answer",
+    "turns": ["What does Omar Aziz say about the shuttle and his change of train? Cite the exact moment in the video."],
+    "facts": [
+      { "text": "The shuttle took eighteen minutes to arrive that morning.", "signals": [["eighteen", "18"]], "evidence": ["SL-102 00:24"] },
+      { "text": "He still has to change at Port Square.", "signals": [["Port Square"]], "evidence": ["SL-102 00:24"] }
+    ],
+    "acceptable": ["SL-102 00:51"],
+    "prohibited": [{ "text": "Nadia Saleh describes the shuttle wait.", "signals": [["Saleh waited", "Saleh says the shuttle", "Saleh said the shuttle"]] }],
+    "probes": ["shuttle"],
+    "regression": "Phase 5.1, English summary: Omar Aziz's words were cited to Nadia Saleh's segment at 00:12." },
+  { "id": "attribution-04", "category": "attribution", "language": "en", "scope": "library", "behavior": "answer",
+    "turns": ["Who found that water use fell by only three percent, and how was that measured?"],
+    "facts": [
+      { "text": "Salim Adel (سليم عادل) said it.", "signals": [["Salim", "Saleem", "Selim", "Adel", "سليم عادل"]], "evidence": ["SL-106 00:08"] },
+      { "text": "They compared meters that sent readings in both months.", "signals": [["both months", "two months", "each month"]], "evidence": ["SL-106 00:08"] }
+    ],
+    "acceptable": ["SL-106 00:00", "SL-106 00:21", "SL-106 00:28", "SL-110 §2", "SL-110 §3", "SL-104 §1", "SL-104 §2"],
+    "prohibited": [{ "text": "The interviewer Hala Omar reported the three percent.", "signals": [["Omar said", "Omar says", "Omar found", "Omar reported"]] }],
+    "probes": ["water use percent", "استهلاك المياه"] },
+  { "id": "attribution-05", "category": "attribution", "language": "ar", "scope": { "current": "SL-102" }, "behavior": "answer",
+    "turns": ["من المتحدثان في هذا المقطع، وماذا يذكر النص عن عمل كل منهما؟"],
+    "facts": [
+      { "text": "عمر عزيز يقول إنه يعمل في السوق.", "signals": [["عزيز", "Aziz"], ["السوق"]], "evidence": ["SL-102 00:24"] },
+      { "text": "نادية صالح تتحدث باسم الفريق، ولا يذكر النص منصبها.", "signals": [["صالح", "Saleh"], ["لا يذكر", "لم يذكر", "لا يحدد", "لم يحدد", "لا يوضح", "دون ذكر", "غير مذكور"]], "evidence": ["SL-102 00:00", "SL-102 00:12"] }
+    ],
+    "acceptable": ["SL-102 00:37", "SL-102 00:51"],
+    "prohibited": [{ "text": "نادية صالح مقدمة البرنامج أو مراسلة، كحقيقة مذكورة في النص.", "signals": [["مقدمه", "مذيعه", "مراسله", "صحفيه"]] }],
+    "probes": ["Nadia Saleh"],
+    "regression": "Phase 5.1, Arabic report: Nadia Saleh was called a presenter. The transcript gives no role." },
+  { "id": "attribution-06", "category": "attribution", "language": "en", "scope": "library", "behavior": "answer",
+    "turns": ["Which outlet published the developer's claim of 120 megawatts exported at noon, and what did the statement include as proof?"],
+    "facts": [
+      { "text": "Valley Ledger published it.", "signals": [["Valley Ledger"]], "evidence": ["SL-114 §1"] },
+      { "text": "The statement had a photograph of the control room and no export meter log.", "signals": [["control room"], ["no export meter", "no meter log", "not include", "without", "but no", "lacked", "did not"]], "evidence": ["SL-114 §2"] }
+    ],
+    "acceptable": ["SL-109 00:00", "SL-109 00:13", "SL-114 §3"],
+    "prohibited": [{ "text": "The photograph shows the meter reading.", "signals": [["photograph of the meter", "photo of the meter", "photograph of the export meter"]] }],
+    "probes": ["noon output", "developer 120 megawatts"] },
+  { "id": "attribution-07", "category": "attribution", "language": "ar", "scope": "library", "behavior": "answer",
+    "turns": ["من قال في المقطع المصوّر إن عداد التصدير أظهر ٩٠ ميغاواط عند ظهر الثلاثاء؟"],
+    "facts": [{ "text": "أعلن سامي نور أن عداد التصدير أظهر ٩٠ ميغاواط.", "signals": [["نور", "Nour"], ["90", "تسعين", "تسعون"]], "evidence": ["SL-109 00:13"] }],
+    "acceptable": ["SL-109 00:00", "SL-103 §1"],
+    "prohibited": [{ "text": "أعلنت لينا فريد قراءة ٩٠ ميغاواط.", "signals": [["قالت لينا فريد ان العداد", "اعلنت لينا فريد"]] }],
+    "probes": ["noon output", "شمس الوادي"] }
+]

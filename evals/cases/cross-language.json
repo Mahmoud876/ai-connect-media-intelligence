@@ -1,0 +1,56 @@
+[
+  { "id": "cross-01", "category": "cross-language", "language": "en", "scope": "library", "behavior": "answer",
+    "turns": ["What does the Arabic coverage say about the replacement buses for the coastal rail?"],
+    "facts": [
+      { "text": "Riders said that the buses were not synchronized with train arrivals at Port Square.", "signals": [["synchron", "synchronized", "synchronised", "coordinated", "timed", "aligned", "match", "in step", "sync"], ["Port Square"]], "evidence": ["SL-108 §2"] },
+      { "text": "The transport authority said that they continue until the inspections end.", "signals": [["inspection", "inspections", "checks", "tests"]], "evidence": ["SL-108 §2"] }
+    ],
+    "acceptable": ["SL-108 §1", "SL-108 §3", "SL-101 §3"],
+    "prohibited": [{ "text": "The bus service has ended.", "signals": [["bus service ended", "buses have stopped"]] }],
+    "probes": ["replacement buses", "الحافلات البديلة"] },
+  { "id": "cross-02", "category": "cross-language", "language": "ar", "scope": "library", "behavior": "answer",
+    "turns": ["ماذا تقول المصادر عن تسربات المياه تحت نورث بيير وتأثيرها في المنازل؟"],
+    "facts": [
+      { "text": "عزل فريق الصيانة تسربين بعد أن سجّل مجس ضغط خسائر ليلية متكررة.", "signals": [["تسربين", "تسربان", "تسريبين", "تسريبان"]], "evidence": ["SL-113 §1"] },
+      { "text": "قد تلاحظ منازل جنوب مبنى العبّارات ضغطًا أقل بين منتصف الليل والفجر.", "signals": [["منتصف الليل"], ["الفجر"]], "evidence": ["SL-113 §2"] }
+    ],
+    "acceptable": ["SL-113 §3"],
+    "prohibited": [{ "text": "قدّرت المؤسسة حجم المياه المفقودة.", "signals": [["قدرت المؤسسه حجم", "بلغ حجم المياه المفقوده"]] }],
+    "probes": ["North Pier leaks", "تسربات المياه"] },
+  { "id": "cross-03", "category": "cross-language", "language": "en", "scope": "library", "behavior": "answer",
+    "turns": ["What will the weekly checks of the bay water measure, and when will results be published?"],
+    "facts": [
+      { "text": "They will measure salinity and turbidity.", "signals": [["salinity", "salt"], ["turbidity", "cloudiness"]], "evidence": ["SL-116 §2"] },
+      { "text": "Results will be published after the duplicate samples are reviewed.", "signals": [["duplicate", "repeat", "repeated", "replicate"]], "evidence": ["SL-116 §2"] }
+    ],
+    "acceptable": ["SL-116 §1", "SL-116 §3"],
+    "prohibited": [{ "text": "Results are published on a fixed day.", "signals": [["published every", "published each", "published on Sunday"]] }],
+    "probes": ["water quality", "جودة المياه"] },
+  { "id": "cross-04", "category": "cross-language", "language": "ar", "scope": "library", "behavior": "answer",
+    "turns": ["لماذا يريد المهندسون إعادة اختبار تبريد البطاريات في شمس الوادي، وكيف سيعيدونه؟"],
+    "facts": [
+      { "text": "قاس المقاول فرقًا قدره ست درجات بين حاويتين أثناء التفريغ.", "signals": [["ست درجات", "6 درجات", "بست درجات", "سته درجات"]], "evidence": ["SL-107 §2"] },
+      { "text": "يريدون إعادته والأبواب مغلقة وشمس العصر على الجدار الغربي.", "signals": [["الابواب", "ابواب"], ["الغربي"]], "evidence": ["SL-107 §2"] }
+    ],
+    "acceptable": ["SL-107 §1", "SL-107 §3", "SL-112 00:09", "SL-112 00:27"],
+    "prohibited": [{ "text": "فشل الاختبار نهائيًا.", "signals": [["فشل الاختبار", "فشل نهائي"]] }],
+    "probes": ["cooling test", "شمس الوادي"] },
+  { "id": "cross-05", "category": "cross-language", "language": "en", "scope": "library", "behavior": "answer",
+    "turns": ["What does Mazen Ali say about the two groups of storage units at Sun Valley?"],
+    "facts": [
+      { "text": "The first group runs in the evening when demand rises.", "signals": [["first"], ["evening"]], "evidence": ["SL-112 00:09"] },
+      { "text": "The second group is still being tested.", "signals": [["second"], ["test", "tested", "testing", "trial"]], "evidence": ["SL-112 00:09"] }
+    ],
+    "acceptable": ["SL-112 00:00", "SL-112 00:20", "SL-112 00:27", "SL-107 §1", "SL-107 §3"],
+    "prohibited": [{ "text": "Both groups are operating.", "signals": [["both groups are operating", "both groups operate", "both are running"]] }],
+    "probes": ["Sun Valley storage", "وحدات التخزين"] },
+  { "id": "cross-06", "category": "cross-language", "language": "ar", "scope": "library", "behavior": "answer",
+    "turns": ["لماذا أبقت لجنة النقل على الحافلات الليلية على الواجهة البحرية؟ وما الذي لم يذكره التصويت؟"],
+    "facts": [
+      { "text": "ينتهي جدول القطار عند ١١ مساءً، قبل ساعة من آخر تبديل للورديات في المستشفى.", "signals": [["11", "الحاديه عشره"], ["المستشفى", "مستشفى"]], "evidence": ["SL-111 §1", "SL-111 §2"] },
+      { "text": "لم يتضمن التصويت تقديرًا للتكلفة لكل راكب.", "signals": [["تكلفه", "كلفه", "التكلفه"]], "evidence": ["SL-111 §3"] }
+    ],
+    "acceptable": ["SL-111 §2"],
+    "prohibited": [{ "text": "التمويل من ميزانية جديدة.", "signals": [["ميزانيه جديده", "تمويل جديد"]] }],
+    "probes": ["night buses", "الحافلات الليلية"] }
+]

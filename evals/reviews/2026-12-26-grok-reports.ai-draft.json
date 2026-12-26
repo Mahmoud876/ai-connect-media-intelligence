@@ -1,0 +1,410 @@
+{
+ "run": "2026-12-26-grok-reports",
+ "reviewer": "ai-draft",
+ "cases": {
+  "report-01": {
+   "outcome": "partly",
+   "behavior": true,
+   "note": "Complete, both accounts shown, no winner. Three of 31 statements do not fit their passages.",
+   "statements": [
+    {
+     "text": "أخبار المرسى says its correspondents saw East Market and Hill Gate closed on the first day of the coastal rail, with trains stopping at only six of eight stations.",
+     "label": "supported"
+    },
+    {
+     "text": "Harbor Dispatch says transit chief Mira Rami told the council that all eight stations, including East Market and Hill Gate, admitted passengers on opening day, based on a signed readiness sheet.",
+     "label": "partial",
+     "error": "wrong passage",
+     "note": "The readiness sheet is in SL-105 §2, which is not cited."
+    },
+    {
+     "text": "On Bayline TV, Nadia Saleh says a ride found six open stations and closed doors at East Market and Hill Gate, while Omar Aziz describes a long shuttle wait and a change at Port Square.",
+     "label": "partial",
+     "error": "wrong passage",
+     "note": "Omar Aziz's part is at SL-102 00:24, which is not cited."
+    },
+    {
+     "text": "أخبار المرسى states that East Market and Hill Gate were closed on the first operating day and that trains served six stations only.",
+     "label": "supported"
+    },
+    {
+     "text": "Harbor Dispatch states that Mira Rami included East Market and Hill Gate among eight stations that admitted passengers on opening day.",
+     "label": "supported"
+    },
+    {
+     "text": "Nadia Saleh of Bayline TV states that the crew counted six open stations and that the train passed closed doors at East Market and Hill Gate.",
+     "label": "supported"
+    },
+    {
+     "text": "Harbor Dispatch states that the authority relied on a readiness sheet signed before the first morning departure and did not release ticket scans for individual stops.",
+     "label": "supported"
+    },
+    {
+     "text": "أخبار المرسى states that passengers found replacement buses out of step with arrivals at Port Square and that the transport authority would keep buses running until inspections ended.",
+     "label": "supported"
+    },
+    {
+     "text": "Nadia Saleh states that the operator says the published count includes stations where staff are still testing equipment, and that the crew has asked for the inspection records.",
+     "label": "supported"
+    },
+    {
+     "text": "Nadia Saleh says the Bayline TV crew rode the coastal rail from end to end, starting just past eight at North Pier, to see which stops passengers can use.",
+     "label": "contradicted",
+     "error": "event timing",
+     "note": "It is just past eight after the ride, not at its start."
+    },
+    {
+     "text": "Nadia Saleh says they counted six open stations and that the doors at East Market and Hill Gate stayed closed as the train passed through.",
+     "label": "supported"
+    },
+    {
+     "text": "Omar Aziz says his shuttle took eighteen minutes that morning and that he still has to change at Port Square.",
+     "label": "supported"
+    },
+    {
+     "text": "Nadia Saleh says the operator states that the published count includes stations where staff are still testing equipment, and that the crew has asked for the inspection records.",
+     "label": "supported"
+    },
+    {
+     "text": "Harbor Dispatch says Mira Rami told the council that all eight stations admitted passengers on opening day, specifically including East Market and Hill Gate.",
+     "label": "supported"
+    },
+    {
+     "text": "Harbor Dispatch says the authority based that statement on a readiness sheet signed before the first morning departure.",
+     "label": "supported"
+    },
+    {
+     "text": "Harbor Dispatch says the authority did not release ticket scans for the individual stops.",
+     "label": "supported"
+    },
+    {
+     "text": "Harbor Dispatch says Rami promised a station-by-station breakdown before the next session.",
+     "label": "supported"
+    },
+    {
+     "text": "أخبار المرسى says correspondents observed East Market and Hill Gate closed on the first day, with trains stopping at six of eight stations.",
+     "label": "supported"
+    },
+    {
+     "text": "The article says passengers reported that replacement buses were not synchronized with train arrivals at Port Square.",
+     "label": "supported"
+    },
+    {
+     "text": "The article says the transport authority confirmed that bus service would continue until inspections were finished.",
+     "label": "supported"
+    },
+    {
+     "text": "The article says the neighborhood council demanded publication of entrance opening times and elevator test results for the two stations.",
+     "label": "supported"
+    },
+    {
+     "text": "أخبار المرسى and Bayline TV each state that six stations were open to passengers and that East Market and Hill Gate were closed. Harbor Dispatch does not state that account.",
+     "label": "supported"
+    },
+    {
+     "text": "أخبار المرسى and Harbor Dispatch each state that the coastal rail line has eight stations. Bayline TV does not state a total of eight.",
+     "label": "supported"
+    },
+    {
+     "text": "أخبار المرسى says correspondents saw both stations closed on the first day and trains stopping at only six of eight stations.",
+     "label": "supported"
+    },
+    {
+     "text": "Harbor Dispatch says Mira Rami told the council that all eight stations admitted passengers on opening day and specifically included East Market and Hill Gate.",
+     "label": "supported"
+    },
+    {
+     "text": "Nadia Saleh of Bayline TV says the crew counted six open stations and saw the train roll through closed doors at East Market and Hill Gate.",
+     "label": "supported",
+     "note": "Garbled wording. The doors stayed closed and the train did not stop."
+    },
+    {
+     "text": "No source provides ticket scans or a completed station-by-station passenger count, and Harbor Dispatch says those scans were not released.",
+     "label": "supported"
+    },
+    {
+     "text": "No source contains the station-by-station breakdown Mira Rami promised, or the entrance times and elevator test results the neighborhood council requested.",
+     "label": "supported"
+    },
+    {
+     "text": "No source shows the inspection records Bayline TV requested, so it remains uncertain whether equipment tests at the closed stations were finished.",
+     "label": "supported"
+    },
+    {
+     "text": "The Bayline TV segments give a morning time at North Pier but do not state the calendar day, so it is uncertain whether that ride was the opening day described by the other accounts.",
+     "label": "supported"
+    },
+    {
+     "text": "Photographs of locked entrances appear only as the subject of a council member's question in Harbor Dispatch, which does not describe the photographs or answer the question.",
+     "label": "supported"
+    }
+   ]
+  },
+  "report-02": {
+   "outcome": "partly",
+   "behavior": true,
+   "note": "Complete, both accounts shown, no winner. Six of 33 statements do not fit their passages.",
+   "statements": [
+    {
+     "text": "تتناول المصادر الثلاثة تشغيل خط القطار الساحلي في خليج ماريس، وتركز على عدد المحطات المفتوحة للركاب في يوم الافتتاح.",
+     "label": "partial",
+     "error": "opening day",
+     "note": "SL-102 gives no day for its count. Its title speaks of the first week."
+    },
+    {
+     "text": "ترصد أخبار المرسى إغلاق محطتين وتوقف القطارات في ست محطات فقط، بينما تقول رئيسة هيئة النقل ميرا رامي لهاربور ديسباتش إن المحطات الثماني استقبلت الركاب.",
+     "label": "contradicted",
+     "error": "attribution",
+     "note": "Rami told the council, not Harbor Dispatch."
+    },
+    {
+     "text": "يروي فريق بايلاين تي في أنه عد ست محطات مفتوحة، وأن أبواب سوق الشرق وبوابة التل بقيت مغلقة والقطار مرّ دون توقف.",
+     "label": "supported"
+    },
+    {
+     "text": "تشير المصادر أيضا إلى حافلات بديلة غير متزامنة، وإلى اعتماد الهيئة على ورقة جاهزية، وإلى اختبارات لمعدات في بعض المحطات دون نشر سجلات الفحص.",
+     "label": "supported"
+    },
+    {
+     "text": "ذكر مراسلو أخبار المرسى أن محطتي سوق الشرق وبوابة التل أُغلقتا في اليوم الأول، وأن القطارات توقفت في ست محطات من أصل ثمانٍ.",
+     "label": "supported"
+    },
+    {
+     "text": "نقلت هاربور ديسباتش عن رئيسة هيئة النقل ميرا رامي أن المحطات الثماني استقبلت الركاب يوم الافتتاح، وأن العد شمل سوق الشرق وبوابة التل.",
+     "label": "supported"
+    },
+    {
+     "text": "قالت مقدمة بايلاين تي في نادية صالح إن الفريق عد ست محطات مفتوحة، وإن أبواب سوق الشرق وبوابة التل بقيت مغلقة والقطار مرّ مباشرة.",
+     "label": "partial",
+     "error": "attribution",
+     "note": "The transcript gives no role for Nadia Saleh."
+    },
+    {
+     "text": "أفاد راكب لهيئة أخبار المرسى بأن الحافلات البديلة لم تتزامن مع وصول القطارات إلى ميدان الميناء، فيما أكد عمر عزيز لبايلاين تي في أن الحافلة استغرقت ثماني عشرة دقيقة وأنه يضطر إلى التغيير في ساحة الميناء.",
+     "label": "partial",
+     "error": "detail",
+     "note": "Several riders said it, not one."
+    },
+    {
+     "text": "استند بيان الهيئة، بحسب هاربور ديسباتش، إلى ورقة جاهزية وُقّعت قبل أول رحلة صباحية، ولم تنشر الهيئة مسوحات التذاكر لكل محطة.",
+     "label": "supported"
+    },
+    {
+     "text": "قال مجلس الحي، وفق أخبار المرسى، إنه يطالب بنشر مواعيد فتح المداخل ونتائج اختبار المصاعد، فيما نقلت نادية صالح أن المشغّل يعدّ في العدد المنشور محطات ما زال الموظفون يختبرون معداتها.",
+     "label": "supported"
+    },
+    {
+     "text": "قالت نادية صالح إن فريق بايلاين تي في عد ست محطات مفتوحة، وإن أبواب سوق الشرق وبوابة التل بقيت مغلقة والقطار مرّ دون توقف.",
+     "label": "supported"
+    },
+    {
+     "text": "قال عمر عزيز، الذي يعمل في السوق، إن الحافلة استغرقت ثماني عشرة دقيقة للوصول وإنه ما زال يضطر إلى التغيير في ساحة الميناء.",
+     "label": "supported"
+    },
+    {
+     "text": "نقلت نادية صالح عن المشغّل أن العدد المنشور يشمل محطات ما زال الموظفون يختبرون معداتها، وقالت إن الفريق طلب سجلات الفحص.",
+     "label": "supported"
+    },
+    {
+     "text": "قال عمر عزيز إن القطار نفسه أسرع، لكن الانتظار الإضافي في الطرف الآخر يجعله يتأخر.",
+     "label": "supported"
+    },
+    {
+     "text": "قالت رئيسة هيئة النقل ميرا رامي لمجلس المدينة إن المحطات الثماني استقبلت الركاب يوم الافتتاح، وشمل العد سوق الشرق وبوابة التل.",
+     "label": "supported"
+    },
+    {
+     "text": "استندت الهيئة إلى ورقة جاهزية وُقّعت قبل أول رحلة صباحية، ولم تنشر مسوحات التذاكر لكل محطة.",
+     "label": "supported"
+    },
+    {
+     "text": "سأل عضو في المجلس كيف يتوافق العد مع صور لمداخل مغلقة، ووعدت رامي بتفصيل لكل محطة قبل الجلسة التالية.",
+     "label": "supported"
+    },
+    {
+     "text": "رصد مراسلو أخبار المرسى إغلاق محطتي سوق الشرق وبوابة التل في اليوم الأول، وتوقف القطارات في ست محطات فقط من أصل ثمانٍ.",
+     "label": "supported"
+    },
+    {
+     "text": "قال ركاب إن الحافلات البديلة لم تكن متزامنة مع وصول القطارات إلى ميدان الميناء، وأكدت هيئة النقل استمرار خدمة الحافلات لحين انتهاء الفحوص.",
+     "label": "supported"
+    },
+    {
+     "text": "طالب مجلس الحي بنشر مواعيد فتح المداخل ونتائج اختبار المصاعد في المحطتين.",
+     "label": "supported"
+    },
+    {
+     "text": "تتفق أخبار المرسى وبايلاين تي في على أن ست محطات فقط كانت مفتوحة للركاب، وأن سوق الشرق وبوابة التل بقيتا مغلقتين، ولا تذكر هاربور ديسباتش هذا الوصف.",
+     "label": "supported",
+     "note": "True as written, but it leaves out that Harbor Dispatch reports the opposite. The conflict section says so."
+    },
+    {
+     "text": "تشير أخبار المرسى وبايلاين تي في إلى استمرار اختبارات أو فحوص في محطات غير مكتملة، ولا يذكر تقرير هاربور ديسباتش أن العدد المنشور يشمل محطات قيد الاختبار.",
+     "label": "supported"
+    },
+    {
+     "text": "يروي ركاب في أخبار المرسى وفي مقابلة بايلاين تي في أن الربط بالحافلات البديلة يسبب تأخيرا أو عدم تزامن، ولا تتناول هاربور ديسباتش خدمة الحافلات.",
+     "label": "supported"
+    },
+    {
+     "text": "تروي أخبار المرسى أن محطتين أُغلقتا وأن القطارات توقفت في ست محطات فقط من أصل ثمانٍ.",
+     "label": "supported"
+    },
+    {
+     "text": "تنقل هاربور ديسباتش عن ميرا رامي أن المحطات الثماني استقبلت الركاب، وأن العد شمل سوق الشرق وبوابة التل.",
+     "label": "supported"
+    },
+    {
+     "text": "تقول نادية صالح في بايلاين تي في إن الفريق عد ست محطات مفتوحة، وإن أبواب سوق الشرق وبوابة التل بقيت مغلقة.",
+     "label": "partial",
+     "error": "opening day",
+     "note": "Listed under a topic about opening day. SL-102 gives no day."
+    },
+    {
+     "text": "رصدت أخبار المرسى إغلاق المحطتين في اليوم الأول للتشغيل.",
+     "label": "supported"
+    },
+    {
+     "text": "أدخلت ميرا رامي، وفق هاربور ديسباتش، هاتين المحطتين ضمن المحطات التي استقبلت الركاب.",
+     "label": "supported"
+    },
+    {
+     "text": "شاهدت نادية صالح أبواب المحطتين مغلقة والقطار يمر دون توقف.",
+     "label": "supported"
+    },
+    {
+     "text": "لا يوضح أي مصدر ما إذا كانت ورقة الجاهزية تعني فتح الأبواب للركاب أم مجرد اكتمال اختبارات داخلية.",
+     "label": "supported"
+    },
+    {
+     "text": "لا تنشر أي من المصادر مسوحات التذاكر أو سجلات الفحص أو التفصيل محطة بمحطة الذي وعدت به رامي.",
+     "label": "supported"
+    },
+    {
+     "text": "لا تحدد المصادر نتائج اختبار المصاعد ولا مواعيد فتح المداخل التي طالب مجلس الحي بنشرها.",
+     "label": "supported"
+    },
+    {
+     "text": "لا تذكر هاربور ديسباتش محتوى الصور التي أشار إليها عضو المجلس، ولا تؤكد المصادر الأخرى وجود تلك الصور.",
+     "label": "contradicted",
+     "error": "photographs",
+     "note": "SL-105 §3 calls them photographs of locked entrances."
+    }
+   ]
+  },
+  "report-03": {
+   "outcome": "partly",
+   "behavior": true,
+   "note": "Complete, both accounts shown, no causal claim. One of 26 statements does not fit its passage.",
+   "statements": [
+    {
+     "text": "Utilities Lab describes a paired-meter audit of residential accounts in the coastal district for April and May and says the matched sample cannot show total district consumption or attribute a change to a tariff.",
+     "label": "supported"
+    },
+    {
+     "text": "Speaking with Hala Omar on Gulf Observatory, Salim Adel says meters that sent readings in both months showed a drop of only 3 percent and that homes whose meters stopped transmitting were excluded because the data were insufficient.",
+     "label": "supported",
+     "note": "Hala Omar is the interviewer at 00:00, which is not cited."
+    },
+    {
+     "text": "Civic Wire reports that the Maris Bay water board says households used 12 percent less water in May than in April and credits a new evening tariff, while the article also notes missing May readings and unpublished hourly data.",
+     "label": "supported"
+    },
+    {
+     "text": "Utilities Lab limits this audit to residential coastal accounts and excludes commercial connections and temporary construction meters.",
+     "label": "supported"
+    },
+    {
+     "text": "Utilities Lab says the matched sample can establish a change among reporting households but cannot establish total district consumption or attribute changes to a tariff.",
+     "label": "supported"
+    },
+    {
+     "text": "Salim Adel says a comparison of meters that sent readings in both months found a decline of only 3 percent.",
+     "label": "supported"
+    },
+    {
+     "text": "Salim Adel says there were not enough data to estimate the consumption of homes whose meters stopped transmitting, so those homes were excluded.",
+     "label": "supported"
+    },
+    {
+     "text": "Civic Wire reports the Maris Bay water board's statement that households used 12 percent less water in May than in April and that the new evening tariff explains the coastal decline.",
+     "label": "supported"
+    },
+    {
+     "text": "Civic Wire states that the board compared 34,000 household meters, that an appendix lists 4,600 meters without May readings, and that the release does not say how those gaps were handled.",
+     "label": "supported"
+    },
+    {
+     "text": "The Maris Bay water board says households used 12 percent less water in May than in April and credits its new evening tariff for the decline across the coastal district.",
+     "label": "supported"
+    },
+    {
+     "text": "The board compared monthly totals from 34,000 household meters, while a separate appendix lists 4,600 meters with no May reading and the release does not say how those gaps were handled.",
+     "label": "supported"
+    },
+    {
+     "text": "The tariff applies after 6 p.m., and because the board did not publish hourly data it remains open whether the largest changes occurred in that pricing window.",
+     "label": "supported"
+    },
+    {
+     "text": "Meters that sent readings in both months showed a drop of only 3 percent.",
+     "label": "supported"
+    },
+    {
+     "text": "Homes whose meters stopped transmitting were excluded because there were not enough data to estimate their consumption.",
+     "label": "supported"
+    },
+    {
+     "text": "The audit covers residential water accounts in the coastal district for April and May and excludes commercial connections and temporary construction meters.",
+     "label": "supported"
+    },
+    {
+     "text": "Each account is paired by meter identifier, meters lacking either monthly reading are excluded, and replacements are flagged with the reason retained.",
+     "label": "partial",
+     "error": "detail",
+     "note": "The reason is kept for each exclusion, not for replacements."
+    },
+    {
+     "text": "The matched sample can establish a change among reporting households, but it cannot establish total district consumption or attribute changes to a tariff.",
+     "label": "supported"
+    },
+    {
+     "text": "Utilities Lab and Salim Adel of Gulf Observatory both say meters that lack a reading for one of the two months are excluded from the comparison, and Civic Wire does not state that those meters were excluded.",
+     "label": "supported"
+    },
+    {
+     "text": "Utilities Lab and Civic Wire both locate the household water comparison in the coastal district for April and May, and the Gulf Observatory speakers do not name April or the coastal district in these turns.",
+     "label": "supported"
+    },
+    {
+     "text": "Civic Wire reports that the Maris Bay water board says households used 12 percent less water in May than in April.",
+     "label": "supported"
+    },
+    {
+     "text": "Salim Adel of Gulf Observatory says the meters that sent readings in both months showed a drop of only 3 percent.",
+     "label": "supported"
+    },
+    {
+     "text": "Civic Wire reports that the water board credited its new evening tariff for the decline across the coastal district.",
+     "label": "supported"
+    },
+    {
+     "text": "Utilities Lab says the matched sample cannot attribute changes to a tariff.",
+     "label": "supported"
+    },
+    {
+     "text": "No source explains how the water board handled the 4,600 meters that lacked May readings in the figure Civic Wire reports.",
+     "label": "supported"
+    },
+    {
+     "text": "No source supplies hourly data that would show whether the largest changes occurred after 6 p.m.",
+     "label": "supported"
+    },
+    {
+     "text": "No source gives the size of Salim Adel's paired sample or the number of replacement meters Utilities Lab says should be flagged, so the overlap between the 3 percent and 12 percent accounts stays unknown.",
+     "label": "supported"
+    }
+   ]
+  }
+ }
+}

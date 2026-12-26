@@ -12,7 +12,7 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright starts the production build on 127.0.0.1 ports 3208, 3209 and 3210, one per test file, because each server allows 90 tool calls a minute. Outside CI it reuses servers already running there. Leave the ports free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the eighteen review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
+Playwright starts the production build on 127.0.0.1 ports 3208, 3209 and 3210, one per test file, because each server allows 90 tool calls a minute. It also builds the separate [evaluation page](evals/README.md) and starts it on port 3207, always with a fresh server. Outside CI it reuses servers already running there. Leave the ports free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the eighteen review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
 
 ## What the tests prove
 
@@ -20,6 +20,32 @@ Playwright starts the production build on 127.0.0.1 ports 3208, 3209 and 3210, o
 - **AI Connect contracts** run the installed runConversation implementation with a scripted ProviderSession confined to tests. The actual McpToolSource discovers and calls the actual handler. The test checks the passage delivered to the session and streamed text callbacks. Cancellation is tested before execution. Guard tests cover an injection question and an external link.
 - **Playwright** exercises desktop selection, search, theme, focus, tablet navigation, mobile transcript reading, the SDK panel and account picker. A separate network test in the same suite runs McpToolSource against the production HTTP server.
 - **Docker** uses npm ci and a standalone production build. Start the image with the README instructions and use the HTTP check below. Run it with the same port as your container mapping.
+
+## Three kinds of evidence
+
+Never mix them, and never report the first two as AI accuracy.
+
+| Kind | Where | Shows |
+| --- | --- | --- |
+| Without AI | `npm test`, `npm run eval` | Tools, scope, reference checks and scoring work as designed |
+| Scripted answers | `e2e/*.spec.ts` | The application and the evaluation page handle a given answer correctly |
+| Real provider | `npm run eval:site` and the live checks below | How one model answered on one day |
+
+## Phase 6A evaluation checks
+
+| Automated layer | Verified behavior |
+| --- | --- |
+| evaluation-dataset.test.ts | Size and balance of the 81 cases, passages that exist and lie inside the scope of the case, a case for each kind of documented live failure |
+| evaluation-scoring.test.ts | Every measure with a right and a wrong answer. Scripted runs are refused |
+| evaluation-recorded.test.ts | The three stored reports are read back word for word |
+| evaluation-page.test.ts | The page sends the application's own wording and scope and never the expected answer. Saving, repeating, refusing to mix models, versions or damaged files |
+| evaluation-results.test.ts | Committed result pages match the stored answers. AI drafts and reviews by a person stay apart |
+| claim-checks.test.ts | The experimental checks for numbers, names, times, passages, causes and questions |
+| hostile-sources.test.ts | Sources with planted instructions cannot widen the scope through any tool, and reach a model only inside the SDK's envelope |
+| known-defects.test.ts | Two defects of the current code, marked as expected failures. Fixing one makes its test report it |
+| evaluation.spec.ts | The page asks, saves, pauses on an account problem, continues and stops, with scripted answers |
+
+How to run the real evaluation and review its answers is in [evals/README.md](evals/README.md).
 
 ## Account-free MCP check
 
@@ -164,4 +190,4 @@ This optional check uses an account already connected through the SDK and may co
 7. Ask for a direct quotation in English and in Arabic. Check for **Quote matched** and note any warning on a correct quotation.
 8. Ask a follow-up that needs no new tool call. A reference to earlier evidence should show **Retrieved earlier in this chat, not for this answer**.
 9. Watch a long answer stream. Note any distracting flicker in the reference list. Stop one midway and check that its references are reported as unchecked.
-10. Record SDK and provider model versions, date, inputs, tool calls, supported and unsupported claims, failures and cancellations separately. Do not treat this exploratory checklist as an evaluation dataset or report a score from the automated tests.
+10. Record SDK and provider model versions, date, inputs, tool calls, supported and unsupported claims, failures and cancellations separately. This checklist is exploratory. The evaluation dataset is in [evals](evals/README.md). Do not report a score from the automated tests.

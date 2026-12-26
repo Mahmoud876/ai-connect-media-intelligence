@@ -159,6 +159,10 @@ The notes cover quoted words missing from the cited passages, an agreement whose
 
 **Text direction.** App components set direction from the known language of a source or report, not from the first letter, and isolate runs of the other script. The SDK still lays out its own chat answers.
 
+## Phase 6A evaluation
+
+The evaluation lives in [evals](evals/README.md) and is a separate Next.js site for local use. It imports the application's instructions, guards, scope, tools and reference checks, and the application imports nothing from it. A test compares the request wording of both. Cases with planted instructions use the same tools over a second list of sources, behind their own route. Whether a run is scripted, and which code and cases it belongs to, is decided by the server and not by the page.
+
 ## Trust and limitations
 
 The source library is public by design. The route has no mutation, arbitrary URL fetch, SQL or file path input. Do not add private material without redesigning distribution, authentication, authorization and storage. The rate limiter is process-local and shared by all clients. Production needs a trusted ingress, shared enforcement and explicit host configuration.

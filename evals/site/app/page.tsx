@@ -1,0 +1,19 @@
+import { cases, datasetHash, hostile } from "../../lib/dataset";
+import { taskOf } from "../../lib/tasks";
+import { version } from "../version";
+import { Runner } from "./runner";
+
+export const dynamic = "force-dynamic";
+
+export default function Page() {
+  const { commit, code, kind } = version();
+  return <main>
+    <h1>SignalLens evaluation</h1>
+    <p>This page sends the evaluation questions to the AI account you connect, with the application&apos;s own instructions and tools.
+      It uses your plan or credit. Answers are saved on this computer in <code>evals/runs</code>, with the name of the provider and model
+      and nothing else about your account.</p>
+    {kind === "scripted" && <p className="note"><strong>Scripted answers.</strong> This run tests the page itself. Its results never count as AI accuracy.</p>}
+    <Runner tasks={cases.map(taskOf)} sources={hostile} />
+    <p>Cases {datasetHash()} · application code {code} · commit {commit}</p>
+  </main>;
+}
