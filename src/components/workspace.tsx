@@ -18,7 +18,7 @@ import { Reader, mediaIcons } from "./reader";
 import { Reports } from "./reports";
 import { SourceList } from "./source-list";
 import { IconButton } from "./ui";
-import { remove, save, useReports } from "./use-reports";
+import { reportStore, useReports } from "./use-reports";
 import { useWorkspace } from "./use-workspace";
 
 const topicIcons = { "Coastal rail": TrainFront, "Solar energy": Sun, "Water supply": Droplets };
@@ -83,7 +83,7 @@ export function Workspace({ sources }: { sources: Source[] }) {
   const { state, apply, current, filtered, open, target, warning, dismiss, go } = useWorkspace(sources);
   const { view, saved, selected, collapsed, reading, screen, comparing, report } = state;
   const expanded = state.expanded && screen === "library";
-  const { reports, unreadable, failed } = useReports();
+  const stored = useReports();
   const [drawer, setDrawer] = useState(false);
   const [unsaved, setUnsaved] = useState(false);
   const [origin, setOrigin] = useState<{ screen: Screen; report: string }>();
@@ -151,7 +151,7 @@ export function Workspace({ sources }: { sources: Source[] }) {
   }, [current, reading, screen]);
 
   const nav = <Navigation sources={sources} saved={saved} selected={selected} view={view} choose={choose}
-    screen={screen} go={visit} reports={reports.length} />;
+    screen={screen} go={visit} reports={stored.reports.length} />;
   return (
     <AssistantProvider>
       <Tooltip.Provider delayDuration={350}>
@@ -192,10 +192,9 @@ export function Workspace({ sources }: { sources: Source[] }) {
               {(screen === "compare" || comparing.length >= minSources) && <Comparison sources={sources.filter(row => comparing.includes(row.id))} selected={selected} unsaved={unsaved}
                 compare={() => go({ screen: "compare", comparing: selected })} browse={() => visit("library")}
                 navigate={inspect} onDraft={setUnsaved}
-                onReport={next => { save(next); go({ screen: "reports", report: next.id }); }} />}
+                onReport={next => { reportStore.save(next); go({ screen: "reports", report: next.id }); }} />}
             </section>
-            {screen === "reports" && <Reports reports={reports} unreadable={unreadable} failed={failed} current={report}
-              library={sources} navigate={inspect} save={save} remove={remove} compare={() => visit("compare")}
+            {screen === "reports" && <Reports stored={stored} current={report} library={sources} navigate={inspect} compare={() => visit("compare")}
               show={id => go({ screen: "reports", report: id })} />}
             {screen === "library" && <><SourceList key={view} state={state} apply={apply} rows={filtered} active={current?.id}
               open={open} reset={() => choose("All sources")} compare={compare} />

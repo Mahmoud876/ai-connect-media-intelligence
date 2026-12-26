@@ -1,10 +1,10 @@
 # SignalLens
 
-SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 5 review build**. It includes an Arabic and English reader, seven read-only MCP tools behind the official TensorPass panel, checked citations that open the original passage, side-by-side source comparison and exportable intelligence reports in both languages. All reporting, organizations, people, transcripts and illustrations are fictional.
+SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 5.1 build**, ready for a manual test with a live AI account. It includes an Arabic and English reader, seven read-only MCP tools behind the official TensorPass panel, checked citations that open the original passage, side-by-side source comparison and exportable intelligence reports in both languages. All reporting, organizations, people, transcripts and illustrations are fictional.
 
 ![Source library and reader](docs/screenshots/library.png)
 
-[Source comparison](docs/screenshots/comparison.png) · [Report](docs/screenshots/report.png) · [Arabic report on mobile](docs/screenshots/mobile-report-arabic.png) · [Comparison on mobile](docs/screenshots/mobile-comparison.png) · [Checked citations in an answer](docs/screenshots/answer-citations.png) · [Citation lookup](docs/screenshots/citation.png) · [Mobile answer](docs/screenshots/mobile-answer.png) · [Mobile evidence](docs/screenshots/mobile-evidence.png) · [Scoped research](docs/screenshots/scoped-research.png) · [Mobile research](docs/screenshots/mobile-research.png) · [Multi-source selection](docs/screenshots/selection.png) · [Arabic transcript in dark mode](docs/screenshots/arabic-dark.png) · [AI Connect panel](docs/screenshots/assistant.png) · [Mobile reader](docs/screenshots/mobile.png)
+[Source comparison](docs/screenshots/comparison.png) · [Report](docs/screenshots/report.png) · [Arabic report on mobile](docs/screenshots/mobile-report-arabic.png) · [Comparison on mobile](docs/screenshots/mobile-comparison.png) · [Incomplete analysis](docs/screenshots/incomplete-analysis.png) · [Language change](docs/screenshots/language-mismatch.png) · [Damaged storage](docs/screenshots/damaged-storage.png) · [Checked citations in an answer](docs/screenshots/answer-citations.png) · [Citation lookup](docs/screenshots/citation.png) · [Mobile answer](docs/screenshots/mobile-answer.png) · [Mobile evidence](docs/screenshots/mobile-evidence.png) · [Scoped research](docs/screenshots/scoped-research.png) · [Mobile research](docs/screenshots/mobile-research.png) · [Multi-source selection](docs/screenshots/selection.png) · [Arabic transcript in dark mode](docs/screenshots/arabic-dark.png) · [AI Connect panel](docs/screenshots/assistant.png) · [Mobile reader](docs/screenshots/mobile.png)
 
 ## Run locally
 
@@ -20,8 +20,8 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000). No database, account or environmen
 Alternatively, with Docker running, use
 
 ```sh
-docker build -t signallens:phase5 .
-docker run --rm -p 127.0.0.1:3000:3000 signallens:phase5
+docker build -t signallens:phase5.1 .
+docker run --rm -p 127.0.0.1:3000:3000 signallens:phase5.1
 ```
 
 ## Try a source check
@@ -39,10 +39,10 @@ The answer, comparison and report screenshots show **scripted test text**, not m
 2. **Compare.** Dates, publishers, types and original passages appear side by side, oldest first. This needs no AI account.
 3. Choose English or Arabic, then **Compare with AI**. Your connected account adds each source's key claims, agreements, conflicts and gaps.
 4. **Review the evidence.** Select a reference to open the original passage, then return with the button above the reader.
-5. **Generate report.** This adds the summary, findings, publication timeline, evidence list and source appendix. It uses the analysis you just reviewed, so there is no second AI request.
+5. **Generate report.** This adds the summary, findings, publication timeline, evidence list and source appendix. It uses the analysis you just reviewed, so there is no second AI request. After you switch the language, compare again for a report in the new one, or choose **Save English report** (or Arabic) to keep the earlier analysis.
 6. Rename the report, then **Copy** or **Download** it as Markdown, or **Print** it. The browser's print dialog can save a PDF.
 
-A report is a fixed copy. Changing your selection never alters it. Reports stay in this browser until you delete them or clear its data.
+A report is a fixed copy. Changing your selection never alters it. Reports stay in this browser until you delete them or clear its data. If the stored list is ever damaged, the app leaves it untouched. The Reports page then offers **Download damaged data** and **Recover reports**, which keeps a copy of the original.
 
 | Label | Meaning |
 | --- | --- |
@@ -51,7 +51,7 @@ A report is a fixed copy. Changing your selection never alters it. Reports stay 
 | No supporting passage | The AI gave no valid reference |
 | AI observation, no passage cited | A gap in the coverage, which no single passage can show |
 
-**None of these labels means that a statement is true.** Read the passages before you rely on a report. If the AI's answer is stopped, cut off or malformed, no report can be made from it.
+**None of these labels means that a statement is true.** Read the passages before you rely on a report. If the AI's answer is stopped, cut off or malformed, nothing is kept. If it is **incomplete**, you can read it and see why, but no report can be made from it. An answer is incomplete when a selected source was not read or is not cited, when claims, agreements and conflicts cite fewer than two sources, or when the text is not in the chosen language.
 
 ## Check a citation
 

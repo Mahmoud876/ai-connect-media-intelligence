@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
-  analysisSchema, checkAnalysis, maxSources, minSources, type CheckedReference, type CheckedStatement, type Language, type Status,
+  analysisSchema, checkAnalysis, maxSources, minSources, missingParts, statementsOf,
+  type CheckedReference, type CheckedStatement, type Language, type Missing, type Status,
 } from "./analysis";
 import { formatReference, locatorOf } from "./citations";
 import { byPublication, sourceEvidence, type Passage } from "./evidence";
@@ -29,14 +30,9 @@ export function defaultTitle(sources: Source[], language: Language) {
 }
 
 export function createReport(input: Omit<Report, "title">): Report {
+  const { missing } = reportDetails(input);
+  if (missing.length) throw new Error("The analysis is incomplete: " + missing.map(row => row.code).join(", "));
   return reportSchema.parse(structuredClone({ ...input, title: defaultTitle(input.sources, input.language) }));
-}
-
-function inWrongLanguage(texts: string[], language: Language) {
-  const sample = texts.join(" ");
-  const arabic = sample.match(/\p{Script=Arabic}/gu)?.length ?? 0;
-  const latin = sample.match(/\p{Script=Latin}/gu)?.length ?? 0;
-  return (language === "ar" ? latin : arabic) > (arabic + latin) / 2;
 }
 
 export type EvidenceEntry = { reference: string; source: Source; passage: Passage; locator: string; retrieved: boolean };
@@ -46,11 +42,7 @@ export type EvidenceEntry = { reference: string; source: Source; passage: Passag
 export function reportDetails(report: Omit<Report, "id" | "title" | "createdAt" | "provider">, library?: Source[]) {
   const { analysis, sources, retrieved, language } = report;
   const checked = checkAnalysis(analysis, sources, retrieved);
-  const statements = [
-    checked.summary, checked.findings, ...checked.claims.map(row => row.statements), checked.agreements,
-    ...checked.conflicts.map(row => row.positions), checked.gaps,
-  ].flat();
-  const references = statements.flatMap(row => row.references);
+  const references = statementsOf(checked).flatMap(row => row.references);
   const timeline = [...sources].sort(byPublication);
   const cited = new Map<string, CheckedReference>();
   for (const row of references) {
@@ -68,18 +60,24 @@ export function reportDetails(report: Omit<Report, "id" | "title" | "createdAt" 
   const copies = new Map(library?.map(row => [row.id, row]));
   return {
     ...checked, timeline, evidence, rejected,
-    wrongLanguage: inWrongLanguage(statements.map(row => row.text), language),
+    missing: missingParts(checked, sources, retrieved, language),
     changed: library ? timeline.map(row => row.id).filter((id, i) =>
       JSON.stringify(sourceSchema.safeParse(copies.get(id)).data) !== JSON.stringify(timeline[i])) : [],
   };
 }
 export type ReportDetails = ReturnType<typeof reportDetails>;
 
+export function missingLines(missing: Missing[], language: Language) {
+  const t = labels[language].missing;
+  return missing.map(row => "ids" in row ? `${t[row.code]} ${row.ids.join(", ")}` : t[row.code]);
+}
+
 export function warningsOf(details: ReportDetails, language: Language) {
   const t = labels[language];
   return [
+    // New reports are always complete. This marks those saved before the app checked for it.
+    ...(details.missing.length ? [t.incomplete, ...missingLines(details.missing, language)] : []),
     ...(details.limited ? [t.limited] : []),
-    ...(details.wrongLanguage ? [t.wrongLanguage] : []),
     ...(details.outside.length ? [t.outside + " " + details.outside.join(", ")] : []),
     ...(details.changed.length ? [t.changed + " " + details.changed.join(", ")] : []),
   ];

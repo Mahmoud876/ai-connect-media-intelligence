@@ -47,6 +47,7 @@ export const analysisInstructions = [
   "agreements: only what at least two sources each state themselves, citing a passage from each. Name the sources that do not mention it.",
   "conflicts: accounts that contradict each other, one position per account with its own evidence. Never pick a winner.",
   "gaps: what no source answers, and what stays uncertain. Cite the passage that shows the uncertainty, or use an empty evidence list.",
+  "Cite every source at least once, or the comparison is incomplete.",
   "Name publishers and speakers in the text. Keep references and source IDs out of the text.",
   "A question asked in an interview is not a finding. A report or forecast does not establish a fact.",
   "The app adds dates and the publication timeline, so never state which report came first or later.",
@@ -73,17 +74,23 @@ export function parseAnalysis(answer: string): Analysis | null {
   }
 }
 
+// What keeps a well-formed answer from being a finished comparison.
+export type Missing = { code: "unread" | "uncited"; ids: string[] } | { code: "uncompared" | "wrongLanguage" };
 export type Outcome =
-  | { status: "ready"; analysis: Analysis }
+  | { status: "ready" | "incomplete"; analysis: Analysis; retrieved: string[]; missing: Missing[] }
   | { status: "failed"; message: string }
   | { status: "stopped" | "withheld" | "invalid" };
 
-export function readOutcome(turn: ChatTurn | undefined, error: string | null): Outcome {
+export function readOutcome(turn: ChatTurn | undefined, error: string | null, sources: Source[], language: Language): Outcome {
   if (!turn || turn.stopped) return { status: "stopped" };
   if (error || turn.failed) return { status: "failed", message: error ?? "" };
   if (turn.blocked) return { status: "withheld" };
   const analysis = parseAnalysis(turn.answer);
-  return analysis ? { status: "ready", analysis } : { status: "invalid" };
+  if (!analysis) return { status: "invalid" };
+  const retrieved = retrievedPassages(turn.tools, sources);
+  const missing = missingParts(checkAnalysis(analysis, sources, retrieved), sources, retrieved, language);
+  // An incomplete answer is still shown, conflicts and warnings included. It just cannot become a report.
+  return { status: missing.length ? "incomplete" : "ready", analysis, retrieved, missing };
 }
 
 // References to the passages the tools really returned, limited to the compared sources.
@@ -162,3 +169,37 @@ export function checkAnalysis(analysis: Analysis, sources: Source[], retrieved: 
   return { ...checked, counts, limited };
 }
 export type CheckedAnalysis = ReturnType<typeof checkAnalysis>;
+
+export function statementsOf({ summary, findings, claims, agreements, conflicts, gaps }: CheckedAnalysis) {
+  return [summary, findings, ...claims.map(row => row.statements), agreements,
+    ...conflicts.map(row => row.positions), gaps].flat();
+}
+
+function inWrongLanguage(texts: string[], language: Language) {
+  const sample = texts.join(" ");
+  const arabic = sample.match(/\p{Script=Arabic}/gu)?.length ?? 0;
+  const latin = sample.match(/\p{Script=Latin}/gu)?.length ?? 0;
+  return (language === "ar" ? latin : arabic) > (arabic + latin) / 2;
+}
+
+// Counts evidence and never judges it. A complete analysis can still hold unsupported or wrong statements.
+export function missingParts(checked: CheckedAnalysis, sources: Source[], retrieved: string[], language: Language): Missing[] {
+  const known = new Set(retrieved);
+  // A real, retrieved passage counts even past the reference limit. An altered quotation does not.
+  const cited = (rows: CheckedStatement[]) => new Set(rows.flatMap(row => row.references).flatMap(({ citation }) =>
+    citation.valid && known.has(formatReference(citation.source.id, citation.passage)) ? [citation.source.id] : []));
+  const ordered = [...sources].sort(byPublication);
+  const unread = ordered.filter(source => !sourceEvidence(source).passages
+    .some(passage => known.has(formatReference(source.id, passage)))).map(row => row.id);
+  const statements = statementsOf(checked);
+  const anywhere = cited(statements);
+  const uncited = ordered.map(row => row.id).filter(id => !unread.includes(id) && !anywhere.has(id));
+  const compared = cited([...checked.claims.flatMap(row => row.statements), ...checked.agreements,
+    ...checked.conflicts.flatMap(row => row.positions)]);
+  return [
+    ...(unread.length ? [{ code: "unread" as const, ids: unread }] : []),
+    ...(uncited.length ? [{ code: "uncited" as const, ids: uncited }] : []),
+    ...(compared.size < minSources ? [{ code: "uncompared" as const }] : []),
+    ...(inWrongLanguage(statements.map(row => row.text), language) ? [{ code: "wrongLanguage" as const }] : []),
+  ];
+}

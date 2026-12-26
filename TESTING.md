@@ -12,7 +12,7 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright starts the production build on 127.0.0.1 ports 3208, 3209 and 3210, one per test file, because each server allows 90 tool calls a minute. Outside CI it reuses servers already running there. Leave the ports free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the fifteen review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
+Playwright starts the production build on 127.0.0.1 ports 3208, 3209 and 3210, one per test file, because each server allows 90 tool calls a minute. Outside CI it reuses servers already running there. Leave the ports free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the eighteen review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
 
 ## What the tests prove
 
@@ -106,9 +106,10 @@ Search the library for `سوق الشرق`, `بسوق الشرق` and `East Mark
 
 | Automated layer | Verified behavior |
 | --- | --- |
-| report.test.ts | Publication order from any input order and on ties. Refusal of cut-off, malformed, stopped, failed and withheld answers. All four evidence labels, fabricated, altered, misattributed and unretrieved references, single-source agreements, the 64-reference limit, wrong-language text. Scope of recorded evidence through the real tool. Snapshot isolation, storage merging and unreadable entries. Every section and reference in English and Arabic Markdown, warnings and escaping |
+| report.test.ts | Publication order from any input order and on ties. Refusal of cut-off, malformed, stopped, failed and withheld answers. All four evidence labels, fabricated, altered, misattributed and unretrieved references, single-source agreements, the 64-reference limit, wrong-language text. Scope of recorded evidence through the real tool. Complete and incomplete analyses: no tool call, a refused or unfinished call, a selected source never read or never cited, a summary alone, the wrong language. Snapshot isolation. Every section and reference in English and Arabic Markdown, warnings and escaping |
+| report-store.test.ts | Merging with other tabs and unreadable entries. Five kinds of damaged list that no save, rename or deletion may overwrite. Recovery of intact reports with a copy, without room for one and with failed writes. Full and blocked storage |
 | evidence.test.tsx | Follow-up provenance, one entry per passage, partial-match words, computed order below an answer, isolation of mixed-script text |
-| reports.spec.ts | The whole workflow through the SDK with a scripted provider: selection, comparison, report, evidence and back, rename, copy, download, reload, delete, print, Arabic on a dark narrow screen, keyboard, no account, full storage. Failed, malformed and stopped runs. A new selection cannot replace an unsaved analysis or reach its tools |
+| reports.spec.ts | The whole workflow through the SDK with a scripted provider: selection, comparison, report, evidence and back, rename, copy, download, reload, delete, print, Arabic on a dark narrow screen, keyboard, no account, full storage. Failed, malformed, stopped and incomplete runs. A language change after an analysis, then a failed and a wrong-language run. Damaged storage, its recovery and the case without room for a copy. A new selection cannot replace an unsaved analysis or reach its tools |
 | answers.spec.ts | A follow-up without tools credits the earlier turn, and a new chat forgets it |
 
 The analyses in `tests/fixtures/analysis.ts` are **written by hand**. These tests show how the app treats a given analysis. They say nothing about how well a model writes one.
@@ -119,6 +120,12 @@ The analyses in `tests/fixtures/analysis.ts` are **written by hand**. These test
 2. Open a passage, then use **Back to the comparison**. Check a seventh source in the library and confirm that **Compare** is disabled with an explanation.
 3. Reload. The three sources stay. **Connect AI to compare** opens the account picker and nothing is generated.
 
+### Damaged storage, without an account
+
+1. Open the browser's developer tools on the app and run `localStorage.setItem("signallens.reports.v1", "[{broken")` in the console. This replaces the saved reports of that browser, so use a clean profile.
+2. Reload and open **Reports**. Expect a warning, **Recover reports** and **Download damaged data**.
+3. Choose **Recover reports**. Expect “0 reports recovered” and a kept copy that can be downloaded or deleted.
+
 ### Live check with your own account
 
 This uses your account's credits. Never share credentials. Record what happens in [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md), including failures.
@@ -128,14 +135,15 @@ This uses your account's credits. Never share credentials. Record what happens i
 | 1 | Compare SL-102, SL-105 and SL-108 in English | Six stations against eight appears as a conflict, with references for both and no winner. No statement about which report came first |
 | 2 | Open every reference marked **References matched** | The passage is highlighted. Decide whether it supports the statement |
 | 3 | Generate the report, rename it, download it and open the file | All eight sections, the timeline in the order above and every warning seen on screen |
-| 4 | Choose Arabic, compare again and generate a second report | Arabic text laid out right to left. English quotations unchanged |
+| 4 | Choose Arabic. Before comparing again, look at the buttons | **Compare in Arabic** and **Save English report**, but no **Generate report** |
+| 4b | Compare in Arabic and generate a second report | Arabic text laid out right to left. English quotations unchanged |
 | 5 | Print each report to PDF | The whole report without menus or buttons |
 | 6 | Clear the selection, select SL-104, SL-106 and SL-110 and open the first report | The first report is unchanged |
 | 7 | Compare SL-104, SL-106 and SL-110 | 12 percent and 3 percent attributed to the right sources, and no claim that the tariff caused the drop |
 | 8 | Start a comparison and press **Stop** | Nothing is created. The next run works |
 | 9 | Ask a question in Ask AI, then “Who said that?” | The follow-up's reference is either retrieved again or marked as retrieved earlier |
 
-If the app says that the answer was cut off or not in the expected format, note the provider and model and try once more.
+If the app says that the answer was cut off, not in the expected format or incomplete, note the provider, the model and the reasons shown, and try once more. If a good answer is called incomplete, record that too. It would mean that the rule is too strict.
 
 ## Workspace regression checks
 

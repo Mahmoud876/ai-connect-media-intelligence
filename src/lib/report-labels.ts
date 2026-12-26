@@ -1,4 +1,4 @@
-import type { Language, Status } from "./analysis";
+import type { Language, Missing, Status } from "./analysis";
 import { maxReferences, reasons } from "./citations";
 import type { Source } from "./source";
 
@@ -37,7 +37,13 @@ const en = {
   otherSource: "Cites a different source than the one it is listed under.",
   quote: "Quoted words not found in the cited passages:",
   limited: `More than ${maxReferences} different references. The rest were not checked.`,
-  wrongLanguage: "Much of the AI text is not in the language chosen for this report.",
+  incomplete: "This report rests on an incomplete analysis.",
+  missing: {
+    unread: "The AI did not read these sources, so there is no evidence from them:",
+    uncited: "No statement cites a retrieved passage from these sources:",
+    uncompared: "The AI did not compare the sources. Its claims, agreements and conflicts cite fewer than two of them.",
+    wrongLanguage: "Most of the AI text is not in the language chosen for this report.",
+  } satisfies Record<Missing["code"], string>,
   outside: "The AI also listed claims for sources outside this comparison. They are left out:",
   changed: "The library copy of these sources has changed since this report was created. The report keeps the earlier text:",
   noClaims: "The AI listed no claims for this source.",
@@ -87,7 +93,13 @@ const ar: typeof en = {
   otherSource: "تستشهد بمصدر غير المصدر المدرجة تحته.",
   quote: "كلمات مقتبسة غير موجودة في المقاطع المستشهد بها:",
   limited: `أكثر من ${maxReferences} مرجعًا مختلفًا. لم يُتحقق من البقية.`,
-  wrongLanguage: "جزء كبير من نص الذكاء الاصطناعي ليس باللغة المختارة لهذا التقرير.",
+  incomplete: "يستند هذا التقرير إلى تحليل غير مكتمل.",
+  missing: {
+    unread: "لم يقرأ الذكاء الاصطناعي هذه المصادر، فلا توجد أدلة منها:",
+    uncited: "لا تستشهد أي عبارة بمقطع مسترجع من هذه المصادر:",
+    uncompared: "لم يقارن الذكاء الاصطناعي بين المصادر. ادعاءاته ونقاط الاتفاق والتعارض تستشهد بأقل من مصدرين.",
+    wrongLanguage: "معظم نص الذكاء الاصطناعي ليس باللغة المختارة لهذا التقرير.",
+  },
   outside: "أدرج الذكاء الاصطناعي أيضًا ادعاءات لمصادر خارج هذه المقارنة، وقد استُبعدت:",
   changed: "تغيّرت نسخة المكتبة من هذه المصادر بعد إنشاء التقرير. يحتفظ التقرير بالنص السابق:",
   noClaims: "لم يذكر الذكاء الاصطناعي أي ادعاء لهذا المصدر.",

@@ -3,13 +3,13 @@ import { useEffect, useMemo, useState } from "react";
 import { maxSources, minSources, type Language } from "@/lib/analysis";
 import { locatorOf, type PassageTarget } from "@/lib/citations";
 import { byPublication, sourceEvidence } from "@/lib/evidence";
-import { countsLine, createReport, reportDetails, warningsOf, type Report } from "@/lib/report";
+import { countsLine, createReport, missingLines, reportDetails, warningsOf, type Report } from "@/lib/report";
 import { directionOf, labels } from "@/lib/report-labels";
 import type { Source } from "@/lib/source";
 import { mediaIcons } from "./reader";
 import { Conflicts, Statements } from "./statement";
 import { dateOf } from "./ui";
-import { useAnalysis } from "./use-analysis";
+import { useAnalysis, type Answer } from "./use-analysis";
 
 const problems = {
   stopped: "Stopped before it finished.",
@@ -24,20 +24,24 @@ type Props = {
 
 function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
   const [sources] = useState(() => [...chosen].sort(byPublication));
-  const { run, ready, start, stop, connected, running, activity } = useAnalysis(sources);
+  const { run, ready, partial, start, stop, connected, running, activity } = useAnalysis(sources);
   const [language, setLanguage] = useState<Language>("en");
-  const [savedRun, setSavedRun] = useState<unknown>();
+  const [savedRun, setSavedRun] = useState<Answer>();
+  const [opened, setOpened] = useState<Answer>();
   const outcome = run?.outcome;
-  const draft = useMemo(() => ready?.outcome?.status === "ready" ? {
-    language: ready.language, provider: ready.provider, sources, analysis: ready.outcome.analysis, retrieved: ready.retrieved ?? [],
-  } : null, [ready, sources]);
+  // A complete analysis goes first. An incomplete one is on screen when it is all there is, or on request.
+  const partialShown = !!partial && (!ready || opened === partial);
+  const shown = partialShown ? partial : ready;
+  const draft = useMemo(() => shown && {
+    language: shown.language, provider: shown.provider, sources, analysis: shown.outcome.analysis, retrieved: shown.outcome.retrieved,
+  }, [shown, sources]);
   const details = useMemo(() => draft && reportDetails(draft), [draft]);
-  const unsaved = running || (!!draft && savedRun !== ready);
+  const unsaved = running || (!!shown && savedRun !== shown);
   useEffect(() => { onDraft(unsaved); }, [onDraft, unsaved]);
   useEffect(() => () => onDraft(false), [onDraft]);
 
   function generate() {
-    if (!draft) return;
+    if (!draft || !ready || partialShown) return;
     setSavedRun(ready);
     onReport(createReport({ ...draft, createdAt: new Date().toISOString(),
       id: Array.from(crypto.getRandomValues(new Uint32Array(4)), part => part.toString(36)).join("-") }));
@@ -45,7 +49,10 @@ function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
 
   const t = draft && labels[draft.language];
   const text = draft ? { lang: draft.language, dir: directionOf(draft.language) } : {};
+  const names = labels.en.languages;
   const again = draft?.language === language;
+  // A report is always in the language of its analysis. Another language needs its own run.
+  const mismatch = !!ready && ready.language !== language;
   return (
     <>
       <div className="research-bar">
@@ -55,26 +62,37 @@ function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
           </select>
         </label>
         {running ? <button className="secondary" onClick={stop}><Square size={14} />Stop</button> :
-          <button className={draft && again ? "secondary" : "primary"} onClick={() => start(language)}>
-            <Sparkles size={15} />{!connected ? "Connect AI to compare" : draft && again ? "Compare again" :
-              draft ? `Compare in ${language === "ar" ? "Arabic" : "English"}` : "Compare with AI"}
+          <button className={again && !partialShown ? "secondary" : "primary"} onClick={() => start(language)}>
+            <Sparkles size={15} />{!connected ? "Connect AI to compare" : !draft ? "Compare with AI" :
+              again ? "Compare again" : `Compare in ${names[language]}`}
           </button>}
-        {draft && !running && <button className={again ? "primary" : "secondary"} onClick={generate}>
-          <FileText size={15} />Generate report
+        {ready && !partialShown && !running && <button className={mismatch ? "secondary" : "primary"} onClick={generate}>
+          <FileText size={15} />{mismatch ? `Save ${names[ready.language]} report` : "Generate report"}
         </button>}
       </div>
       <div className="run-status" role="status">
         {running && <><LoaderCircle className="spin" size={15} />{activity}… This uses your connected AI account.</>}
-        {outcome && outcome.status !== "ready" && <div className="flag">
+        {outcome && outcome.status !== "ready" && outcome.status !== "incomplete" && <div className="flag">
           {outcome.status === "failed" ? outcome.message : problems[outcome.status]} {
-            draft ? "The earlier analysis is still below." : "Nothing was kept."}
+            shown ? `The earlier ${names[shown.language]} analysis is still below.` : "Nothing was kept."}
         </div>}
-        {outcome?.status === "ready" && "Check the evidence below, then generate the report."}
+        {outcome?.status === "incomplete" && <div className="flag">The AI’s answer is incomplete.</div>}
+        {outcome?.status === "ready" && !mismatch && "Check the evidence below, then generate the report."}
+        {!running && mismatch && !partialShown && `The analysis below is in ${names[ready.language]}. For a report in ${
+          names[language]}, compare in ${names[language]} first.`}
         {!run && "Dates, publishers and passages below come straight from the source records. AI adds claims, agreements, conflicts and gaps."}
       </div>
-      {details && t && <div className="legend" {...text}>
+      {partial && !running && <div className="incomplete" role="group" aria-label="Incomplete analysis">
+        <p><strong>{ready ? "The latest answer is incomplete. The complete analysis is kept." :
+          "This analysis is incomplete, so no report can be made from it."}</strong></p>
+        <ul>{missingLines(partial.outcome.missing, "en").map(line => <li key={line}>{line}</li>)}</ul>
+        <p>Compare again to retry. This uses your AI account.</p>
+        {ready && <button className="secondary" onClick={() => setOpened(partialShown ? undefined : partial)}>
+          {partialShown ? "Show the complete analysis" : "Show the incomplete answer"}</button>}
+      </div>}
+      {details && t && draft && <div className="legend" {...text}>
         <p>{countsLine(details, draft.language)} {t.notProof}</p>
-        {warningsOf(details, draft.language).map(warning => <p className="flag" key={warning}>{warning}</p>)}
+        {warningsOf({ ...details, missing: [] }, draft.language).map(warning => <p className="flag" key={warning}>{warning}</p>)}
       </div>}
       <div className="columns" role="group" aria-label="Sources side by side" tabIndex={0}>
         {sources.map(source => {
@@ -93,7 +111,7 @@ function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
                   <dt>Topic</dt><dd>{source.topic}</dd>
                 </dl>
               </div>
-              {claims && t && <div className="claims" {...text}>
+              {claims && t && draft && <div className="claims" {...text}>
                 <h3>{t.claims}</h3>
                 <Statements rows={claims} empty={t.noClaims} language={draft.language} navigate={navigate} />
               </div>}
@@ -111,7 +129,14 @@ function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
           );
         })}
       </div>
-      {details && t && <div className="analysis" {...text}>
+      {details && t && draft && <div className="analysis" {...text}>
+        {/* Normally read in the report. An incomplete answer gets no report, so all of it is shown here. */}
+        {partialShown && <>
+          <h2>{t.summary}</h2>
+          <Statements rows={details.summary} language={draft.language} navigate={navigate} />
+          <h2>{t.findings}</h2>
+          <Statements rows={details.findings} language={draft.language} navigate={navigate} />
+        </>}
         <h2>{t.agreements}</h2>
         <Statements rows={details.agreements} language={draft.language} navigate={navigate} />
         <h2>{t.conflicts}</h2>

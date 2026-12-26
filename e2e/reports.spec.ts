@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { test, expect, type Page } from "@playwright/test";
-import { arabic, english, railIds } from "../tests/fixtures/analysis";
+import { arabic, english, railIds, savedReport, unsupported } from "../tests/fixtures/analysis";
 import { capture, script, type Step } from "./scripted";
 
 // The analyses below are written by hand. They show what the app does with an answer, never what a model says.
@@ -146,7 +146,7 @@ test("failed, malformed and stopped generations keep nothing and can be repeated
   await expect(page.getByRole("button", { name: "Reports 0" })).toBeVisible();
   // A failed retry leaves the finished analysis alone.
   await run.click();
-  await expect(status).toContainText("The earlier analysis is still below.");
+  await expect(status).toContainText("The earlier English analysis is still below.");
   await expect(page.locator(".analysis")).toBeVisible();
   await make.click();
   await expect(page.getByRole("article", { name: "Report preview" })).toBeVisible();
@@ -236,4 +236,154 @@ test("a full browser store keeps the report usable and says it is temporary", as
   await expect(page.getByText(/Storage is full or unavailable/)).toBeVisible();
   await page.getByRole("textbox", { name: "Report title" }).fill("Still editable");
   await expect(page.getByRole("heading", { name: "Still editable" })).toBeVisible();
+});
+
+test("an answer without evidence is shown as incomplete and never becomes a report", async ({ page }) => {
+  const sent = await script(page, [reply(unsupported), read, reply(unsupported),
+    { calls: [{ name: "compare_sources", args: { sourceIds: ["SL-105", "SL-108"] } }] }, reply(english), read, reply(english)]);
+  await compare(page);
+  const run = page.getByRole("button", { name: /^Compare (with AI|again)$/ });
+  const make = page.getByRole("button", { name: "Generate report" });
+  const notice = page.getByRole("group", { name: "Incomplete analysis" });
+  // No tool call at all, exactly as reported in review.
+  await run.click();
+  await expect(notice).toContainText("no report can be made from it");
+  await expect(notice).toContainText("SL-108, SL-105, SL-102");
+  await expect(page.locator(".statement", { hasText: "A single unsupported sentence." })).toContainText("No supporting passage");
+  await expect(make).toHaveCount(0);
+  await capture(page, "incomplete-analysis");
+  // The sources were read, but the answer is only a summary.
+  await run.click();
+  await expect(notice).toContainText("did not compare the sources");
+  await expect(notice).not.toContainText("did not read");
+  await expect(make).toHaveCount(0);
+  // One selected source was never read. The conflict that was found stays visible.
+  await run.click();
+  await expect(notice).toContainText(/did not read.*SL-102/);
+  await expect(page.locator(".conflict")).toContainText("All eight opened.");
+  await expect(make).toHaveCount(0);
+  await run.click();
+  await expect(make).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Reports 0" })).toBeVisible();
+  expect(sent).toHaveLength(7);
+});
+
+test("an incomplete retry keeps the complete analysis and can still be read", async ({ page }) => {
+  await script(page, [read, reply(english), reply({ ...unsupported, conflicts: [{ topic: "A new conflict", positions: ["One.", "Two."] }] })]);
+  await compare(page);
+  await page.getByRole("button", { name: "Compare with AI" }).click();
+  await page.getByRole("button", { name: "Compare again" }).click();
+  const notice = page.getByRole("group", { name: "Incomplete analysis" });
+  await expect(notice).toContainText("The complete analysis is kept");
+  await expect(page.locator(".conflict")).toContainText("All eight opened.");
+  await notice.getByRole("button", { name: "Show the incomplete answer" }).click();
+  await expect(page.locator(".conflict")).toContainText("A new conflict");
+  await expect(page.getByRole("button", { name: "Generate report" })).toHaveCount(0);
+  await notice.getByRole("button", { name: "Show the complete analysis" }).click();
+  await page.getByRole("button", { name: "Generate report" }).click();
+  await expect(page.getByRole("article", { name: "Report preview" })).toContainText("All eight opened.");
+});
+
+test("a report is never generated in a language other than the selected one", async ({ page }) => {
+  await script(page, [read, reply(english), { fail: 500 }, read, reply(english), read, reply(arabic)]);
+  await compare(page);
+  const language = page.getByRole("combobox", { name: "AI and report language" });
+  const make = page.getByRole("button", { name: "Generate report" });
+  const saveEnglish = page.getByRole("button", { name: "Save English report" });
+  const report = page.getByRole("article", { name: "Report preview" });
+  await page.getByRole("button", { name: "Compare with AI" }).click();
+  await expect(make).toBeVisible();
+  await language.selectOption("ar");
+  await expect(make).toHaveCount(0);
+  await expect(page.locator(".run-status")).toContainText("The analysis below is in English");
+  await capture(page, "language-mismatch");
+  // Saving the earlier language is possible, but only by name.
+  await saveEnglish.click();
+  await expect(report).toHaveAttribute("lang", "en");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(language).toHaveValue("ar");
+
+  // Neither a failed run nor an answer in the wrong language replaces the English analysis.
+  await page.getByRole("button", { name: "Compare in Arabic" }).click();
+  await expect(page.locator(".run-status")).toContainText("The earlier English analysis is still below.");
+  await expect(make).toHaveCount(0);
+  await expect(saveEnglish).toBeVisible();
+  await page.getByRole("button", { name: "Compare in Arabic" }).click();
+  await expect(page.getByRole("group", { name: "Incomplete analysis" })).toContainText("not in the language chosen");
+  await expect(make).toHaveCount(0);
+  await expect(page.locator(".conflict")).toContainText("All eight opened.");
+
+  await page.getByRole("button", { name: "Compare in Arabic" }).click();
+  await make.click();
+  await expect(report).toHaveAttribute("lang", "ar");
+  await expect(report).toHaveCSS("direction", "rtl");
+});
+
+const reportsKey = "signallens.reports.v1";
+const stored = (page: Page, key = reportsKey) => page.evaluate(name => localStorage.getItem(name), key);
+
+test("damaged report storage is never overwritten and can be recovered", async ({ page }) => {
+  await script(page, [read, reply(english)]);
+  // Two intact reports followed by one that was cut off.
+  const damaged = JSON.stringify([savedReport("one"), savedReport("two"), savedReport("three")]).slice(0, -400);
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [reportsKey, damaged]);
+  await page.reload();
+  await compare(page);
+  await page.getByRole("button", { name: "Compare with AI" }).click();
+  await page.getByRole("button", { name: "Generate report" }).click();
+  await expect(page.getByRole("article", { name: "Report preview" })).toBeVisible();
+  expect(await stored(page)).toBe(damaged);
+  await expect(page.getByText("not saved in this browser yet")).toBeVisible();
+  const notice = page.getByRole("group", { name: "Report storage" });
+  await expect(notice).toContainText("Nothing has been deleted or overwritten");
+  await capture(page, "damaged-storage");
+  await page.getByRole("textbox", { name: "Report title" }).fill("Made after the damage");
+  expect(await stored(page)).toBe(damaged);
+  const [file] = await Promise.all([page.waitForEvent("download"), notice.getByRole("button", { name: "Download damaged data" }).click()]);
+  expect(await readFile(await file.path(), "utf8")).toBe(damaged);
+
+  await notice.getByRole("button", { name: "Recover reports" }).click();
+  await expect(page.getByText("2 reports recovered")).toBeVisible();
+  for (const name of [/Made after the damage/, /Saved one/, /Saved two/]) {
+    await expect(page.locator(".report-list").getByRole("button", { name })).toBeVisible();
+  }
+  await expect(page.getByText("not saved in this browser yet")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Reports 3" })).toBeVisible();
+  const copy = reportsKey + ".damaged-1";
+  expect(await stored(page, copy)).toBe(damaged);
+  await notice.getByRole("button", { name: "Delete copy…" }).click();
+  await notice.getByRole("button", { name: "Cancel" }).click();
+  expect(await stored(page, copy)).toBe(damaged);
+  await notice.getByRole("button", { name: "Delete copy…" }).click();
+  await notice.getByRole("button", { name: "Delete copy", exact: true }).click();
+  await expect(notice).toHaveCount(0);
+  expect(await stored(page, copy)).toBeNull();
+  await expect(page.getByRole("button", { name: "Reports 3" })).toBeVisible();
+});
+
+test("recovery without room for a copy changes nothing until the data is downloaded", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.includes(".damaged-")) throw new DOMException("full", "QuotaExceededError");
+      original.call(this, key, value);
+    };
+  });
+  await page.goto("/");
+  const damaged = JSON.stringify([savedReport("one")]) + "}";
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [reportsKey, damaged]);
+  await page.reload();
+  await page.getByRole("button", { name: "Reports 0" }).click();
+  const notice = page.getByRole("group", { name: "Report storage" });
+  await notice.getByRole("button", { name: "Recover reports" }).click();
+  await expect(notice).toContainText("nothing was changed");
+  expect(await stored(page)).toBe(damaged);
+  const without = notice.getByRole("button", { name: "Recover without a copy" });
+  await expect(without).toHaveCount(0);
+  await Promise.all([page.waitForEvent("download"), notice.getByRole("button", { name: "Download damaged data" }).click()]);
+  await without.click();
+  await expect(page.getByRole("button", { name: "Reports 1" })).toBeVisible();
+  await expect(notice).toHaveCount(0);
 });

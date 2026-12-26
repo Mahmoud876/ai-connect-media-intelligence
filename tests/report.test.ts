@@ -1,26 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { validateQuestion } from "@tensorpass/aiconnect/guards";
 import type { ChatTurn } from "@tensorpass/aiconnect-react";
-import { analysisInstructions, analysisPrompt, checkAnalysis, parseAnalysis, readOutcome, retrievedPassages } from "../src/lib/analysis";
-import { checkReference, formatReference, reasons } from "../src/lib/citations";
-import { byPublication, sourceEvidence } from "../src/lib/evidence";
+import { analysisInstructions, analysisPrompt, checkAnalysis, parseAnalysis, readOutcome as outcomeOf, retrievedPassages } from "../src/lib/analysis";
+import { checkReference, reasons } from "../src/lib/citations";
+import { byPublication } from "../src/lib/evidence";
 import { library } from "../src/lib/library";
 import { guards } from "../src/lib/policy";
 import { createReport, defaultTitle, fileName, reportDetails, reportSchema, toMarkdown } from "../src/lib/report";
 import { labels } from "../src/lib/report-labels";
-import { readReports, removeReport, saveReport } from "../src/lib/report-store";
 import { compare } from "../src/lib/research";
 import { scopedTools } from "../src/lib/scoped-tools";
 import { scopeValue } from "../src/lib/scope";
 import { POST } from "../src/app/api/mcp/route";
-import { arabic, english, rail, railIds } from "./fixtures/analysis";
+import { arabic, english, rail, railIds, railReferences as all, unsupported } from "./fixtures/analysis";
 
-const all = rail.flatMap(row => sourceEvidence(row).passages.map(passage => formatReference(row.id, passage)));
 const analyse = (value: unknown) => parseAnalysis(JSON.stringify(value))!;
 const check = (value: unknown, retrieved = all, rows = rail) => checkAnalysis(analyse(value), rows, retrieved);
 const base = { summary: [{ text: "Scripted.", evidence: [] }], findings: [], claims: [], agreements: [], conflicts: [], gaps: [] };
-const make = (value: unknown, language: "en" | "ar" = "en", retrieved = all) => createReport({
-  id: "report-1", createdAt: "2026-12-26T12:00:00.000Z", language, analysis: analyse(value),
+// A stored report, whether or not today's app would still create it.
+const make = (value: unknown, language: "en" | "ar" = "en", retrieved = all) => reportSchema.parse({
+  id: "report-1", title: defaultTitle(rail, language), createdAt: "2026-12-26T12:00:00.000Z", language, analysis: analyse(value),
   provider: { name: "Scripted" }, sources: rail, retrieved,
 });
 
@@ -65,9 +64,10 @@ describe("reading a generated analysis", () => {
     }
   });
 
-  it("reports stopped, failed, withheld and interrupted runs without an analysis", () => {
-    const turn = { question: "", answer: JSON.stringify(english), tools: [] };
-    expect(readOutcome(turn, null)).toMatchObject({ status: "ready" });
+  it("reports stopped, failed, withheld and interrupted runs without an analysis", async () => {
+    const readOutcome = (turn: ChatTurn | undefined, error: string | null) => outcomeOf(turn, error, rail, "en");
+    const turn = { question: "", answer: JSON.stringify(english), tools: await compareCall(railIds) };
+    expect(readOutcome(turn, null)).toMatchObject({ status: "ready", missing: [] });
     expect(readOutcome({ ...turn, stopped: true }, null)).toEqual({ status: "stopped" });
     expect(readOutcome({ ...turn, failed: true }, "No credit left.")).toEqual({ status: "failed", message: "No credit left." });
     // A failure after tools ran leaves the turn unmarked, with only the error to show for it.
@@ -86,6 +86,84 @@ describe("reading a generated analysis", () => {
     }
     expect(analysisPrompt(ids, "ar")).toMatch(/بالعربية/);
     expect(analysisInstructions).toMatch(/never state which report came first/i);
+  });
+});
+
+describe("complete and incomplete analyses", () => {
+  const outcome = (value: unknown, tools: ChatTurn["tools"], language: "en" | "ar" = "en") =>
+    outcomeOf({ question: "", answer: JSON.stringify(value), tools }, null, rail, language);
+  const cite = (...refs: string[]) => [{ text: "Scripted.", evidence: refs.map(ref => ({ ref })) }];
+  const [byDate, others] = [["SL-108", "SL-105", "SL-102"], ["SL-108", "SL-105"]];
+
+  it("keeps the answer from the review but never calls it complete", () => {
+    const result = outcome(unsupported, []);
+    expect(result).toEqual({ status: "incomplete", analysis: analyse(unsupported), retrieved: [],
+      missing: [{ code: "unread", ids: byDate }, { code: "uncompared" }] });
+    const details = reportDetails(make(unsupported, "en", []));
+    expect(details.summary[0].status).toBe("unsupported");
+  });
+
+  it.each([
+    ["no tool call", async () => []],
+    ["a refused call", () => compareCall(["SL-101", "SL-102"], railIds)],
+    ["an unfinished call", async () => [{ ...(await compareCall(railIds))[0], result: null }]],
+    ["statistics only", async () => [{ call: { id: "a", name: "get_statistics", arguments: {} }, result: "{}" }]],
+  ] as [string, () => Promise<ChatTurn["tools"]>][])("finds a full answer incomplete after %s", async (_, tools) => {
+    const result = outcome(english, await tools());
+    expect(result).toMatchObject({ status: "incomplete", retrieved: [], analysis: { conflicts: [{ positions: [{}, {}] }] },
+      missing: [{ code: "unread", ids: byDate }, { code: "uncompared" }] });
+  });
+
+  it("names a selected source that was never read and keeps the conflict found in the others", async () => {
+    expect(outcome(english, await compareCall(others))).toMatchObject({
+      status: "incomplete", missing: [{ code: "unread", ids: ["SL-102"] }], analysis: { conflicts: [{ topic: "How many stations opened" }] },
+    });
+  });
+
+  it("wants more than a summary and a citation from every source", async () => {
+    const tools = await compareCall(railIds);
+    const missing = (value: unknown) => {
+      const result = outcome(value, tools);
+      return "missing" in result ? result.missing : result.status;
+    };
+    expect(missing(unsupported)).toEqual([{ code: "uncited", ids: byDate }, { code: "uncompared" }]);
+    expect(missing({ summary: cite("SL-108 §1", "SL-105 §1", "SL-102 00:12 | Nadia Saleh") })).toEqual([{ code: "uncompared" }]);
+    expect(missing({ ...english, claims: [], agreements: [], conflicts: [] })).toEqual([{ code: "uncompared" }]);
+    expect(missing({ ...base, claims: [{ source: "SL-108", statements: cite("SL-108 §1") }, { source: "SL-105", statements: cite("SL-105 §1") }] }))
+      .toEqual([{ code: "uncited", ids: ["SL-102"] }]);
+    // An invented reference or an altered quotation is no evidence from the source.
+    expect(missing({ ...base, agreements: cite("SL-108 §9", "SL-105 §1", "SL-102 00:12 | Omar Aziz") }))
+      .toEqual([{ code: "uncited", ids: ["SL-108", "SL-102"] }, { code: "uncompared" }]);
+    // Unsupported statements stay in a complete analysis, with their label.
+    expect(missing(english)).toEqual([]);
+    expect(missing({ ...base, conflicts: [{ topic: "Stations", positions: [...cite("SL-108 §1", "SL-102 00:12 | Nadia Saleh"), ...cite("SL-105 §1")] }] })).toEqual([]);
+  });
+
+  it("does not hold the 64-reference limit against the last source", async () => {
+    const filler = Array.from({ length: 6 }, (_, i) => ({ text: "Item", evidence: Array.from({ length: 12 }, (_, j) => ({ ref: "SL-108 §" + (i * 12 + j + 1) })) }));
+    const result = outcome({ ...english, summary: filler }, await compareCall(railIds));
+    expect(result).toMatchObject({ status: "ready" });
+  });
+
+  it("treats an answer in the wrong language as incomplete", async () => {
+    const tools = await compareCall(railIds);
+    expect(outcome(english, tools, "ar")).toMatchObject({ status: "incomplete", missing: [{ code: "wrongLanguage" }] });
+    expect(outcome(arabic, tools, "ar")).toMatchObject({ status: "ready" });
+  });
+
+  it("refuses to create a report from it, and marks one stored by an earlier version", () => {
+    const input = { ...make(unsupported, "en", []), title: undefined };
+    expect(() => createReport(input)).toThrow(/incomplete/i);
+    for (const language of ["en", "ar"] as const) {
+      const text = toMarkdown(make(unsupported, language, []));
+      expect(text).toContain(labels[language].incomplete);
+      expect(text).toContain(labels[language].missing.unread + " SL-108, SL-105, SL-102");
+    }
+    expect(toMarkdown(make(english))).not.toContain(labels.en.incomplete);
+  });
+
+  it("tells the model what a complete answer needs", () => {
+    expect(analysisInstructions).toMatch(/cite every source at least once/i);
   });
 });
 
@@ -153,10 +231,10 @@ describe("evidence checks on an analysis", () => {
   });
 
   it("notices text in the wrong language", () => {
-    expect(reportDetails(make(english)).wrongLanguage).toBe(false);
-    expect(reportDetails(make(arabic, "ar")).wrongLanguage).toBe(false);
-    expect(reportDetails(make(english, "ar")).wrongLanguage).toBe(true);
-    expect(reportDetails(make(arabic)).wrongLanguage).toBe(true);
+    expect(reportDetails(make(english)).missing).toEqual([]);
+    expect(reportDetails(make(arabic, "ar")).missing).toEqual([]);
+    expect(reportDetails(make(english, "ar")).missing).toEqual([{ code: "wrongLanguage" }]);
+    expect(reportDetails(make(arabic)).missing).toEqual([{ code: "wrongLanguage" }]);
   });
 });
 
@@ -177,8 +255,7 @@ describe("comparison scope", () => {
 describe("saved reports", () => {
   it("round-trips a report and keeps its checks independent of later data", () => {
     const report = make(english);
-    const raw = saveReport(null, report);
-    const [restored] = readReports(raw).reports;
+    const restored = reportSchema.parse(JSON.parse(JSON.stringify(report)));
     expect(restored).toEqual(report);
     expect(reportDetails(restored)).toEqual(reportDetails(report));
     const changed = library.map(row => row.id === "SL-105" ? { ...row, title: "Edited" } : row);
@@ -193,21 +270,6 @@ describe("saved reports", () => {
       provider: { name: "Scripted" }, sources: rows, retrieved: all });
     rows[0].title = "Mutated";
     expect(report.sources.some(row => row.title === "Mutated")).toBe(false);
-  });
-
-  it("updates by ID, merges with other tabs and keeps entries it cannot read", () => {
-    const first = make(english);
-    const second = { ...make(arabic, "ar"), id: "report-2" };
-    let raw = saveReport(saveReport(JSON.stringify([{ future: true }]), first), second);
-    raw = saveReport(raw, { ...first, title: "Renamed" });
-    const { reports, unreadable } = readReports(raw);
-    expect(reports.map(row => [row.id, row.title])).toEqual([["report-2", second.title], ["report-1", "Renamed"]]);
-    expect(unreadable).toBe(1);
-    raw = removeReport(raw, "report-2");
-    expect(readReports(raw)).toMatchObject({ reports: [{ id: "report-1" }], unreadable: 1 });
-    expect(JSON.parse(raw)).toContainEqual({ future: true });
-    expect(readReports("{")).toEqual({ reports: [], unreadable: 1 });
-    expect(readReports(null)).toEqual({ reports: [], unreadable: 0 });
   });
 
   it("rejects reports with fewer than two sources, repeated IDs or a blank title", () => {

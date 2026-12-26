@@ -1,5 +1,9 @@
-import type { Source } from "../../src/lib/source";
+import { analysisSchema } from "../../src/lib/analysis";
+import { formatReference } from "../../src/lib/citations";
+import { sourceEvidence } from "../../src/lib/evidence";
 import { library } from "../../src/lib/library";
+import { createReport, type Report } from "../../src/lib/report";
+import type { Source } from "../../src/lib/source";
 
 // Written by hand for tests. None of this is model output.
 export const railIds = ["SL-105", "SL-108", "SL-102"];
@@ -44,3 +48,13 @@ export const arabic = {
   ] }],
   gaps: [{ text: "لا يذكر أي مصدر موعد فتح المحطتين.", evidence: [] }],
 };
+
+// The answer from the Phase 5 review that was wrongly accepted as a finished analysis.
+export const unsupported = { summary: ["A single unsupported sentence."] };
+
+export const railReferences = rail.flatMap(row => sourceEvidence(row).passages.map(passage => formatReference(row.id, passage)));
+
+export function savedReport(id: string, title = "Saved " + id): Report {
+  return { ...createReport({ id, createdAt: "2026-12-26T12:00:00.000Z", language: "en", analysis: analysisSchema.parse(english),
+    provider: { name: "Scripted" }, sources: rail, retrieved: railReferences }), title };
+}

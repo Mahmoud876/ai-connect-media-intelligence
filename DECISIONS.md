@@ -60,3 +60,14 @@
 | Dates and order come from the app only | A live answer got the publication order wrong. The analysis has no field for dates, and `compare_sources` returns the computed order. |
 | Follow-up evidence is shown as earlier, not as current | Counting it as retrieved now would overstate provenance. Calling it missing was misleading. |
 | Browser storage and Markdown, no server | Reports stay on this device like the rest of the workspace. Printing covers PDF through the browser. |
+
+## 2026-12-26 · Phase 5.1
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Show an incomplete analysis, but never report from it | Hiding it would discard conflicts it found. Reporting from it would present unread sources as compared. A model that skips a source now costs another run. |
+| Completeness counts retrieved citations | This is deterministic and needs no second model. It says nothing about whether a statement is right. |
+| Text in the wrong language is incomplete | Otherwise an English answer to an Arabic request would replace a good analysis and be filed as an Arabic report. |
+| Name the language when saving an earlier analysis | Disabling the action would strand a finished English analysis. A separate label cannot be mistaken for the Arabic report. |
+| Never write over an unreadable list, recover on request | An automatic repair could hide the damage or fail halfway. Until recovery, new reports last for the tab only, and both screens say so. |
+| Recovery takes whole, valid reports only | Repairing cut-off text could alter evidence. The original stays as a copy until the reader deletes it. |

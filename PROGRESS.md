@@ -1,8 +1,37 @@
 # SignalLens progress
 
-**Phase 5 complete, awaiting independent review.** Updated 26 December 2026. Phase 6 has not started.
+**Phase 5.1 complete, ready for a manual test with a live AI account.** Updated 26 December 2026. Phase 6 has not started.
 
-## Phase 5 · comparison and reports
+## Phase 5.1 · corrections from the Phase 5 review
+
+The independent review confirmed the Phase 5 results and found three defects. Browser tests written for them failed on the Phase 5 container before any code changed.
+
+| Finding | Correction |
+| --- | --- |
+| An answer without any tool call was accepted and became a report | An analysis is complete only if every selected source was read and is cited, the comparison itself cites at least two sources, and the text is in the chosen language. Otherwise it is shown as [incomplete](docs/screenshots/incomplete-analysis.png), with the reasons, its warnings and any conflict it found, but no report can be made from it. An incomplete retry does not replace a complete analysis |
+| After switching to Arabic, **Generate report** still made the English report | **Generate report** appears only when the languages match. Otherwise the choices are **Compare in Arabic** and [**Save English report**](docs/screenshots/language-mismatch.png). The English analysis stays until an Arabic one is complete |
+| Saving or deleting a report replaced a damaged list with a new one | The app never writes over a list it cannot read. It [says so](docs/screenshots/damaged-storage.png), offers a download, and recovers intact reports only on request, after keeping a copy of the original |
+
+Two related gaps were closed. After a failed write, the tab kept its own version of the whole list, so a later save could undo another tab's changes. It now holds only its own changes. Reports that Phase 5 already saved from an incomplete analysis stay readable and now carry a warning, also in exports.
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint, npm run typecheck, npm run build | Passed |
+| npm test | 187 passed across nine Vitest files |
+| Playwright | 32 passed in Chromium. Fifteen use a scripted provider through the SDK |
+| Fault injection | 14 deliberate breaks of the new rules. Each makes at least one unit test fail. Run by hand |
+| Docker | Rebuilt with an unchanged Dockerfile. All 32 browser tests passed against the image, with one container per test file as in the Playwright setup |
+| Live provider | **Not run for Phase 5 or 5.1.** The steps are in [TESTING.md](TESTING.md#live-check-with-your-own-account) |
+
+Known limits of the corrections:
+
+- Completeness counts evidence. It does not judge it. A complete analysis can still hold unsupported or wrong statements, each with its label.
+- Reading one passage of a source counts as having read it. The instructions ask for `compare_sources`, which returns all of them.
+- Recovery finds whole reports only. A report cut off by the damage stays in the kept copy.
+
+## Phase 5 · approved with corrections
+
+The table and limits below describe Phase 5 as reviewed.
 
 Two to six sources can be compared side by side. Metadata, passages and publication order come from the records. The connected AI account adds claims, agreements, conflicts and gaps through the official SDK, and the app checks every reference. The reviewed analysis becomes a fixed report in English or Arabic that can be renamed, copied, downloaded as Markdown, printed or deleted. See the [comparison](docs/screenshots/comparison.png), [report](docs/screenshots/report.png) and [Arabic report](docs/screenshots/mobile-report-arabic.png). All three contain scripted test text, not model output.
 
@@ -131,4 +160,4 @@ The fixtures are public and bundled. State is local to this browser and origin, 
 
 ## Next steps
 
-Reviewers can follow the account-free steps and the live check in [TESTING.md](TESTING.md#phase-5-comparison-and-report-checks). Stop for independent review. [Phase 6](ROADMAP.md) remains pending approval.
+Reviewers can follow the account-free steps and the live check in [TESTING.md](TESTING.md#phase-5-comparison-and-report-checks). Stop for the manual test with a live account. [Phase 6](ROADMAP.md) remains pending approval.

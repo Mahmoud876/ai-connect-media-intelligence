@@ -128,13 +128,17 @@ SDK 0.1.27 has two constraints here. It has no hook for rendering parts of the a
 selection → comparison (own source list) → useAiChat + scoped McpToolSource → JSON answer
 source records → metadata, passages, order            ↓ parseAnalysis (strict, all or nothing)
                                   tool results → checkAnalysis (Phase 4 checker, 64-reference limit)
-                                                       ↓
+                                                       ↓ missingParts (complete or incomplete)
                        createReport: sources + AI text + retrieved passages, copied once
                                                        ↓ reportDetails
                                         preview · print · Markdown · copy
 ```
 
 **SDK use.** `useAiChat` is exported and typed by the installed React package 0.1.27. It runs the same tool loop, guards, cancellation and sign-in handling as the panel, and exposes each turn's tool results. It has no response-format option, so the instructions describe a JSON object. The app accepts the object alone or surrounded by a remark or code fence, and never repairs it. An answer that is cut off, malformed, stopped, withheld or failed produces no analysis. A failure after tools have run leaves the turn unmarked, so the hook's error is checked too. A failed retry keeps the last complete analysis.
+
+**Complete or incomplete.** `missingParts` lists what a well-formed answer lacks: a selected source with no retrieved passage, a selected source that no statement cites with a valid retrieved reference, claims, agreements and conflicts that together cite fewer than two sources, or text mostly in the wrong language. `createReport` refuses anything incomplete, and the screen offers no button for it. The screen keeps the last complete analysis and the last incomplete answer apart, so an incomplete retry replaces nothing and can still be read in full. The same function runs on stored reports, which marks those saved before Phase 5.1. The rule counts citations. It does not judge them.
+
+**Language.** Each analysis keeps the language it was requested in, and its report has the same one. If the selector differs, the only report action names the earlier language.
 
 **Scope.** The comparison holds its own IDs, separate from the checkboxes. Its tool source is created once for those IDs with the Phase 3 scope header. A new set of sources remounts the component, which cancels a running generation and creates a new scope and SDK conversation. Opening a passage only hides the comparison, so the analysis survives. The analysis itself is not stored and is lost on reload. Generate a report to keep it.
 
@@ -147,9 +151,9 @@ source records → metadata, passages, order            ↓ parseAnalysis (stric
 | No supporting passage | No valid reference |
 | AI observation, no passage cited | A gap without any reference |
 
-The notes cover quoted words missing from the cited passages, an agreement whose evidence comes from one source, and a claim that cites a source other than the one it is listed under. References written into the text are checked as well. Claims for sources outside the comparison are left out and named. Text mostly in the wrong language gets a warning.
+The notes cover quoted words missing from the cited passages, an agreement whose evidence comes from one source, and a claim that cites a source other than the one it is listed under. References written into the text are checked as well. Claims for sources outside the comparison are left out and named. Text mostly in the wrong language makes the analysis incomplete.
 
-**Storage.** `signallens.reports.v1` holds the reports of this browser. Every write starts from the stored list, so another tab's report survives. Entries that fail the schema are counted, reported and kept. If storage is full or blocked, reports stay usable in the tab with a notice. If the library's copy of a source later differs from the report's, the report says so and keeps its own text.
+**Storage.** `signallens.reports.v1` holds the reports of this browser. Every write starts from the stored list, so another tab's report survives. Entries that fail the schema are counted, reported and kept. If a write fails, the tab holds only its own changes, shows them over the stored list and adds them to the next write. If the list itself cannot be parsed, no save, rename or deletion writes to it. Recovery is a separate action: it copies the raw text to `signallens.reports.v1.damaged-N`, checks the copy, collects every whole object that passes the report schema, then writes the new list. If either write fails, the original stays and the copy is removed. When there is no room for a copy, recovery without one is offered only after the data has been downloaded. If the library's copy of a source later differs from the report's, the report says so and keeps its own text.
 
 **Export.** The Markdown file is built from the same derived data as the preview. Generated and source text is escaped. Valid references are written in the exact form the checker accepts. Arabic reports are wrapped in `<div dir="rtl">`, which viewers that strip HTML ignore. Print styles hide the workspace, use light colors and let the report flow over pages.
 

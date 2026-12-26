@@ -53,7 +53,7 @@ The results above come from commit d744cc5. These changes were made afterwards a
 
 ## Phase 5 changes for these findings
 
-Checked by automated tests only. **No live provider has been used with Phase 5 yet.** The steps are in [TESTING.md](TESTING.md#live-check-with-your-own-account).
+Checked by automated tests only. **No live provider has been used with Phase 5 or 5.1 yet.** The steps are in [TESTING.md](TESTING.md#live-check-with-your-own-account).
 
 | Finding | Change |
 | --- | --- |
