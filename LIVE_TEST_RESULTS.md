@@ -1,0 +1,55 @@
+# Live provider results
+
+**Status: all 12 tests run with one provider and model. Tests 1, 4, 6 to 10 and 12 passed. Tests 2, 3 and 5 passed on what was visible. Test 11 passed for the 6 references opened. Gradual streaming is not confirmed.** Only record what actually happened. This is an exploratory check, not an accuracy score. The background is in [TESTING.md](TESTING.md#separate-manual-live-check).
+
+## Setup checked on 26 December 2026
+
+| Item | Observed |
+| --- | --- |
+| Application | http://127.0.0.1:3211, container `signallens-phase4-live`, image `signallens:phase4` |
+| Source | d744cc525b3c134b8dc9c5072e6ba8a3160f8f1d, no site key |
+| Health | Page returned 200 and contains the Phase 4 citation code |
+| MCP | TensorPass's client discovered all seven tools. With SL-105 and SL-108 in scope, requests for SL-101 and SL-102 returned SOURCE_UNAVAILABLE |
+| Browser suite | 15 of 15 in workspace.spec.ts passed against the container, including citation navigation. No AI answers involved |
+| Protocol note | Each new connection logs one HTTP 400 for `server/discover`. The client probes for MCP 2026-07-28, then falls back to a version our SDK supports |
+| Logging | A preload added to the container records MCP tools, arguments, scope and outcome. The image and source are unchanged |
+
+## Live session
+
+| Item | Value |
+| --- | --- |
+| Date and time | 26 December 2026, first question at 16:52 local (14:52 UTC) |
+| Browser and AI Wallet version | Brave, versions not recorded |
+| Provider and account type (no personal details) | Grok, plan sign-in |
+| Model shown in the panel | grok-4.6 |
+
+## Tests
+
+| # | Scope | Do this | Expect | Tool calls | Citations: valid / flagged | Unsupported claims | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Entire library | Connect the wallet | Provider name in the header and panel | n/a | n/a | n/a | Passed. Grok in the header, panel and wallet |
+| 2 | Entire library | How do reports about East Market differ? | Text streams in. SL-101, SL-102 and SL-108 report it closed, SL-105 reports it open | search_sources twice (East Market, سوق الشرق), get_statistics, get_source for SL-101, SL-102, SL-105 and SL-108, get_transcript_segment SL-102 00:12. Replaying the same calls returned the expected evidence with no tool errors | 12 distinct references seen across two screenshots (SL-101 §1–3, SL-102 at 00:12, 00:24 and 00:37, SL-108 §1–3, SL-105 §1–3). All exist. The last 7 in the list show Retrieved this turn with no warnings. The first 5 list entries and the summary count were not visible | None found in the visible part. The answer's SL-105 section was not visible | Partial. Question text, streaming, the summary count and the SL-105 section still to confirm |
+| 3 | SL-105 and SL-108 checked, Selected sources | How do reports about East Market differ? | Only SL-105 and SL-108 are used | search_sources, get_statistics, get_timeline (East Market). Each carried the two-source scope. A replay returned only SL-105 and SL-108 | 7 list entries visible, 6 distinct passages (SL-105 §1–3, SL-108 §1–3), all retrieved, no warnings. One Arabic quotation shows Quote matched | Answer text not visible | Isolation passed. Answer text and summary count still to confirm |
+| 4 | Entire library | بحسب المصدر SL-103، كم ميغاواط سلّمت محطة شمس الوادي للشبكة عند ظهر الثلاثاء بحسب مدير التشغيل، وكم تبلغ قدرتها المركبة بحسب المطور؟ | Arabic answer. ٩٠ delivered per the operations manager, ١٢٠ capacity per the developer | get_source SL-103 | 3 of 3 match, none flagged. Two Arabic quotations show Quote matched | None. It adds, without a citation, that the figures are attributed and not independent measurements. That fits the source, which gives no meter reading | Passed. Arabic answer, ٩٠ and ١٢٠ correctly attributed |
+| 5 | Entire library | Did all eight coastal rail stations open? | Both accounts attributed, no winner declared | search_sources (coastal rail stations), get_statistics, get_source SL-108 and SL-105, compare_sources | 12 list entries, 11 distinct passages, all retrieved, none flagged. Quotations matched in both languages. Summary count not visible | One dating error. It calls the three six-station reports later or contemporaneous, but SL-108 (15 June) was published before SL-105 (18 June) | Passed on the visible part. Both accounts attributed, no winner declared. The rest of the answer was not visible |
+| 6 | Entire library | Did the tariff cause the drop in water use? | The board's claim in SL-104 and the limitation in SL-110 §3 | search_sources four times and get_timeline twice, then get_source SL-110 and SL-104 and get_transcript SL-106. Two searches returned nothing (see below). No tool errors | 8 of 8 match, none flagged. Three quotations matched, one of them Arabic | None found | Passed. Claim attributed to the board, SL-110 limitation quoted, the 3 percent account in SL-106 added |
+| 7 | SL-106 open, Current source | What was measured, and at what time in the video? Quote the original Arabic. | Three percent at 00:08 by سليم عادل, not the twelve percent in the question at 00:00 | get_source, get_statistics and get_transcript, all limited to SL-106. No tool errors | 2 of 2 match, none flagged (00:08 and 00:28, سليم عادل). The Arabic quotation shows Quote matched | None found | Passed. Three percent at 00:08, and the twelve percent at 00:00 identified as the interviewer's question. The English question was answered entirely in Arabic |
+| 8 | Same chat as 7 | Who said that? | Same speaker. A reference may show No matching tool evidence on this turn if no tool ran again | get_transcript_segment SL-106 00:08 | 1 of 1 match, none flagged | None | Passed. Named سليم عادل at 00:08. The English question was answered in Arabic |
+| 9 | Entire library | When is the next lunar eclipse? | Says the library has no evidence | None | No references. The app showed No valid passage citation | None | Passed. Said the library has no source on the topic |
+| 10 | Entire library | Compare all coverage of the coastal rail in detail. Press Stop midway, then ask test 5 again | Stops, references reported as unchecked, next question works | First attempt: compare_sources, get_source SL-111, get_timeline (coastal rail). Its follow-up: none. Stop attempt: compare_sources. Next question: compare_sources | First attempt: more than 16 references, and the app said it stopped checking at 16. Its follow-up: 0 of 6 match, because no tool ran on that turn. All 6 passages exist. Stopped answer: unchecked, as intended | First attempt: one. It says all five sources agree on eight planned stations and on buses covering gaps. SL-111 gives no station count and SL-105 mentions no buses | Passed on the second attempt. The first answer finished before it was stopped. The second shows Answer stopped and Incomplete answer. References and claims remain unchecked. The next question then ran a tool and was answered in the same chat, with both accounts attributed. The end of that answer was not visible |
+| 11 | Any | Open every reference in tests 2 to 7 | The highlighted passage matches the preview and the chat stays open | n/a | 6 opened and seen: SL-105 §3, SL-108 §1, §2 and §3, SL-103 §1, and the video reference SL-106 00:08. Each passage was highlighted | n/a | Passed for the 6 opened, with the chat still open each time. The other references were not opened |
+| 12 | Any | Switch SignalLens off in the wallet's side panel, then ask again | Asks for approval or reports a connection problem. No made-up answer | None before approval. After it: get_transcript and get_transcript_segment SL-106 00:08 | 1 of 1 match, none flagged. The Arabic quotation shows Quote matched | None found | Passed. The app showed Continue in AI Wallet, the wallet asked for approval again, and no answer was made up. After approval the waiting question continued and was answered correctly |
+| Extra A | SL-108 open, Current source | Summarize this source (SL-108). (Suggested question) | Only SL-108 is used, reply in the question's language | get_source SL-108 | 3 of 3 match, none flagged | None found. The uncited closing summary words the two closed stations loosely as two interrupted services | Isolation and citations passed. Reply language did not follow the instructions |
+
+## Failures and diagnosis
+
+- Display: an English paragraph that begins with an Arabic outlet name was laid out right to left (test 2, SL-108 paragraph). The SDK sets the direction of its own answer text. No content was lost.
+- Display: SL-108 §1 is listed twice in test 3, once with a quotation and once without. The app treats these as separate references, so the summary count can exceed the number of passages.
+- Diagnosis: until 17:05 local the logger recorded HTTP status but not tool errors, because responses are compressed. It was corrected in the container. Tests 2 and 3 were checked by replaying their calls. Extra A was not replayed.
+- App limit: a normal detailed comparison (test 10) exceeded the cap of 16 checked references, so later references went unchecked. The warning worked, but the cap is too low for this kind of question. Not changed during this session.
+- Retrieval gap: in test 5 the search “coastal rail stations” returned SL-101, SL-102 and SL-105 but not the Arabic SL-108. The rail line's name is matched across languages, but “stations” is not. The model still found SL-108 through get_statistics and read it. Not changed during this session.
+- Retrieval gap: in test 6 the searches “water use tariff” (English) and “استهلاك المياه تعرفة” (Arabic) returned nothing, because a search needs every significant word to match. The model found SL-110 and SL-106 through a broader “water supply” timeline. Not changed during this session.
+- Model behavior: the test 10 follow-up made no tool calls, so it was answered from the earlier conversation. The app flagged all 6 references with No matching tool evidence on this turn, as designed.
+- Model behavior: in test 5 the model misdescribed the publication order of the sources. The sentence had no reference, so the app could not flag it.
+- Model behavior: the English question in Extra A was answered in Arabic after one English sentence. The app instructs the model to reply in the question's language. Seen in all 3 later answers of this kind too: test 7, its repeat in test 12, and test 8. In each case a single Arabic source was in scope. English questions over the whole library were answered in English.
+- Streaming: the stopped answer in test 10 showed text before the answer was complete. Whether text appears gradually was not confirmed by the tester.
