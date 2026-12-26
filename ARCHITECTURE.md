@@ -73,7 +73,7 @@ On open, the panel discovers the tools and checks get_statistics against the exp
 
 ## Evidence and bilingual retrieval
 
-The reader and search tool share the same matcher. `src/lib/entities.ts` groups English and Arabic place and project names without IDs, expected counts or answers. Unicode normalization, vocalization removal, whitespace normalization and attached Arabic conjunctions are handled on search keys only. Both literal and alias matches are considered. A multiword fallback requires every significant token across the source fields. No machine translation, vector search or claim extraction is involved.
+The reader and search tool share the same matcher. `src/lib/entities.ts` groups English and Arabic place and project names without IDs, expected counts or answers. Normalization applies to search keys only. See Phase 4 below. Both literal and alias matches are considered. A multiword fallback requires every significant token across the source fields. No machine translation, vector search or claim extraction is involved.
 
 `src/lib/evidence.ts` constructs references from original records. Full sources preserve every paragraph (up to 12) or speaker turn (up to 20). Segment lookup requires an exact timestamp. Comparison returns two to six complete records plus deterministic topic overlap and languages. Timeline orders up to 16 publications by date and ID with bounded excerpts. It does not date the reported events. Statistics counts the scoped records and includes each contributing reference, bounded to 64 records. No tool generates narrative conclusions. The model is instructed to treat source content as data, use returned evidence, distinguish conflicts and acknowledge missing information.
 
@@ -81,8 +81,48 @@ The reader and search tool share the same matcher. `src/lib/entities.ts` groups 
 
 Each result keeps the original excerpt and optional timestamp for existing clients. Read the ordered passages array for evidence. Direct matches take priority, then nearest neighbors, preferring the following passage on ties. Metadata-only hits start at the beginning. Each source returns at most five unique positions with original text and either an exact timestamp and speaker or a one-based paragraph number. The truncated flag means some passages were omitted. Narrow the query before drawing conclusions. Up to eight sources, five passages each and 1,000 characters per passage are allowed. The output check also verifies that the primary excerpt appears in the returned context and that passage types match the medium.
 
+## Phase 4 retrieval ranking
+
+`rankedSources` in `src/lib/search.ts` serves the library search box and `search_sources`. `get_timeline` uses the same matcher but orders by publication date. Each match has one `matchedBy` tier, returned to the model. Lower tiers never outrank higher ones.
+
+1. `source_id`: the whole query is one source ID. Partial IDs match nothing.
+2. `title`: the full phrase is in the title.
+3. `passage`: the full phrase is in one passage.
+4. `metadata`: the full phrase is in the publisher or topic.
+5. `terms_in_passage`: one passage holds every significant term.
+6. `distributed_terms`: the record holds every significant term across its fields.
+
+Ties go to the newest date, then the lowest ID. Ranking runs before the limit, so `total` counts all matches. There is no score, embedding or per-source rule. The alias groups, a short stop-word list and one output/export/delivered synonym group are the only vocabulary. They name no record or answer.
+
+| Search key step | Example |
+| --- | --- |
+| NFKC, case, vocalization, tatweel and invisible controls | سُوق and سوق |
+| Alef, yeh, Persian yeh and kaf, ة and ه | محطه and محطة |
+| Arabic and Persian digits | ٩٠, ۹۰ and 90 |
+| Attached و ف ب ك ل and ال, including لل | بسوق الشرق and سوق الشرق |
+
+Prefixes are removed only when the remaining whole word matches the other side, or when both words carry an explicit definite article. The matcher has no morphological analyzer, so a word that naturally begins with one of these letters can still match a shorter one, such as فكرة and كرة.
+
+## Phase 4 citation checks
+
+```text
+turn.answer ─→ checkAnswer ─→ checkReference(scope rows) ─→ previews below the answer
+turn.tools  ─→ turnEvidence (tool output schemas) ───────→ retrieved on this turn?
+preview button ─→ open(id, passage) ─→ Reader highlight, scroll and focus
+```
+
+- **Reference** (`src/lib/citations.ts`). The source must be in the active scope. The paragraph number or segment start must exist exactly, and a transcript speaker must match. Nearby times are never substituted. Bare IDs, lookalike hyphens or digits and unclosed brackets are flagged.
+- **Quotation.** A quotation inside the brackets must be verbatim. One touching the reference must also match, apart from a final comma or period inside the quotation marks. Others on the same line produce a warning.
+- **Retrieval** (`src/lib/turn-evidence.ts`). Tool results are parsed with the server's output schemas. The same source, position, text and speaker must appear in a passage returned on this turn. Errors, withheld results and statistics cannot attest to a passage.
+- **Claims.** Every result says that claims remain unverified. Failed or stopped answers show no checked references. Blocked answers show none at all.
+- **Limits.** Up to 32,000 characters and 16 distinct references per answer. Exceeding either is stated.
+
+The panel uses the documented `renderToolResults` and `footer` props of `AiChatPanel`. Navigation goes through `useWorkspace.open`, which adds a history entry when the source changes and leaves checks, saves and the mounted panel alone. The highlighted passage is not stored or added to copied links.
+
+SDK 0.1.27 has two constraints here. It has no hook for rendering parts of the answer text, so references are links below the answer and stay plain inside it. It also does not tell `renderToolResults` whether a turn is still streaming, so a half-written reference can briefly appear as incomplete. An upstream answer-rendering hook and a live flag in `ToolResultsContext` would address both.
+
 ## Trust and limitations
 
 The source library is public by design. The route has no mutation, arbitrary URL fetch, SQL or file path input. Do not add private material without redesigning distribution, authentication, authorization and storage. The rate limiter is process-local and shared by all clients. Production needs a trusted ingress, shared enforcement and explicit host configuration.
 
-Questions pass through the SDK guard with a 1,600-character cap. Attachments and tool images are disabled. The prompt requires attribution to returned evidence, explicitly treats content as untrusted and asks for gaps and disagreements. Denied text is screened server-side. These measures cannot prove that a model follows instructions or that a citation supports a claim. Evidence validation belongs to a later phase.
+Questions pass through the SDK guard with a 1,600-character cap. Attachments and tool images are disabled. The prompt requires attribution to returned evidence, explicitly treats content as untrusted and asks for gaps and disagreements. Denied text is screened server-side. These measures cannot prove that a model follows instructions or that a citation supports a claim. Phase 4 checks references, not claims.

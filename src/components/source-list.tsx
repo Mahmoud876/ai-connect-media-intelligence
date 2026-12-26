@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from "react";
 import { ArrowDownUp, Bookmark, Check, ListFilter, Search, SearchX, X } from "lucide-react";
 import type { Source } from "@/lib/source";
-import { languageChoices, orders, toggleGroup, type WorkspaceState } from "@/lib/workspace";
+import { languageChoices, orders, searchOrders, toggleGroup, type WorkspaceState } from "@/lib/workspace";
 import { mediaIcons } from "./reader";
 import { ChoiceMenu, dateOf, IconButton, Illustration } from "./ui";
 
@@ -66,8 +66,11 @@ export function SourceList({ state, apply, rows, active, open, reset }: {
                 ref={node => { if (node) node.indeterminate = count > 0 && count < rows.length; }}
                 onChange={() => toggle(visible)} />
             </label>
-            <ChoiceMenu icon={ArrowDownUp} label="Sort sources" options={orders} value={order}
-              onChange={order => filter({ order })} active={order !== orders[0]} />
+            {query.trim() ?
+              <ChoiceMenu icon={ArrowDownUp} label="Sort sources" options={searchOrders} value={state.searchOrder}
+                onChange={searchOrder => filter({ searchOrder })} active={state.searchOrder !== searchOrders[0]} /> :
+              <ChoiceMenu icon={ArrowDownUp} label="Sort sources" options={orders} value={order}
+                onChange={order => filter({ order })} active={order !== orders[0]} />}
             <ChoiceMenu icon={ListFilter} label="Filter by language" options={languageChoices} value={language}
               onChange={language => filter({ language })} active={language !== languageChoices[0]} />
           </div>

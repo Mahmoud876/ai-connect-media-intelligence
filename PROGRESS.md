@@ -1,8 +1,42 @@
 # SignalLens progress
 
-**Phase 3 complete, awaiting independent review.** Updated 26 December 2026. Phase 4 has not started.
+**Phase 4 complete, awaiting independent review.** Updated 26 December 2026. Phase 5 has not started.
 
-## Latest completed milestone
+## Phase 4 · evidence and citations
+
+Search now ranks by named match tiers and handles more Arabic spellings and prefixes. References in an answer are checked for scope, position, speaker, quotation and retrieval on that turn, then open the highlighted passage in the reader. See [checked citations](docs/screenshots/answer-citations.png), [citation lookup](docs/screenshots/citation.png), [mobile answer](docs/screenshots/mobile-answer.png) and [mobile evidence](docs/screenshots/mobile-evidence.png). The two answer images contain scripted test text, not model output. Methods are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint | Passed with zero warnings allowed |
+| npm run typecheck | Passed next typegen and strict tsc |
+| npm test | 126 passed across seven Vitest files, including .test.tsx |
+| npm run build | Production build passed, static workspace and dynamic MCP route |
+| npm run test:e2e | 18 passed in Chromium, three of them driving the SDK panel with a scripted provider |
+| Fault injection | 11 deliberate breaks of scope, position, speaker, quotation, provenance and ranking code. Each made at least one unit test fail. Run by hand, not part of npm test. |
+| npm audit | 0 known vulnerabilities reported. No dependency changes. |
+| Docker | Not rebuilt for Phase 4. The Dockerfile is unchanged. |
+| Live provider | **Not run.** No result here measures a model's accuracy, tool choice or citation habits. |
+
+Review of the first implementation found and fixed these defects. Each has a regression test that failed first.
+
+- An altered quotation passed unflagged when words such as “Nadia Saleh said” separated it from its reference.
+- Two correct quotations in sequence caused the first reference to be rejected.
+- Fabricated IDs written with a Unicode hyphen, Arabic digits or a space were ignored beside a valid reference.
+- A speaker separator escaped for a Markdown table was rejected.
+- The summary read as a match even when no cited passage had been retrieved. It now gives a count.
+- Searches with ه for ة, Persian digits or letters, or invisible characters found nothing.
+
+Known limits:
+
+- Claims are never judged. An unsupported claim beside a genuine reference is shown with its passage and the notice that claims remain unverified.
+- Statements and quotations on a line with no reference, block quotes and single-quoted text are not checked.
+- A quotation followed by several references is checked against the first.
+- Only this turn's tool results count as retrieved. A follow-up citing earlier evidence is flagged.
+- References are links below the answer, not inside it, and can briefly show as incomplete while streaming. Both follow from SDK 0.1.27.
+- Search needs every significant term and has no morphological analysis. Full questions may find nothing, so the model is told to use short terms.
+
+## Phase 3 · approved
 
 After Phase 1.1 and Phase 2 approval, rechecked upstream and installed SDK 0.1.27 contracts. The official AI Connect panel now uses a scoped McpToolSource. The seven read-only operations cover search, complete source reads, transcripts, exact segments, comparisons, publication timelines and statistics. Each operation validates input and output and returns bounded original evidence or a tool error.
 
@@ -61,8 +95,8 @@ Local Windows environment with Node 24.18.0 and npm 11.16.0. See [TESTING.md](TE
 
 The [decision record](DECISIONS.md) covers the single TypeScript service, browser-owned session, JSON MCP transport, local quota and licensing. ESLint 9 is deprecated but compatible with the installed Next plugins. The SDK logs an expected warning without a site key. SDK connection, streaming and cancellation against real providers remain unverified. The deterministic SDK test uses a scripted session only in the test suite.
 
-The fixtures are public and bundled. State is local to this browser and origin, including search text. Concurrent tabs use last-write-wins. Share links open individual sources on the same app. They do not transfer a workspace. Search is lexical with up to five passages per result and six curated alias groups. Full-record tools preserve all passages within the schema limits. Scope filters public evidence and cannot authorize access to private content. Chat resets on scope changes or reload. Automated claim verification, clickable citations, a dedicated comparison workspace, reports, live evaluations and production access controls remain pending. The 90-request window is shared within each process.
+The fixtures are public and bundled. State is local to this browser and origin, including search text. Concurrent tabs use last-write-wins. Share links open individual sources on the same app. They do not transfer a workspace. Search is lexical with up to five passages per result and six curated alias groups. Full-record tools preserve all passages within the schema limits. Scope filters public evidence and cannot authorize access to private content. Chat resets on scope changes or reload. Automated claim verification, a dedicated comparison workspace, reports, live evaluations and production access controls remain pending. The 90-request window is shared within each process.
 
 ## Next steps
 
-Reviewers can use the account-free MCP check, inspect the sample discrepancies and optionally run the separate live checklist. Stop for independent review. [Phase 4](ROADMAP.md) remains pending approval.
+Reviewers can use the account-free MCP check, use Check a citation, inspect the sample discrepancies and optionally run the separate live checklist. Stop for independent review. [Phase 5](ROADMAP.md) remains pending approval.

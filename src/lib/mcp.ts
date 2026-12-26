@@ -40,7 +40,7 @@ export function createServer(sources: Source[]) {
   }
 
   register("search_sources", "Search sources",
-    "Find IDs and up to five ordered passages per record by English or Arabic keywords, entity, topic or ID. Newest first. Check truncated and use a full source for context.",
+    "Find IDs and up to five ordered passages per record by English or Arabic keywords, entity, topic or ID. Ranked by matchedBy (ID, title, passage, metadata, then all-term matches), newest first on ties. Check truncated and use a full source for context.",
     searchInput, searchOutput, input => searchSources(sources, input));
   register("get_source", "Read source",
     "Read a complete article, document or video by sourceId with publication metadata and numbered paragraphs or speaker timestamps.",

@@ -1,20 +1,34 @@
 import { ArrowLeft, Bookmark, Check, Copy, FileText, Link2, Maximize2, Minimize2, Newspaper, Square, SquareCheck, Video } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { formatReference, locatorOf, type PassageTarget } from "@/lib/citations";
+import { sourceEvidence } from "@/lib/evidence";
 import type { Source } from "@/lib/source";
 import { sourceLink } from "@/lib/workspace";
 import { dateOf, IconButton, Illustration } from "./ui";
 
 export const mediaIcons = { Article: Newspaper, "Video transcript": Video, Document: FileText };
 
-export function Reader({ source, saved, save, selected, select, expanded, expand, back }: {
+export function Reader({ target, source, saved, save, selected, select, expanded, expand, back }: {
+  target?: PassageTarget;
   selected: boolean; select: () => void;
   source: Source; saved: boolean; save: () => void; expanded: boolean; expand: () => void; back: () => void;
 }) {
   const [copy, setCopy] = useState("");
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!target) return;
+    const frame = requestAnimationFrame(() => {
+      const passage = body.current?.querySelector<HTMLElement>("[data-cited=true]");
+      passage?.focus({ preventScroll: true });
+      passage?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
   const Icon = mediaIcons[source.kind];
   async function copySource(link: boolean) {
     try {
-      const reference = `[${source.id}] ${source.title} — ${source.publisher}, ${source.date} (synthetic)`;
+      const passage = target && sourceEvidence(source).passages.find(row => locatorOf(row) === target.locator);
+      const reference = passage ? formatReference(source.id, passage) : `[${source.id}] ${source.title} — ${source.publisher}, ${source.date} (synthetic)`;
       await navigator.clipboard.writeText(link ? sourceLink(location.href, source.id) : reference);
       setCopy(link ? "Link copied" : "Reference copied");
     } catch {
@@ -49,13 +63,15 @@ export function Reader({ source, saved, save, selected, select, expanded, expand
             {source.language === "ar" ? "Arabic" : "English"}
           </div>
           <Illustration index={source.illustration} large />
-          <div className="body-text" lang={source.language} dir={source.language === "ar" ? "rtl" : "ltr"}>
+          <div ref={body} className="body-text" lang={source.language} dir={source.language === "ar" ? "rtl" : "ltr"}>
             {source.kind === "Video transcript" ? source.segments.map(segment => (
-              <div className="segment" key={segment.at}>
+              <div className="segment" key={segment.at} data-cited={target?.locator === segment.at} tabIndex={-1}>
                 <span dir="ltr">{segment.at}</span>
                 <div><strong>{segment.speaker}</strong><p>{segment.text}</p></div>
               </div>
-            )) : source.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            )) : source.paragraphs.map((paragraph, i) => (
+              <p key={i} data-cited={target?.locator === "§" + (i + 1)} tabIndex={-1}>{paragraph}</p>
+            ))}
           </div>
           <footer>This source and its illustration are synthetic.</footer>
         </article>

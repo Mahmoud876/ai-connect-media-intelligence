@@ -51,6 +51,27 @@ button:disabled { cursor: default; }
 .scope-controls { margin: 0 4px 6px; text-align: start; }
 .scope-controls .scope-picker { margin-bottom: 7px; font-size: 13px; font-weight: 540; }
 .scope-controls [role=status] { color: var(--accent); font-weight: 550; }
+.citation-lookup { margin: 3px 0; }
+.citation-lookup summary, .citation-preview button {
+  display: inline-flex; align-items: center; gap: 6px; padding-block: 5px;
+  color: var(--accent); font: 550 13px/1.45 var(--aic-font); cursor: pointer;
+}
+.citation-lookup summary:hover, .citation-preview button:hover { text-decoration: underline; }
+.citation-lookup input {
+  width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px;
+  color: var(--ink); background: var(--paper); font: 13px/1.5 var(--aic-font);
+}
+.citations {
+  color: var(--secondary); font: 12px/1.5 var(--aic-font); overflow-wrap: anywhere;
+  text-align: start; direction: ltr;
+}
+.citation-lookup .citations { max-height: 23dvh; overflow: auto; }
+.citation-preview { margin: 6px 0; border-inline-start: 2px solid var(--accent); padding-inline-start: 10px; }
+.citation-preview button { text-align: start; max-width: 100%; }
+.citation-preview p { color: var(--ink); font-size: 13px; line-height: 1.55; margin: 4px 0; text-align: start; }
+.citation-preview p:lang(ar) { font-size: 16px; }
+.citation-warning { display: flex; gap: 6px; align-items: baseline; font-weight: 550; margin-block: 7px; color: var(--ink); }
+.citation-warning svg { align-self: flex-start; margin-top: 2px; }
 @media (max-width: 960px) { .scope-header { display: none; } }
 @media (max-width: 370px) {
   .scope-controls .scope-picker { font-size: 12px; }
@@ -128,6 +149,14 @@ article h1:lang(ar) { letter-spacing: 0; line-height: 1.5; }
 .body-text { font-size: 16px; line-height: 1.78; color: color-mix(in srgb, var(--ink) 87%, var(--paper)); }
 .body-text:lang(ar) { font-size: 20px; line-height: 1.9; }
 .body-text p + p, .segment + .segment { margin-top: 18px; }
+.body-text [data-cited=true] {
+  background: var(--selected); box-shadow: 0 0 0 8px var(--selected);
+  border-inline-start: 3px solid var(--accent); padding-inline-start: 12px; outline-offset: 6px;
+}
+@media (max-width: 840px) {
+  .citation-lookup input { font-size: 16px; }
+  .citation-lookup summary, .citation-preview button { min-height: 36px; }
+}
 .segment { display: flex; gap: 16px; }
 .segment span { color: var(--accent); font: 13px/28px "Inter Variable", sans-serif; font-variant-numeric: tabular-nums; }
 .segment strong { font-size: .9em; font-weight: 630; }

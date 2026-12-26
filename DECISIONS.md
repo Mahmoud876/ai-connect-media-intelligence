@@ -31,3 +31,15 @@
 | Fresh conversations on scope changes | A new panel and unique SDK history key prevent prior answers, calls and drafts from influencing the next scope. A reload starts a new chat. |
 | Shared bilingual alias groups | Match names and places across languages without changing evidence. Coverage is limited to curated vocabulary. |
 | Deterministic evidence tools | Preserve full original evidence for comparisons and count the source records directly. Publication order and topic overlap are deterministic. Claim interpretation remains a provider task. |
+
+## 2026-12-26 · Phase 4
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Ordered match tiers, not scores | Six named tiers explain each rank and are easy to test. There is no term weighting, so records in one tier are ordered by date alone. |
+| Normalize search, compare citations exactly | Spelling variants should find evidence. A quotation should not pass because it is merely similar. Straight and curly apostrophes therefore count as a difference inside a quotation. |
+| Check in the browser against tool results | The scoped records are already public in the page and the SDK exposes each turn's tool results. No extra endpoint or model call is needed. |
+| Reject attached quotations, warn on nearby ones | A quotation touching its reference is a clear assertion. One elsewhere on the line may be a title or term, so it is flagged for the reader and left out of the matched count. |
+| Never label a claim as supported | Matching a passage is deterministic. Entailment needs judgment or a separately evaluated model. |
+| List references below the answer | `renderToolResults` is the SDK's supported extension point. Rewriting its answer text would need unsupported DOM changes. |
+| Script the provider in browser tests | Intercepting the SDK's own transport covers the real panel, tool loop and scope header. The script lives only in `e2e`. It says nothing about model quality. |

@@ -141,9 +141,70 @@ test("the SDK panel binds tool requests and prompts to live research scope", asy
   expect(JSON.parse(calls.at(-1)!)).toEqual({ mode: "library" });
 });
 
+test("checked citations open hidden passages without resetting selection or the SDK draft", async ({ page }) => {
+  await page.getByRole("checkbox", { name: /Select SL-101/ }).check();
+  await page.getByRole("checkbox", { name: /Select SL-102/ }).check();
+  await page.getByPlaceholder("Search sources…").fill("SL-101");
+  const scope = page.getByRole("combobox", { name: "Research scope" });
+  await scope.selectOption("selected");
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await expect(page.getByText("2 sources", { exact: true })).toBeVisible();
+  const composer = page.getByPlaceholder("Ask about a source or topic…");
+  await composer.fill("Compare the two reports.");
+  await page.getByText("Check a citation").click();
+  const input = page.getByLabel("Passage citation");
+  await input.fill("[SL-108 §1]");
+  await expect(page.getByText(/Source unavailable in this scope/)).toBeVisible();
+  await expect(page.locator(".citation-preview")).toHaveCount(0);
+  await input.fill("[SL-102 00:11 | Nadia Saleh]");
+  await expect(page.getByText(/No matching paragraph/)).toBeVisible();
+  await input.fill('[SL-102 00:12 | Nadia Saleh | "eight open"]');
+  await expect(page.getByText(/Quotation differs/)).toBeVisible();
+  await input.fill('[SL-102 00:12 | Nadia Saleh | "six open stations"]');
+  await expect(page.getByText(/Quote matched/)).toBeVisible();
+  await input.press("Tab");
+  await expect(page.getByRole("button", { name: /SL-102 00:12/ })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const cited = page.locator("[data-cited=true]");
+  await expect(cited).toBeFocused();
+  await expect(cited).toContainText("We counted six open stations.");
+  await expect(page).toHaveURL(/source=SL-102/);
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(2);
+  await expect(composer).toHaveValue("Compare the two reports.");
+  await capture(page, "citation");
+  await input.fill("[SL-101 §2]");
+  await page.getByRole("button", { name: /SL-101 §2/ }).click();
+  await expect(cited).toContainText("passed through East Market");
+  await page.goBack();
+  await expect(cited).toHaveCount(0);
+  await expect(composer).toHaveValue("Compare the two reports.");
+  await scope.selectOption("current");
+  await expect(composer).toHaveValue("");
+  await expect(input).toHaveValue("");
+});
+
+test("Arabic evidence opens on mobile and returns to the same chat draft", async ({ page }) => {
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  const composer = page.getByPlaceholder("Ask about a source or topic…");
+  await composer.fill("ما النتيجة؟");
+  await page.getByText("Check a citation").click();
+  await page.getByLabel("Passage citation").fill("[SL-106 00:08 | سليم عادل]");
+  await page.getByRole("button", { name: /SL-106 00:08/ }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  const cited = page.locator("[dir=rtl] [data-cited=true]");
+  await expect(cited).toContainText("ثلاثة في المئة");
+  await expect(cited).toBeInViewport();
+  await expect(cited).toBeFocused();
+  await capture(page, "mobile-evidence");
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await expect(composer).toHaveValue("ما النتيجة؟");
+});
+
 test("mobile scope control follows a bilingual search and a new tab starts independently", async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByPlaceholder("Search sources…").fill("سوق الشرق");
+  await page.getByPlaceholder("Search sources…").fill("بسوق الشرق");
   await expect(page.getByRole("checkbox", { name: /Select SL-/ })).toHaveCount(4);
   await page.getByRole("button", { name: /محطتان خارج/ }).click();
   await page.getByRole("button", { name: "Ask AI" }).click();

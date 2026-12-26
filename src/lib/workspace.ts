@@ -1,15 +1,17 @@
 import { z } from "zod";
 import { kinds, topics, type Source } from "./source";
-import { matchSource } from "./search";
+import { rankedSources } from "./search";
 
 export const languageChoices = ["All languages", "English", "Arabic"] as const;
 export const orders = ["Newest first", "Oldest first"] as const;
+export const searchOrders = ["Best match", ...orders] as const;
 export const workspaceKey = "signallens.workspace.v1";
 
 const navigation = z.object({
   view: z.enum(["All sources", "Saved", "Selected", ...kinds, ...topics]).catch("All sources"),
   language: z.enum(languageChoices).catch("All languages"),
   query: z.string().max(100).catch(""),
+  searchOrder: z.enum(searchOrders).catch("Best match"),
   order: z.enum(orders).catch("Newest first"),
   active: z.string().max(6).catch(""),
   reading: z.boolean().catch(false),
@@ -33,10 +35,13 @@ export function visibleSources(sources: Source[], state: WorkspaceState) {
     (view === "All sources" || view === source.kind || view === source.topic ||
       (view === "Saved" && saved.includes(source.id)) ||
       (view === "Selected" && selected.includes(source.id))) &&
-    (language === "All languages" || source.language === (language === "Arabic" ? "ar" : "en")) &&
-    (!query.trim() || matchSource(source, query)),
+    (language === "All languages" || source.language === (language === "Arabic" ? "ar" : "en")),
   );
-  return state.order === "Oldest first" ? rows.reverse() : rows;
+  const order = query.trim() ? state.searchOrder : state.order;
+  const matches = query.trim() ? rankedSources(rows, query).map(item => item.source) : rows;
+  if (order === "Best match") return matches;
+  return matches.sort((a, b) => (order === "Oldest first" ? 1 : -1) * a.date.localeCompare(b.date) ||
+    a.id.localeCompare(b.id));
 }
 
 export function restoreWorkspace(raw: string | null, sources: Source[]): WorkspaceState {

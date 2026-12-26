@@ -1,4 +1,5 @@
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import type { PassageTarget } from "@/lib/citations";
 import type { Source } from "@/lib/source";
 import {
   historySnapshot, initialState, resolveLink, restoreWorkspace, visibleSources, workspaceKey,
@@ -12,8 +13,13 @@ function update(state: WorkspaceState | null, patch: Patch) {
 }
 
 export function useWorkspace(sources: Source[]) {
-  const [loaded, apply] = useReducer(update, null);
+  const [loaded, dispatch] = useReducer(update, null);
   const [warning, setWarning] = useState("");
+  const [target, setTarget] = useState<PassageTarget>();
+  const apply = useCallback((patch: Patch) => {
+    if (patch.active !== undefined || patch.reading === false) setTarget(undefined);
+    dispatch(patch);
+  }, []);
   const storageFailed = useRef(false);
   const state = loaded ?? initialState;
   const filtered = visibleSources(sources, state);
@@ -44,7 +50,7 @@ export function useWorkspace(sources: Source[]) {
     restore();
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, [sources]);
+  }, [apply, sources]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -67,14 +73,19 @@ export function useWorkspace(sources: Source[]) {
     }
   }, [loaded, current]);
 
-  function open(id: string) {
+  function open(id: string, passage?: PassageTarget) {
+    const next = resolveLink(state, sources, id);
+    setTarget(passage);
     const url = new URL(location.href);
     if (url.searchParams.get("source") !== id) {
       url.searchParams.set("source", id);
-      history.pushState({ signalLens: historySnapshot({ ...state, active: id, reading: true }) }, "", url);
+      history.pushState({ signalLens: historySnapshot(next) }, "", url);
     }
-    apply({ active: id, reading: true });
+    dispatch(next);
   }
 
-  return { state, apply, current, filtered, open, warning, dismiss: () => setWarning("") };
+  return {
+    state, apply, current, filtered, open, warning, dismiss: () => setWarning(""),
+    target: state.reading && current?.id === target?.id ? target : undefined,
+  };
 }

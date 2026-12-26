@@ -12,7 +12,7 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright starts the production build on 127.0.0.1 port 3210 and reuses a running instance there outside CI. Leave the port free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the seven review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
+Playwright starts the production build on 127.0.0.1 port 3210 and reuses a running instance there outside CI. Leave the port free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the eleven review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
 
 ## What the tests prove
 
@@ -79,6 +79,29 @@ Expect two sources, one in each language. The segment is Nadia Saleh's report of
 
 Deterministic SDK sessions verify tool plumbing only. Checking that hostile text stays inside a tool envelope does not establish how a provider will respond to it.
 
+## Phase 4 evidence checks
+
+| Automated layer | Verified behavior |
+| --- | --- |
+| evidence.test.tsx, retrieval | Spelling and prefix variants return the same records as their standard forms. Tier order, ties, limits and rejection of partial words and IDs |
+| evidence.test.tsx, citations | Every fixture passage round-trips in scope and fails outside it. Wrong IDs, paragraphs, times and speakers, altered quotations (attached, separated by attribution or in sequence), lookalike IDs, conflicting reports, missing evidence, unsupported claims on real references and hostile source text |
+| evidence.test.tsx, provenance | Results of all seven tools through TensorPass's client and the real route handler. Errors, statistics, altered text and identical text at another position do not count as retrieval |
+| answers.spec.ts | The installed SDK panel sends a question, runs tools over HTTP within scope and renders checked references. Opening them keeps the conversation, draft and selection on desktop and mobile |
+
+`answers.spec.ts` stores a dummy OpenRouter entry in an isolated browser context and answers the provider's address with fixed text. All other external requests are blocked. **These answers are written by the test.** They show how the app treats a given answer, never how often a model cites correctly.
+
+To check by hand without an account, open **Ask AI**, then **Check a citation**.
+
+| Input | Expected |
+| --- | --- |
+| `[SL-102 00:12 \| Nadia Saleh]` | Preview, and the button opens the highlighted segment |
+| The same with `\| "eight open"` added before the bracket | Quotation differs from the original passage |
+| `[SL-102 00:11 \| Nadia Saleh]` | No matching paragraph or segment start |
+| `[SL-102 00:12 \| Omar Aziz]` | Missing or incorrect speaker |
+| `[SL-101 §1]` in Current source on SL-102 | Source unavailable in this scope |
+
+Search the library for `سوق الشرق`, `بسوق الشرق` and `East Market`. Each should list the same four sources in the same order.
+
 ## Workspace regression checks
 
 The pure state tests cover invalid and stale browser data, duplicate IDs, cross-filter selection, shared URLs and separation of navigation from bookmarks. Playwright uses isolated contexts. It verifies persistence through reload, history navigation after saving, clipboard output, unknown IDs, quota failures, keyboard focus, mobile selection and Arabic RTL deep links. The clipboard permission is granted only in the isolated test context.
@@ -87,10 +110,15 @@ To repeat the workflow manually, check SL-101, switch to Video transcripts and c
 
 ## Separate manual live check
 
-This optional check uses an account already connected through the SDK and may consume credits. Never share credentials or store them in the project. No live provider was used in any of the reported runs through Phase 3.
+This optional check uses an account already connected through the SDK and may consume credits. Never share credentials or store them in the project. No live provider was used in any of the reported runs through Phase 4.
 
 1. Open Ask AI. Confirm the provider shown corresponds to the chosen account.
 2. Ask “How do reports about East Market differ?” Check for tool activity, streamed text and matching source IDs. Compare the answer with SL-101, SL-102, SL-105 and SL-108. Repeat with only SL-105 and SL-108 selected. Verify that the model uses only in-scope evidence. Return to Entire library before the next step.
 3. Ask “بحسب المصدر SL-103، كم ميغاواط سلّمت محطة شمس الوادي للشبكة عند ظهر الثلاثاء بحسب مدير التشغيل، وكم تبلغ قدرتها المركبة بحسب المطور؟” Check for ٩٠ ميغاواط delivered at noon according to the operations manager and ١٢٠ ميغاواط of installed capacity according to the developer. SL-103 does not provide a meter reading. Ask about a topic outside the samples and check whether the model acknowledges missing evidence.
 4. Switch to Current source on SL-106 and check that the model distinguishes the question at 00:00 from the finding at 00:08. Stop an in-progress response. Verify that a new turn works. Disconnect the account and verify that no answer is simulated.
-5. Record SDK and provider model versions, date, inputs, tool calls, supported and unsupported claims, failures and cancellations separately. Do not treat this exploratory checklist as an evaluation dataset or report a score from the automated tests.
+5. For each answer, check that references use the requested format and appear below it. Open every one. Decide yourself whether the passage supports the claim, since the app does not.
+6. In Entire library, ask “Did all eight coastal rail stations open?” The answer should attribute the conflicting accounts to SL-101, SL-102, SL-105 and SL-108 without declaring a winner. Ask “Did the tariff cause the drop in water use?” It should report the board's claim in SL-104 and the limitation in SL-110 §3.
+7. Ask for a direct quotation in English and in Arabic. Check for **Quote matched** and note any warning on a correct quotation.
+8. Ask a follow-up that needs no new tool call. A reference to earlier evidence should show **No matching tool evidence on this turn**.
+9. Watch a long answer stream. Note any distracting flicker in the reference list. Stop one midway and check that its references are reported as unchecked.
+10. Record SDK and provider model versions, date, inputs, tool calls, supported and unsupported claims, failures and cancellations separately. Do not treat this exploratory checklist as an evaluation dataset or report a score from the automated tests.

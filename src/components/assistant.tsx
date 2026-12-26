@@ -8,6 +8,8 @@ import { guards, instructions, researchQuestions, toolLabels } from "@/lib/polic
 import { scopeNames, scopeValue, type Mode } from "@/lib/scope";
 import { scopedTools } from "@/lib/scoped-tools";
 import { statisticsOutput } from "@/lib/research";
+import { AnswerReferences, CitationLookup } from "./citations";
+import type { PassageTarget } from "@/lib/citations";
 import type { Source } from "@/lib/source";
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
@@ -48,13 +50,14 @@ function ScopePicker({ mode, setMode, selected, current }: ScopeControls) {
 }
 
 type PanelProps = ScopeControls & {
+  onEvidence: (target: PassageTarget) => void;
   scope: string;
   rows: Source[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
-function ResearchPanel({ scope, rows, open, onOpenChange, ...controls }: PanelProps) {
+function ResearchPanel({ onEvidence, scope, rows, open, onOpenChange, ...controls }: PanelProps) {
   const [tools] = useState(() => scopedTools(scope));
   // AI Connect keys tab history by panel variant and system instructions.
   // A fresh panel must not restore a previous session, even with identical IDs.
@@ -87,6 +90,12 @@ function ResearchPanel({ scope, rows, open, onOpenChange, ...controls }: PanelPr
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [open, expected, tools]);
 
+  function navigate(target: PassageTarget) {
+    if (!rows.some(row => row.id === target.id)) return;
+    if (window.matchMedia("(max-width: 840px)").matches) onOpenChange(false);
+    onEvidence(target);
+  }
+
   const empty = controls.mode === "selected" ? "Select sources in the library to begin." : "Open a source to begin.";
   return (
     <AiChatPanel
@@ -100,9 +109,11 @@ function ResearchPanel({ scope, rows, open, onOpenChange, ...controls }: PanelPr
       hideLauncher
       title="Research assistant"
       intro={ids.length ? "Ask about the sample library" : empty}
+      renderToolResults={turn => <AnswerReferences turn={turn} rows={rows} navigate={navigate} />}
       footer={
         <div className="scope-controls">
           <ScopePicker {...controls} />
+          <CitationLookup rows={rows} navigate={navigate} />
           <span role="status">{status}</span> · Changing scope starts a new chat.
         </div>
       }
@@ -114,7 +125,8 @@ function ResearchPanel({ scope, rows, open, onOpenChange, ...controls }: PanelPr
   );
 }
 
-export function Assistant({ sources, selected, current }: { sources: Source[]; selected: string[]; current?: string }) {
+export function Assistant({ sources, selected, current, onEvidence }: {
+  onEvidence: PanelProps["onEvidence"]; sources: Source[]; selected: string[]; current?: string }) {
   const [mode, setMode] = useState<Mode>("library");
   const scope = scopeValue(mode, selected, current);
   const rows = mode === "library" ? sources : sources.filter(row =>
@@ -135,7 +147,7 @@ export function Assistant({ sources, selected, current }: { sources: Source[]; s
         aria-expanded={open} aria-haspopup="dialog">
         <Sparkles size={16} />Ask AI
       </button>
-      <ResearchPanel key={scope} scope={scope} rows={rows} open={open} onOpenChange={setOpen} {...controls} />
+      <ResearchPanel key={scope} onEvidence={onEvidence} scope={scope} rows={rows} open={open} onOpenChange={setOpen} {...controls} />
     </>
   );
 }
