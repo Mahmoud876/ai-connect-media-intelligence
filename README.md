@@ -1,6 +1,6 @@
 # SignalLens
 
-SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 1 review build**. It includes a working library reader and one real, read-only MCP search tool. All reporting, organizations, people, transcripts and illustrations are fictional.
+SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 1.1 review build**. It includes a working library reader and one real, read-only MCP search tool. All reporting, organizations, people, transcripts and illustrations are fictional.
 
 ![Source library and reader](docs/screenshots/library.png)
 
@@ -29,7 +29,7 @@ docker run --rm -p 127.0.0.1:3000:3000 signallens:phase1
 1. Press `/` and search for **East Market**. Compare SL-101 with SL-105, then read SL-102 at **00:12**. The operator and field reporters disagree over which stations opened.
 2. Search for **المياه** or filter by Arabic. Open SL-106 for a second estimate of a reported change in water use.
 3. Copy a reference or save an item while reading. Saved items reset on reload. Theme preference persists.
-4. Open **Ask AI**. When connected, ask “What do the sources say about East Market on opening day?” Look for the search activity and check any cited IDs in the reader. Chat searches the entire sample library, independent of filters.
+4. Open **Ask AI**. When connected, ask “What do sources say about East Market?” Look for the search activity and check any cited IDs in the reader. Chat searches the entire sample library, independent of filters.
 
 ## AI connection
 

@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { AiConnect } from "@tensorpass/aiconnect";
 import { AiChatPanel, AiConnectProvider, useAiConnect } from "@tensorpass/aiconnect-react";
 import { Sparkles } from "lucide-react";
-import { guards, instructions } from "@/lib/policy";
+import { guards, instructions, suggestions } from "@/lib/policy";
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
   const [client] = useState(() => new AiConnect({
@@ -50,7 +50,7 @@ export function Assistant() {
         intro="Ask about the sample library"
         footer={<span>Check AI answers against the synthetic sources.</span>}
         placeholder="Ask about a source or topic…"
-        suggestions={["How many coastal rail stations opened?", "What do sources report about noon output?", "ماذا تقول المصادر عن استهلاك المياه؟"]}
+        suggestions={suggestions}
         toolLabels={{ search_sources: "Searching sources" }}
         credit
       />

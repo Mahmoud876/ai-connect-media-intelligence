@@ -33,9 +33,19 @@ Expect only `search_sources`. The result should have `synthetic: true`, a total 
 
 | Argument | Contract |
 | --- | --- |
-| query | Required trimmed literal substring, 1–100 characters |
+| query | Required trimmed keywords, phrase or source ID, 1–100 characters |
 | language | Optional en or ar |
 | limit | Optional integer 1–8, default 5 |
+
+## Context regression checks
+
+Run the account-free check with each query below. The primary excerpt remains available. Inspect the ordered passages for context.
+
+- `استهلاك المياه` should return SL-106 with the opening question at 00:00 and the matched-meter finding at 00:08.
+- `noon output` should return SL-109 including the 90 MW reading at 00:13 and SL-114 reporting the developer's 120 MW claim.
+- `SL-102` should return five segments through 00:51, with no truncation.
+
+The contextual tests also send every panel suggestion verbatim through the real MCP client using an in-process HTTP handler. This tests retrieval only. It cannot predict which arguments a live model will choose.
 
 ## Separate manual live check
 
@@ -43,6 +53,6 @@ This optional check uses an account already connected through the SDK and may co
 
 1. Open Ask AI. Confirm the provider shown corresponds to the chosen account.
 2. Ask “How do reports about East Market differ?” Check for tool activity, streamed text and matching source IDs. Compare the answer with the passages in SL-101, SL-102 and SL-105.
-3. Ask “كم بلغت قراءة عداد محطة شمس الوادي؟” Check the Arabic answer against SL-103. Ask about a topic outside the samples and check whether the model acknowledges missing evidence.
+3. Ask “بحسب المصدر SL-103، كم ميغاواط سلّمت محطة شمس الوادي للشبكة عند ظهر الثلاثاء بحسب مدير التشغيل، وكم تبلغ قدرتها المركبة بحسب المطور؟” Check for ٩٠ ميغاواط delivered at noon according to the operations manager and ١٢٠ ميغاواط of installed capacity according to the developer. SL-103 does not provide a meter reading. Ask about a topic outside the samples and check whether the model acknowledges missing evidence.
 4. Stop an in-progress response. Verify that a new turn works. Disconnect the account and verify that no answer is simulated.
 5. Record SDK and provider model versions, date, inputs, tool calls, supported and unsupported claims, failures and cancellations separately. Do not treat this exploratory checklist as an evaluation dataset or report a score from the automated tests.

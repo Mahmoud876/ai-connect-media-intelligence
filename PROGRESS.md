@@ -1,8 +1,14 @@
 # SignalLens progress
 
-**Current phase — Phase 1 complete, awaiting independent engineering review.** Updated 26 December 2026. No deployment or Phase 2 work is scheduled.
+**Phase 1.1 complete** after conditional Phase 1 approval. Updated 26 December 2026.
 
 ## Latest completed milestone
+
+Reproduced three incomplete results via the Phase 1 MCP endpoint. Context now includes SL-106 at 00:08, the competing noon output accounts, and all five SL-102 segments. Existing primary excerpts remain available. Up to five ordered passages per source are returned with truncation explicitly marked. Updated the Arabic SL-103 check, SDK suggestions and assistant screenshot. No fixture edits, external AI or vector storage were needed.
+
+Phase 1.1 passed lint, type checking, 27 Vitest checks across three files, production build and five Chromium tests. Every panel suggestion retrieved relevant evidence through the TensorPass MCP client. No live provider call was made. Next milestone is Phase 2.
+
+## Phase 1 baseline
 
 The browser SDK panel, single stateless search tool and bilingual reader share a working local build. The installed TensorPass MCP client retrieved real sample passages over HTTP from both Next.js and the Docker image. The AI account picker was opened without signing in.
 
@@ -33,8 +39,8 @@ Local Windows environment with Node 24.18.0 and npm 11.16.0. See [TESTING.md](TE
 
 The [decision record](DECISIONS.md) covers the single TypeScript service, browser-owned session, JSON MCP transport, local quota and licensing. ESLint 9 is deprecated but compatible with the installed Next plugins. The SDK logs an expected warning without a site key. SDK connection, streaming and cancellation against real providers remain unverified. The deterministic SDK test uses a scripted session only in the test suite.
 
-The fixtures are public and bundled. Search uses literal matching with one passage per source. Saved IDs reset on reload. No persistent workspace, multi-source selection, media playback, ingestion, verified clickable citations, reports, comparisons, live evaluations or production access controls are implemented. The 90-request window is shared within each process.
+The fixtures are public and bundled. Saved IDs reset on reload. No persistent workspace, multi-source selection, media playback, ingestion, verified clickable citations, reports, comparisons, live evaluations or production access controls are implemented. The 90-request window is shared within each process.
 
 ## Next steps
 
-Stop here for review. Reviewers can use the account-free MCP check, inspect the sample discrepancies and optionally run the separate live checklist. After approval, [Phase 2](ROADMAP.md) should address durable workspace state, multi-selection and source navigation.
+Reviewers can use the account-free MCP check, inspect the sample discrepancies and optionally run the separate live checklist. After approval, [Phase 2](ROADMAP.md) should address durable workspace state, multi-selection and source navigation.

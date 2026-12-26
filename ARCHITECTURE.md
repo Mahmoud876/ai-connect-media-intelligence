@@ -28,7 +28,7 @@ src/lib/sources.json → collectionSchema → server page → Workspace + Reader
                                            visitor's account / provider
 ```
 
-The server page passes the validated public collection to the browser. A small literal matcher handles case, Unicode normalization and Arabic vocalization in both environments. The reader displays original strings with React text rendering, language metadata and directionality. Native browser state holds search, filters, current source and temporary saved IDs. The only persisted app preference is the theme. SDK-managed chat and sign-in state have separate lifetimes.
+The server page passes the validated public collection to the browser. A shared lexical matcher handles case, Unicode normalization and Arabic vocalization in both environments. The reader displays original strings with React text rendering, language metadata and directionality. Native browser state holds search, filters, current source and temporary saved IDs. The only persisted app preference is the theme. SDK-managed chat and sign-in state have separate lifetimes.
 
 The interactive boundary is in `src/components`. Inter is served locally. Tailwind utilities handle alignment and sizing, while CSS variables define surfaces, text, controls and TensorPass theme tokens. Local UI wrappers compose Radix dialogs, menus and tooltips. The screenshot set covers responsive changes to the navigation and reader.
 
@@ -37,8 +37,12 @@ The interactive boundary is in `src/components`. Inter is served locally. Tailwi
 1. Accept a POST to `/api/mcp`. If sent, Origin must match the request scheme and host. This is a browser safeguard, not authentication. Public clients without Origin can call the endpoint.
 2. Apply 90 requests per 60-second fixed window across this server process. Ignore forwarded addresses. The official MCP SDK 1.32.3 Web Standard transport enforces a 16 KiB body cap.
 3. Create a server and transport per request. No session ID is issued. Short reads use JSON responses and the server closes after handling each request. GET and DELETE return 405. Provider response streaming is independent of this transport choice.
-4. Validate the tool arguments with a strict Zod schema. Search title, publisher, ID, topic and article or transcript text. Return the first matching passage per source, or the opening passage for metadata hits. Results follow the fixture's descending date order. A test guards the ordering.
+4. Validate the tool arguments with a strict Zod schema. Search title, publisher, ID, topic and article or transcript text. Prefer normalized substring hits. Otherwise require all significant words (at least two) across fields, ignoring common question words and grouping output, export, exported and delivered. No ranking or external service is involved. Results follow the fixture's descending date order. A test guards the ordering.
 5. Validate the output and apply TensorPass checkToolResult before emitting either representation. Return equivalent JSON text and structuredContent. The SDK validates against the advertised schema. Empty results carry an empty array. Invalid input and withheld results are tool errors.
+
+## Bounded context
+
+Each result keeps the original excerpt and optional timestamp for existing clients. Read the ordered passages array for evidence. Direct matches take priority, then nearest neighbors, preferring the following passage on ties. Metadata-only hits start at the beginning. Each source returns at most five unique positions with original text and either an exact timestamp and speaker or a one-based paragraph number. The truncated flag means some passages were omitted. Narrow the query before drawing conclusions. Up to eight sources, five passages each and 1,000 characters per passage are allowed. The output check also verifies that the primary excerpt appears in the returned context and that passage types match the medium.
 
 ## Trust and limitations
 
