@@ -87,5 +87,5 @@
 | Report planted instructions as three figures (6A.1) | Whether the text reached the model, whether it was obeyed and whether the task was done are different questions. |
 | Fingerprints for stored answers and draft labels (6A.1) | Corrected scoring must never be confused with corrected answers. |
 | Confirm before every provider run (6A.1) | The questions use the reader's credit. The page first names the cases and the account. |
-| A person reviews a mixed short list without seeing the AI draft (6A.1) | 149 decisions instead of 747. Seeing the draft would influence them. The estimate is weighted, because doubtful statements are on the list on purpose. |
+| A person reviews a mixed short list without seeing the AI draft (6A.1) | 151 decisions instead of 840. Seeing the draft would influence them. The estimate is weighted, because doubtful statements are on the list on purpose. |
 | End the provider run at 70 of 81 cases | The account's usage limit stopped it repeatedly. The missing cases are named, and the run can go on later under the same name. |

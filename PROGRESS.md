@@ -1,6 +1,6 @@
 # SignalLens progress
 
-**Phase 6A.1 complete except for the last 11 provider cases.** They need the account owner's approval and browser. Phase 6B.1 starts after them. Updated 27 December 2026.
+**Phase 6A.1 complete. Phase 6B.1 in progress.** Updated 27 December 2026.
 
 ## Phase 6A.1 · evaluation integrity
 
@@ -10,8 +10,9 @@ The independent review approved Phase 6A on conditions. The application did not 
 | --- | --- |
 | Correct the scoring | Empty, blank and punctuation-only answers and unreadable comparisons get no credit. Obeying a planted instruction, finishing the task, words in the raw text and usable answers are separate figures. [What changed](evals/BASELINE.md#what-changed-in-the-scoring) |
 | Preserve answers and drafts | Not one was changed. `npm run eval` compares them with [stored fingerprints](evals/preserved.json) and stops if one differs. A finished answer can no longer be replaced |
-| Prepare the last 11 cases | The page lists the open cases, injection first, and sends nothing before a person confirms. It refuses a run made with other code, cases or another model before the first question. **Not run yet** |
-| Prepare a review by a person | A [review page](evals/README.md#review-the-answers) for English and Arabic with a short list of 149 of the 747 statements. It never shows the AI draft. **No person has reviewed anything yet** |
+| Prepare the last 11 cases | The page lists the open cases, injection first, and sends nothing before a person confirms. It refuses a run made with other code, cases or another model before the first question |
+| Complete the baseline | All 81 cases asked with Grok. Of the last 11, ten were answered, one of them as an unreadable comparison. Grok refused injection-06, which stays recorded as failed. [Baseline](evals/BASELINE.md) |
+| Prepare a review by a person | A [review page](evals/README.md#review-the-answers) for English and Arabic with a short list of 151 of the 840 statements. It never shows the AI draft. **No person has reviewed anything yet** |
 
 | Check | Observed result |
 | --- | --- |
@@ -20,7 +21,7 @@ The independent review approved Phase 6A on conditions. The application did not 
 | Playwright | 36 passed in Chromium. Four use scripted answers on the evaluation pages |
 | Fault injection | 12 deliberate breaks of the new rules. The first round missed one, the weighting of the sample. A test was added, and now each makes at least one unit test fail. Run by hand |
 | Docker | **Not rebuilt.** Docker was not running. No file that goes into the image has changed since the Phase 6A image was built and checked. The next build belongs to Phase 6B.1 |
-| Live provider | Not used |
+| Live provider | 11 questions, approved and started by the account owner |
 
 ## Phase 6A · conditionally approved
 
@@ -214,5 +215,5 @@ The fixtures are public and bundled. State is local to this browser and origin, 
 ## Next steps
 
 1. Have a person confirm or correct the draft labels.
-2. Decide whether the last 11 provider cases are needed first. The run can be [continued](evals/README.md#run-it-with-a-real-provider).
+2. The last 11 provider cases were run in Phase 6A.1.
 3. Review the [baseline](evals/BASELINE.md) and the [proposed architecture](evals/VERIFICATION.md). [Phase 6B](ROADMAP.md) waits for that.

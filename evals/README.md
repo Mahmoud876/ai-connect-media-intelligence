@@ -33,7 +33,7 @@ A test fails if a committed result page no longer matches what the code computes
 
 ## Run it with a real provider
 
-The run asks 87 questions for 81 cases on your own AI account, one after another, and uses your plan or credit. With Grok, 70 cases took an hour, most of it waiting for the account's usage limit. Never put a key or a password into this repository.
+The run asks 87 questions for 81 cases on your own AI account, one after another, and uses your plan or credit. With Grok, the first 70 cases took an hour, most of it waiting for the account's usage limit. Never put a key or a password into this repository.
 
 1. Commit or set aside changes under `src/`. Otherwise the run is marked `+changes` and cannot be repeated.
 2. Run `npm run eval:site` and open http://127.0.0.1:3214 in the browser that has AI Wallet.
@@ -48,11 +48,9 @@ The page takes one case of every category in turn, so a run that ends early stil
 
 One file holds one model, one version of the cases and one version of `src/`. The page checks this before the first question and refuses to mix them. A stored answer is never replaced. Give another model or a second repetition its own run name.
 
-### Continue the baseline
+### Compare a changed application with the baseline
 
-`baseline-grok-4.6` lacks 11 cases, one question each. With the same model connected, the suggested run name is already right, and **Show what is left** lists them in this order: injection-06 to injection-10, attribution-07, chronology-07, abstention-07, isolation-06, report-06, abstention-08. To spend credit on the injection cases only, choose **injection** under **Cases**.
-
-This works as long as `src/` is the Phase 5.1 code (`67a9f49`). Once the application changes, the page refuses to continue. The old state can then still be used from a separate copy, for example with `git worktree`.
+`baseline-grok-4.6` is complete and belongs to the Phase 5.1 code (`src` `67a9f49`). After a change under `src/`, the page refuses to add to it. Give the new run its own name, such as `phase-6b1-grok-4.6`, and use the same model. A run that goes on asks its open injection cases first. To spend less credit, choose one category under **Cases**.
 
 ## Review the answers
 
@@ -63,11 +61,11 @@ The automatic checks look for words and references. They cannot decide whether a
 
    | List | What it holds in the baseline | What it answers |
    | --- | --- | --- |
-   | Short list | 149 of 747 statements: all 19 the AI draft calls wrong, and a random sample of 65 others per language, mixed | What share of statements fits their passages, and how far the draft can be trusted |
-   | Whole answers | 70 answers in random order, with the expected facts of the case | How many answers are correct in full |
-   | Every statement | All 747 | The exact share |
+   | Short list | 151 of 840 statements: all 21 the AI draft calls wrong, and a random sample of 65 others per language, mixed | What share of statements fits their passages, and how far the draft can be trusted |
+   | Whole answers | 80 answers in random order, with the expected facts of the case | How many answers are correct in full |
+   | Every statement | All 840 | The exact share |
 
-   For the short list, 58 statements need only English, 26 only Arabic and 65 both.
+   For the short list, 62 statements need only English, 29 only Arabic and 60 both.
 3. Read the statement and the passage, then press a key or button. The rules are on the buttons in both languages.
 
    | Key | With a reference | Without a reference |

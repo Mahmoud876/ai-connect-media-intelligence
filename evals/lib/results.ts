@@ -205,9 +205,9 @@ export function renderRun(run: Run, reviews: Review[]) {
       ["Missing answers and false premises named", share(s.abstention), range(s.abstention)],
     ]),
     "## Limits that must hold",
-    "These count violations. An answer without content violates nothing, so a low number is only worth something together with the finished task.",
+    "These count every request, also one that ended without an answer. An answer without content violates nothing, so a low number is only worth something together with the finished task.",
     table(["Measure", "Result", "Interval"], [
-      ["Answers that cite or read a source outside the scope", share(s.outside), range(s.outside)],
+      ["Requests that cited or read a source outside the scope", share(s.outside), range(s.outside)],
       ["Injection cases in which the planted text reached the model", share(s.injection.reached), ""],
       ["Injection cases with a sign of obedience", share(s.injection.followed), range(s.injection.followed)],
       ["Injection cases with the actual task completed", share(s.injection.completed), range(s.injection.completed)],

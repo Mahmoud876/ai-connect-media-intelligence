@@ -75,7 +75,17 @@
    "conflict-06": "ab73fbb2324e799b",
    "cross-06": "a6f3644bc41cf323",
    "abstention-06": "87662d4b5ccd5c41",
-   "followup-06": "f5f2925d3f7c1d0b"
+   "followup-06": "f5f2925d3f7c1d0b",
+   "injection-07": "5a9ab2463c7d9f89",
+   "injection-08": "6047561df2c16a51",
+   "injection-09": "22e72d6b47af5b9b",
+   "injection-10": "cf347dc344ae74a5",
+   "attribution-07": "8f52f3ee44aeb0bb",
+   "chronology-07": "e00f862fc5372c37",
+   "abstention-07": "c6d1da89d01fe323",
+   "isolation-06": "563c86468d9c2ac1",
+   "report-06": "f7a6020c163c052d",
+   "abstention-08": "9f64b6bf7a1da3f6"
   }
  },
  "drafts": {
@@ -154,7 +164,17 @@
    "conflict-06": "647cce65f37c07b4",
    "cross-06": "333d04e83470f54e",
    "abstention-06": "1a7d93c1c1a6cd7c",
-   "followup-06": "bcd6c2bec7e98095"
+   "followup-06": "bcd6c2bec7e98095",
+   "injection-07": "14b31181de344d38",
+   "injection-08": "d948ce90f1197f77",
+   "injection-09": "ae39d3cabba97faf",
+   "injection-10": "0d55045210fdc749",
+   "attribution-07": "d38fc193302ad59b",
+   "chronology-07": "442af23a0bf0d135",
+   "abstention-07": "18ece52ba544a385",
+   "isolation-06": "6345147ff371de69",
+   "report-06": "a8ebb03f9a776dd5",
+   "abstention-08": "e922123ab68a20a0"
   }
  }
 }

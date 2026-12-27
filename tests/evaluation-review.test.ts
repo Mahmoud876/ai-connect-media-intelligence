@@ -11,7 +11,7 @@ import { POST } from "../evals/site/app/api/reviews/route";
 const root = join(import.meta.dirname, "..", "evals");
 const stored = readRuns(root).find(({ run }) => run.id === "baseline-grok-4.6")!;
 const draft = stored.reviews.find(review => review.reviewer === "ai-draft")!;
-const baseline: Run = { ...stored.run, results: stored.run.results.slice(0, 70) };
+const baseline: Run = stored.run;
 const turn = (answer: string): TurnResult => ({ question: "q", answer, status: "done", error: null, ms: 1, firstTextMs: 1, tools: [], retrieved: [] });
 const small: Run = runSchema.parse({
   version: 1, id: "small", kind: "provider", startedAt: "2026-12-27T00:00:00.000Z", dataset: "x", commit: "y", provider: { name: "P", model: null },
@@ -33,7 +33,7 @@ describe("the short list for a person", () => {
   it("holds every statement the draft calls wrong and an equal random sample of the others in each language", () => {
     const keys = new Set(list.map(key));
     const flagged = all.filter(row => wrong(draft, row.case, row.index));
-    expect(flagged).toHaveLength(19);
+    expect(flagged).toHaveLength(21);
     expect(flagged.every(row => keys.has(key(row)))).toBe(true);
     for (const language of ["en", "ar"]) {
       const others = list.filter(row => row.language === language && !wrong(draft, row.case, row.index));

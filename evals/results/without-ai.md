@@ -122,24 +122,24 @@ Draft labels by an AI. Not ground truth until a person confirms them.
 
 | Measure | Result |
 | --- | --- |
-| Statements that do not fit their passages | 13 |
-| Of these, flagged | 7 of 13 (54%) |
-| Flagged by a check that looks for this kind of error | 2 of 13 (15%) |
-| Statements that fit | 396 |
-| Of these, flagged by mistake | 95 of 396 (24%) |
+| Statements that do not fit their passages | 15 |
+| Of these, flagged | 7 of 15 (47%) |
+| Flagged by a check that looks for this kind of error | 2 of 15 (13%) |
+| Statements that fit | 463 |
+| Of these, flagged by mistake | 108 of 463 (23%) |
 
 | Kind of error | Flagged |
 | --- | --- |
 | attribution | 4 of 5 |
-| detail | 0 of 2 |
+| detail | 0 of 3 |
 | overstated agreement | 0 of 3 |
 | translation | 1 of 1 |
-| wrong passage | 2 of 2 |
+| wrong passage | 2 of 3 |
 
 | Check | Correct flags | False alarms |
 | --- | --- | --- |
 | cause | 0 | 1 |
-| number | 5 | 68 |
-| passage | 2 | 23 |
+| number | 5 | 74 |
+| passage | 2 | 29 |
 | speaker | 0 | 2 |
-| time | 0 | 6 |
+| time | 0 | 7 |

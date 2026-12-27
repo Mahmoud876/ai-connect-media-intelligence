@@ -35,7 +35,7 @@ describe("stored answers and drafts", () => {
     const copy = structuredClone(runs);
     const baseline = copy.find(({ run }) => run.id === "baseline-grok-4.6")!;
     const [sample] = baseline.run.results;
-    baseline.run.results = [...baseline.run.results.slice(0, 70), { ...sample, case: "number-90" },
+    baseline.run.results = [...baseline.run.results, { ...sample, case: "number-90" },
       { ...sample, case: "number-91", turns: [{ ...sample.turns[0], status: "failed" }] }];
     const grown = preserve(stored, copy).answers["baseline-grok-4.6"];
     expect(grown["number-90"]).toMatch(/^[0-9a-f]{16}$/);

@@ -2,7 +2,7 @@
 
 **Phase 5.1: one Arabic and one English comparison with Grok each became a report. The language change, Stop and download worked. All references and quotations matched, but some AI statements do not fit their sources. A second session covered rename, a second topic, a changed selection and the first page of the print preview. The follow-up question was asked on the evaluation page and not in the Ask AI panel.** See [Phase 5.1 live session](#phase-51-live-session) and [second session](#phase-51-second-live-session).
 
-**Phase 6A: 70 of 81 evaluation cases answered by Grok on 27 December 2026.** The results are in the [baseline](evals/BASELINE.md).
+**Phase 6A.1: all 81 evaluation cases asked with Grok, the last 11 on 27 December 2026. 80 were answered and one was refused.** The results are in the [baseline](evals/BASELINE.md).
 
 **Phase 4 status: all 12 tests run with one provider and model. Tests 1, 4, 6 to 10 and 12 passed. Tests 2, 3 and 5 passed on what was visible. Test 11 passed for the 6 references opened. Gradual streaming is not confirmed.** Only record what actually happened. This is an exploratory check, not an accuracy score. The background is in [TESTING.md](TESTING.md#separate-manual-live-check).
 

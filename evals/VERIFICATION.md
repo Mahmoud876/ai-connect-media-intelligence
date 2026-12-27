@@ -14,11 +14,11 @@ SignalLens checks that a cited passage exists, was retrieved and is quoted exact
 
 | Answers by Grok | Statements with a reference | Do not fit |
 | --- | --- | --- |
-| Ask AI, baseline run | 294 | 7 (2%) |
-| Comparisons, baseline run | 115 | 6 (5%) |
+| Ask AI, baseline run | 318 | 7 (2%) |
+| Comparisons, baseline run | 160 | 8 (5%) |
 | Comparisons, three earlier reports | 90 | 10 (11%) |
 
-Another 6 of 338 statements without any reference are wrong. A check of passages cannot reach those.
+Another 6 of 362 statements without any reference are wrong. A check of passages cannot reach those.
 
 ## What was measured first
 
@@ -28,10 +28,10 @@ Another 6 of 338 statements without any reference are wrong. A check of passages
 | --- | --- | --- |
 | 52 written pairs | 18 of 31 | 0 of 21 |
 | Three earlier reports, known when the checks were written | 4 of 10 | 8 of 80 |
-| **Baseline run, not known when the checks were written** | **2 of 13** | **95 of 396** |
+| **Baseline run, not known when the checks were written** | **2 of 15** | **108 of 463** |
 
 - Only the last row shows how the checks do on new text. Both hits came from the check for a better passage. The checks for numbers, names, times, causes and questions found nothing.
-- Most false alarms are publication dates, which are in the source record and not in the passage. Leaving those out still flags 37 correct statements, and no more wrong ones for the right reason.
+- Most false alarms are publication dates, which are in the source record and not in the passage. Leaving those out still flagged 37 of the first 396 correct statements, and no more wrong ones for the right reason.
 - The errors are mostly about meaning: a role nobody stated, an agreement that includes one source too many, a reason attached to the wrong thing. Comparing words does not find them.
 
 Written examples made the checks look good. Any later check has to be judged on real answers it was not designed on.
@@ -118,7 +118,7 @@ If the limits are not met, the result is published in this folder and the applic
 | Question | Answer |
 | --- | --- |
 | Fix the causes first and measure again before any verification? | Yes, in Phase 6B.1 |
-| Run the last 11 cases before Phase 6B starts? | Yes, injection cases first |
+| Run the last 11 cases before Phase 6B starts? | Yes, injection cases first. Done on 27 December 2026 |
 | Is an AI check that runs only on request acceptable, given that it uses the reader's credit? | Open. Not in the application for now |
 | Are the suggested limits right for the intended readers? | Open |
 | Who confirms the labels, in English and in Arabic? | Open. The [review page](README.md#review-the-answers) is ready |

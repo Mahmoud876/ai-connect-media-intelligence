@@ -11,10 +11,10 @@
 | 5 | Approved with corrections | Side-by-side comparison, Arabic and English reports with checked evidence, local report management, Markdown export and print layout |
 | 5.1 | Approved | Incomplete analyses cannot become reports, reports match the selected language, damaged report storage is preserved and recoverable |
 | 6A | Conditionally approved | 81 evaluation cases, reproducible runner, baseline of the unchanged Phase 5.1 code, [proposed verification architecture](evals/VERIFICATION.md) |
-| 6A.1 | Waits for the last 11 provider cases | Corrected scoring, preserved answers and drafts, a prepared continuation, a review page for people |
-| 6B.1 | Starts when 6A.1 is complete | Fix the defects and causes found in 6A: timeline, tool names in sources, malformed comparisons, invented roles, agreements, order, working notes, citation warnings, time limits and recovery |
+| 6A.1 | Complete | Corrected scoring, preserved answers and drafts, a prepared continuation, a review page for people |
+| 6B.1 | In progress | Fix the defects and causes found in 6A: timeline, tool names in sources, malformed comparisons, invented roles, agreements, order, working notes, citation warnings, time limits and recovery |
 | Later in 6B | Not approved | An AI check of claims, first in the evaluation. No such check in the application |
 | 7 | Pending | Production polish, accessibility, reliability, broader tests and documentation |
 | 8 | Pending | Deployment readiness and demonstration materials |
 
-Phase 6B.1 changes `src/`, and the last baseline cases need it unchanged, so they come first. Stop after Phase 6B.1 for an independent review. No public deployment is part of this checkpoint.
+Stop after Phase 6B.1 for an independent review. No public deployment is part of this checkpoint.
