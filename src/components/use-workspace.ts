@@ -85,19 +85,20 @@ export function useWorkspace(sources: Source[]) {
   }
 
   // Screens get their own history entry, so Back leaves a comparison or a report.
-  function go(patch: Pick<Patch, "screen" | "report" | "comparing">) {
-    const next = { ...state, ...patch };
+  function go(patch: Pick<Patch, "screen" | "report" | "comparing" | "selected">) {
+    // Whoever has seen another screen no longer needs the introduction.
+    const next = { ...state, ...patch, welcome: state.welcome && patch.screen === "library" };
     const url = new URL(location.href);
     url.searchParams.delete("source");
     if (next.screen !== state.screen || next.report !== state.report) {
       history.pushState({ signalLens: historySnapshot(next) }, "", url);
     }
     setTarget(undefined);
-    dispatch(patch);
+    dispatch({ ...patch, welcome: next.welcome });
   }
 
   return {
-    go, state, apply, current, filtered, open, warning, dismiss: () => setWarning(""),
+    ready: !!loaded, go, state, apply, current, filtered, open, warning, dismiss: () => setWarning(""),
     target: state.screen === "library" && state.reading && current?.id === target?.id ? target : undefined,
   };
 }

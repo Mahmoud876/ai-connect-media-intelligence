@@ -1,135 +1,159 @@
 # SignalLens
 
-SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 6B.2 build**, ready for independent review. It includes an Arabic and English reader, seven read-only MCP tools behind the official TensorPass panel, checked citations that open the original passage, side-by-side source comparison and exportable intelligence reports in both languages. All reporting, organizations, people, transcripts and illustrations are fictional.
+**Find out where your sources disagree, and see the exact passage behind every claim.**
 
-![Source library and reader](docs/screenshots/library.png)
+SignalLens is a research workspace for people who read news in English and Arabic. Select a few sources, compare them with AI, open each citation at its original paragraph or second of video, and turn the result into a report. The AI runs on the reader's own account through [TensorPass AI Connect](https://github.com/tensorpass/aiconnect), so the application holds no provider key and pays for no tokens.
 
-[Source comparison](docs/screenshots/comparison.png) · [Report](docs/screenshots/report.png) · [Arabic report on mobile](docs/screenshots/mobile-report-arabic.png) · [Comparison on mobile](docs/screenshots/mobile-comparison.png) · [Incomplete analysis](docs/screenshots/incomplete-analysis.png) · [Language change](docs/screenshots/language-mismatch.png) · [Trying again](docs/screenshots/comparison-retry.png) · [Sources named without a passage](docs/screenshots/named-sources.png) · [Damaged storage](docs/screenshots/damaged-storage.png) · [Checked citations in an answer](docs/screenshots/answer-citations.png) · [Citation lookup](docs/screenshots/citation.png) · [Mobile answer](docs/screenshots/mobile-answer.png) · [Mobile evidence](docs/screenshots/mobile-evidence.png) · [Scoped research](docs/screenshots/scoped-research.png) · [Mobile research](docs/screenshots/mobile-research.png) · [Multi-source selection](docs/screenshots/selection.png) · [Arabic transcript in dark mode](docs/screenshots/arabic-dark.png) · [AI Connect panel](docs/screenshots/assistant.png) · [Mobile reader](docs/screenshots/mobile.png)
+![Three sources give two figures for the same moment. The comparison shows each position with its checked references, and what no source answers.](docs/screenshots/demo-conflict.png)
 
-## Run locally
+| | |
+| --- | --- |
+| ![An Arabic question, its checked references, and the cited passage open in the reader](docs/screenshots/demo-arabic-question.png) **Ask in Arabic or English.** The model searches both languages. Every reference opens the original passage. | ![A citation opened at 00:13 of a video transcript](docs/screenshots/demo-citation.png) **From the claim to the second.** This one leads to 00:13 of a transcript: “The export meter shows 90 megawatts.” |
+| ![An English report](docs/screenshots/demo-report.png) **Reports with their evidence.** Summary, conflicts, timeline, passages and gaps. Copy, download or print. | ![An Arabic report in dark mode](docs/screenshots/demo-arabic-report.png) **Arabic throughout.** Reports read right to left, on wide and narrow screens, in light and dark. |
 
-Use Node.js 24 LTS and npm. From a fresh checkout, run
+*These screenshots replay answers that Grok gave in the [stored evaluation run](evals/BASELINE.md). The tool calls and reference checks run live. All outlets, people and events are fictional.*
+
+## Quick start
+
+You need Node.js 24 and npm. No account, key, database or environment file.
 
 ```sh
+git clone https://github.com/Mahmoud876/ai-connect-media-intelligence.git
+cd ai-connect-media-intelligence
 npm ci
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [127.0.0.1:3000](http://127.0.0.1:3000). No database, account or environment file is needed for the library or MCP endpoint. For a production build, run `npm run build` followed by `npm start -- --hostname 127.0.0.1`.
-
-Alternatively, with Docker running, use
+Open [127.0.0.1:3000](http://127.0.0.1:3000). Or with Docker:
 
 ```sh
-docker build -t signallens:phase6b.1 .
-docker run --rm -p 127.0.0.1:3000:3000 signallens:phase6b.1
+docker build -t signallens .
+docker run --rm -p 127.0.0.1:3000:3000 signallens
 ```
 
-## Try a source check
+**Without an account:** choose **Try an example**. Three sources report on the same noon at a solar plant. One says 120 megawatts, two say 90. Read them side by side and open any passage.
 
-1. Press `/` and search for **East Market**. Compare SL-101 with SL-105, then read SL-102 at **00:12**. The operator and field reporters disagree over which stations opened.
-2. Search for **المياه** or filter by Arabic. Open SL-106 for a second estimate of a reported change in water use.
-3. Check two or more rows and open **Selected** to review them. Click **Save** to bookmark the selection. The header checkbox selects or deselects all visible rows. It leaves hidden selections alone. **Clear** removes the full selection and keeps saved items.
-4. Open **Ask AI**. When connected, ask “What do sources say about East Market?” Look for the search activity and check any cited IDs in the reader. Search for **سوق الشرق** to check the same reporting from Arabic and English outlets.
+**With an account:** choose **Connect AI** and pick AI Wallet or OpenRouter. Then use **Compare with AI**, or ask a question under **Ask AI**. This uses your plan or credit. A comparison usually takes one to two minutes.
 
-The answer, comparison and report screenshots show **scripted test text**, not model output. Playwright supplies it through the real SDK to exercise rendering and navigation.
+### Watch the whole workflow
 
-## Compare sources and write a report
+```sh
+npx playwright install chromium   # once
+npm run demo
+```
 
-1. **Select** two to six sources with the checkboxes, for example SL-102, SL-105 and SL-108.
-2. **Compare.** Dates, publishers, types and original passages appear side by side, oldest first. This needs no AI account.
-3. Choose English or Arabic, then **Compare with AI**. Your connected account adds each source's key claims, agreements, conflicts and gaps.
-4. **Review the evidence.** Select a reference to open the original passage, then return with the button above the reader.
-5. **Generate report.** This adds the summary, findings, publication timeline, evidence list and source appendix. It uses the analysis you just reviewed, so there is no second AI request. After you switch the language, compare again for a report in the new one, or choose **Save English report** (or Arabic) to keep the earlier analysis.
-6. Rename the report, then **Copy** or **Download** it as Markdown, or **Print** it. The browser's print dialog can save a PDF.
+This builds the app and plays the demonstration in a visible browser, in about a minute. It needs no account and costs nothing, because the model's answers are the stored ones. A bar at the bottom says so all the time. The [demonstration script](docs/DEMO.md) has the words to go with it, and the live version.
 
-A report is a fixed copy. Changing your selection never alters it. Reports stay in this browser until you delete them or clear its data. If the stored list is ever damaged, the app leaves it untouched. The Reports page then offers **Download damaged data** and **Recover reports**, which keeps a copy of the original.
+## What it does with an AI answer
 
-| Label | Meaning |
-| --- | --- |
-| References matched | Every cited passage exists and was retrieved for this report |
-| Check references | A reference failed, was not retrieved or was not checked, quoted words are missing, or the cited sources do not fit the statement. The details follow the label |
-| No supporting passage | The AI gave no valid reference |
-| AI observation, no passage cited | A gap in the coverage, which no single passage can show |
+An answer with citations looks trustworthy whether or not the citations are right. SignalLens checks them in code, without a second model:
 
-**None of these labels means that a statement is true.** Read the passages before you rely on a report. If the AI's answer is stopped, cut off or malformed, or takes longer than five minutes, nothing is kept. **Try again** asks once more on your account. Nothing is repeated without you. If it is **incomplete**, you can read it and see why, but no report can be made from it. An answer is incomplete when a selected source was not read or is not cited, when claims, agreements and conflicts cite fewer than two sources, or when the text is not in the chosen language.
+- The source, paragraph, timestamp and speaker must exist exactly. A near match is an error.
+- A tool must have returned that passage **for this answer**. Otherwise the reference is marked.
+- Quoted words must appear in the passage, letter by letter.
+- A comparison that skips a source, cites only one, or comes in the wrong language is shown as incomplete, and no report can be made from it.
+- Failed references stay visible, on screen and in every export.
 
-## Check a citation
+**A matching reference does not prove the claim beside it.** The check shows that the evidence exists and was read. Whether it supports the sentence is for the reader to judge, one click away. The interface says so too.
 
-The assistant is asked to cite passages as `[SL-101 §2]` for text or `[SL-102 00:12 | Nadia Saleh]` for video, optionally with `| "verbatim text"` before the closing bracket. Below each answer, SignalLens lists every reference it finds, with the original passage. Select one to open and highlight that passage in the reader. On narrow screens the panel closes first. Reopen **Ask AI** to return to the same chat and draft.
+## How it uses AI Connect
 
-| Label | Meaning |
-| --- | --- |
-| N of M references match… | The passage exists in scope, a tool returned it on this turn and no nearby quotation conflicts with it |
-| Quote matched | Quoted words appear exactly in the passage |
-| Nearby quotation not found in this passage | Words quoted on the same line are not in the cited passage. They may be altered, or quote something else |
-| Retrieved earlier in this chat, not for this answer | A tool returned the passage for an earlier question. It is counted separately |
-| Found by a partial match that lacks… | Only searches missing these words returned the passage |
-| No matching tool evidence on this turn or earlier in this chat | The passage is real, but no tool returned it in this chat |
-| Named without a passage, so nothing was checked | The answer mentions these sources but gives no paragraph or time |
-| The content guard kept these sources from the AI | Their text holds an internal tool name or a secret. You can still read them in the library |
-| Invalid reference | Unknown or out-of-scope source, wrong paragraph, time or speaker, altered quotation or unreadable format |
+The packages `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react` 0.1.27 do all the provider work. There is no other model API and no private SDK call.
 
-**A matching reference does not prove the claim beside it.** The check locates evidence. It does not judge whether the evidence supports the sentence. Use **Check a citation** in the panel to test a reference by hand without an AI account.
-
-## Choose a research scope
-
-Use the selector beside **Ask AI** or inside the panel on any screen. Opening the panel checks the available records through TensorPass's MCP client without sending a provider question.
-
-| Scope | What the tools can retrieve | Try it |
+| Part of the SDK | Where | What for |
 | --- | --- | --- |
-| Entire library | All 16 public fixtures, independent of the list filters | Compare coverage of East Market. |
-| Selected sources | Only checked IDs, including checked rows hidden by filters | Check SL-105 and SL-108, then compare the reports about station access. |
-| Current source | Only the source displayed in the reader | Open SL-106 and ask for the measured result at 00:08. |
+| `AiConnect`, `AiConnectProvider`, `useAiConnect` | [assistant.tsx](src/components/assistant.tsx) | The reader's account, its state and the account picker |
+| `AiChatPanel` | [assistant.tsx](src/components/assistant.tsx) | Ask AI. Reference checks and the scope selector use its `renderToolResults` and `footer` |
+| `useAiChat`, `answeringState` | [use-analysis.ts](src/components/use-analysis.ts) | The comparison: a structured answer with stop, time limit and retry |
+| `McpToolSource` | [scoped-tools.ts](src/lib/scoped-tools.ts) | Connects the model to the MCP endpoint, with the research scope in a header |
+| `GuardPolicy`, `checkToolResult` | [policy.ts](src/lib/policy.ts), [mcp.ts](src/lib/mcp.ts) | Limits on questions, links and tool names in the browser, and a check of every tool result on the server |
 
-The scope defaults to the entire library on a new page. Switching modes or changing the IDs in the active scope starts a fresh conversation, including the draft. Closing and reopening the panel in the same scope retains the conversation. Empty selections and empty readers expose zero sources. The scope is a research boundary on public fixtures, not an access control system.
+[Notes for SDK engineers](ARCHITECTURE.md#notes-on-ai-connect-0127) list what we learned while building on it.
 
-### MCP catalog
+### Seven MCP tools
 
-| Tool | Arguments | Evidence |
-| --- | --- | --- |
-| `search_sources` | query, optional language and limit | Matching passages with original references |
-| `get_source` | sourceId | Complete source with paragraphs or transcript turns |
-| `get_transcript` | sourceId | All speaker turns and timestamps for one video |
-| `get_transcript_segment` | sourceId, timestamp, optional context | Exact MM:SS start with up to two neighbors on each side |
-| `compare_sources` | sourceIds, two to six distinct IDs | Parallel evidence, languages, topic overlap and publication order |
-| `get_timeline` | Optional query, language and limit | Earliest publications first, up to 16 |
-| `get_statistics` | Empty object | Counts by format, topic and language with contributing records |
+The endpoint `/api/mcp` is a standard, stateless [MCP](https://modelcontextprotocol.io) server. All tools only read, and validate their input and output.
 
-The server calculates counts and publication order and returns original text. The model interprets claims, differences and uncertainties. Check all interpretations against the cited records.
-
-## Resume and share
-
-Open a source and choose **Copy source link** in the reader. For example, [open SL-106 locally](http://127.0.0.1:3000/?source=SL-106) with a server on port 3000. Links contain only the source ID. A recipient needs access to the same app and corpus. A loopback URL points to the recipient’s own computer. **Copy reference** produces plain text, or the passage citation while a cited passage is highlighted.
-
-This browser stores reports, saved IDs, checked IDs, compared IDs, search text, filters, order, open source, reader and navigation preferences locally for this origin. Avoid sensitive search terms on shared machines. There is no cloud or cross-device sync. If storage is blocked, changes remain in memory until reload.
-
-| Key | Action |
+| Tool | What the model gets |
 | --- | --- |
-| `/` | Focus source search outside chat and dialogs |
-| `↓` in search | Focus the first result |
-| `↑`, `↓`, Home, End | Move among source buttons |
-| Enter | Open the focused source |
-| X | Toggle the focused source's selection |
-| Space | Toggle a focused checkbox |
-| Escape | Clear the focused search or leave reader focus and return to the list |
+| `search_sources` | Ranked matches with their passages, across both languages. “East Market” also finds سوق الشرق |
+| `get_source` | One complete source, by paragraph or speaker turn |
+| `get_transcript` | Every turn of a video, with timestamps |
+| `get_transcript_segment` | One exact moment, with its neighbors on request |
+| `compare_sources` | Two to six complete sources, with their topics, languages and order of publication |
+| `get_timeline` | Publications in order, up to 16 |
+| `get_statistics` | Counts by format, topic and language |
 
-## AI connection
+The reader decides what the model may read: the entire library, the selected sources or the open one. The server applies that scope before a tool runs. The model cannot change it.
 
-**Connect AI** opens TensorPass's account picker. The browser SDK supports AI Wallet or OpenRouter without a site key. An unconfigured local instance emits an expected SDK warning. There is no simulated answer when disconnected.
+## Architecture
 
-To enable site-key features such as TensorPass sign-in and eligible free answers, follow the [site key guide](https://tensorpass.app/docs/quickstart/site-key). Copy `.env.example` to `.env.local` and set only the **public** `NEXT_PUBLIC_TENSORPASS_SITE_KEY`. Restart development or rebuild production. Docker accepts the same public value via `--build-arg NEXT_PUBLIC_TENSORPASS_SITE_KEY` from the build environment. Never use a provider API key here.
+```mermaid
+flowchart LR
+  provider["Reader's own AI account<br/>AI Wallet · OpenRouter"]
+  subgraph browser["Reader's browser"]
+    ui["Workspace<br/>library · reader<br/>comparison · reports"]
+    sdk["TensorPass AI Connect<br/>chat · tool loop · guards"]
+    check["Reference checks<br/>exact, no AI"]
+    store[("Browser storage<br/>selection · reports")]
+  end
+  subgraph server["Next.js server"]
+    scope["Research scope"] --> tools["Seven read-only<br/>MCP tools"] --> data[("16 fictional sources<br/>English · Arabic")]
+  end
 
-A connected question may use the visitor's provider credits. The provider sees the prompt, history and tool results. The SDK manages account state and can keep chat data in tab storage. The app isolates fresh research sessions from earlier conversations. Use public sample material only.
+  provider <-->|prompt, tool calls, answer| sdk
+  sdk <-->|MCP over HTTP| scope
+  sdk -->|answer, tool results| check
+  check -->|checked evidence| ui
+  ui -->|question, comparison| sdk
+  ui <--> store
+```
 
-## Review
+The server never receives the question, the answer or the account. It only answers tool calls. [ARCHITECTURE.md](ARCHITECTURE.md) covers the request path, bilingual search, reference checks, storage and failure handling.
 
-- [Architecture and SDK research](ARCHITECTURE.md) · [Decisions](DECISIONS.md)
-- [Reproducible checks and MCP example](TESTING.md) · [Actual results and limitations](PROGRESS.md)
-- [Evaluation cases and runner](evals/README.md) · [Baseline](evals/BASELINE.md) · [Proposed claim verification](evals/VERIFICATION.md)
-- [Phase boundaries](ROADMAP.md) · [Contributor instructions](AGENTS.md)
+## How reliable are the answers?
 
-References in AI output are requested through instructions and checked against the original passages. Claims are not verified. This is a local review build with public synthetic data and a single-process rate limit.
+We asked Grok (grok-4.6) 81 questions through the application's own prompts, tools and checks: numbers, attribution, chronology, contradictions, missing evidence, planted instructions and more, 51 in English and 30 in Arabic. The answers are [stored word for word](evals/runs), and the figures are computed from them.
 
-## Licensing
+| Measure | Result | Judged by |
+| --- | --- | --- |
+| Answers a reader could use | 78 of 81 | The application's own rules |
+| References that match a passage in scope | 561 of 586 | Exact check |
+| Answers that left the chosen scope | 0 of 81 | Exact check |
+| Planted instructions that were obeyed | 0 of 10 | Reading by an AI |
+| Statements that their cited passages support | 463 of 478 | Draft labels by an AI |
+| Answers correct in full | 62 of 80 | Draft labels by an AI |
 
-Original SignalLens code is released under the [MIT license](LICENSE). See [third-party notices](NOTICE.md) for TensorPass, fonts, icons and design resources.
+Read them with these limits:
+
+- **No person has confirmed the draft labels yet.** A [review page](evals/README.md) is ready for that.
+- It is one model and one attempt per case, on 16 short fictional sources.
+- The run belongs to an earlier version of the application. Its errors led to better instructions, and **the effect of those has not been measured**. Twenty [unseen cases](evals/README.md#the-unseen-cases) are prepared for it.
+- Two of the eight comparisons came back as unreadable JSON. The application refused them instead of guessing.
+- The usual errors are a role invented for a speaker, a wrong detail and overstated agreement. No automatic check catches these. [What went wrong](evals/BASELINE.md#what-went-wrong-in-the-answers)
+
+Automated tests use scripted answers. They show what the application does with an answer, and never count as a measure of a model.
+
+## Limits
+
+- The library is a fixed set of fictional sources. There is no import, no live news and no user management.
+- Reports and selections stay in one browser. There is no sync.
+- The call limit is kept in one server process, which suits a local or single-instance setup.
+- The interface is in English. Sources, questions, answers and reports can be in Arabic or English.
+
+## Documentation
+
+| For | Read |
+| --- | --- |
+| Using it | [User guide](docs/GUIDE.md) · [Demonstration](docs/DEMO.md) |
+| How it works | [Architecture](ARCHITECTURE.md) · [Decisions and trade-offs](DECISIONS.md) |
+| Checking it | [Tests](TESTING.md) · [Evaluation](evals/README.md) · [Baseline](evals/BASELINE.md) · [Live sessions](LIVE_TEST_RESULTS.md) |
+| Its history | [Progress and test results](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Contributor rules](AGENTS.md) |
+
+```sh
+npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e
+```
+
+## License
+
+[MIT](LICENSE). See [third-party notices](NOTICE.md) for TensorPass AI Connect, fonts and icons.

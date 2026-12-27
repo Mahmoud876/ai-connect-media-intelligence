@@ -12,10 +12,10 @@
 | 5.1 | Approved | Incomplete analyses cannot become reports, reports match the selected language, damaged report storage is preserved and recoverable |
 | 6A | Conditionally approved | 81 evaluation cases, reproducible runner, baseline of the unchanged Phase 5.1 code, [proposed verification architecture](evals/VERIFICATION.md) |
 | 6A.1 | Approved | Corrected scoring, preserved answers and drafts, a prepared continuation, a review page for people |
-| 6B.1 | Conditionally approved | Fix the defects and causes found in 6A: timeline, tool names in sources, malformed comparisons, invented roles, agreements, order, working notes, citation warnings, time limits and recovery. The effect on live answers is not measured yet |
-| 6B.2 | Ready for review | End a library request whose answer has started when the reader stops, clean up after every request, 20 unseen evaluation cases, a prepared provider run |
+| 6B.1 | Approved | Fix the defects and causes found in 6A: timeline, tool names in sources, malformed comparisons, invented roles, agreements, order, working notes, citation warnings, time limits and recovery. The effect on live answers is not measured yet |
+| 6B.2 | Approved | End a library request whose answer has started when the reader stops, clean up after every request, 20 unseen evaluation cases, a prepared provider run |
 | Later in 6B | Not approved | An AI check of claims, first in the evaluation. No such check in the application |
-| 7 | Pending | Production polish, accessibility, reliability, broader tests and documentation |
-| 8 | Pending | Deployment readiness and demonstration materials |
+| 7 | Ready for review | First use, recovery, accessibility and loading, a new README and user guide, a demonstration that needs no account |
+| 8 | Not approved | Public deployment: trusted ingress, a shared call limit and a site key |
 
-Stop after Phase 6B.2 for an independent review. No public deployment is part of this checkpoint.
+Stop after Phase 7 for an independent review. No public deployment is part of this checkpoint.

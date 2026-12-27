@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowDownUp, Bookmark, Check, GitCompareArrows, ListFilter, Search, SearchX, X } from "lucide-react";
 import { maxSources, minSources } from "@/lib/analysis";
 import { directionOf } from "@/lib/report-labels";
@@ -9,7 +9,8 @@ import { ChoiceMenu, dateOf, IconButton, Illustration } from "./ui";
 
 const formats = { Article: "Articles", "Video transcript": "Video transcripts", Document: "Documents" };
 
-export function SourceList({ state, apply, rows, active, open, reset, compare }: {
+export function SourceList({ state, apply, rows, active, open, reset, compare, welcome }: {
+  welcome?: ReactNode;
   compare: () => void;
   state: WorkspaceState;
   apply: (patch: Partial<WorkspaceState>) => void;
@@ -103,6 +104,7 @@ export function SourceList({ state, apply, rows, active, open, reset, compare }:
             <button aria-label="Clear selection" onClick={() => { apply({ selected: [] }); field.current?.focus(); }}>Clear</button>
           </div>
         )}
+        {selected.length > 0 && selected.length < minSources && <p className="limit">Select one more source to compare.</p>}
         {selected.length > maxSources && <p className="limit">Compare up to {maxSources} sources at a time.</p>}
       </div>
       <div className="min-h-0 overflow-y-auto" ref={list}>
@@ -140,6 +142,7 @@ export function SourceList({ state, apply, rows, active, open, reset, compare }:
           </div>
         )}
       </div>
+      {welcome}
     </section>
   );
 }

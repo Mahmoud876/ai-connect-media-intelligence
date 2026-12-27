@@ -12,7 +12,7 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright starts the production build on 127.0.0.1 ports 3206, 3208, 3209 and 3210, one per test file, because each server allows 90 tool calls a minute. It also builds the separate [evaluation page](evals/README.md) and starts it on port 3207, always with a fresh server. Outside CI it reuses servers already running there. Leave the ports free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the twenty review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
+Playwright starts the production build on 127.0.0.1 ports 3204, 3205, 3206, 3208, 3209 and 3210, one per test file, because each server allows 90 tool calls a minute. It also builds the separate [evaluation page](evals/README.md) and starts it on port 3207, always with a fresh server. Outside CI it reuses servers already running there. Leave the ports free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
 
 ## What the tests prove
 
@@ -21,14 +21,15 @@ Playwright starts the production build on 127.0.0.1 ports 3206, 3208, 3209 and 3
 - **Playwright** exercises desktop selection, search, theme, focus, tablet navigation, mobile transcript reading, the SDK panel and account picker. A separate network test in the same suite runs McpToolSource against the production HTTP server.
 - **Docker** uses npm ci and a standalone production build. Start the image with the README instructions and use the HTTP check below. Run it with the same port as your container mapping.
 
-## Three kinds of evidence
+## Kinds of evidence
 
-Never mix them, and never report the first two as AI accuracy.
+Never mix them, and never report the first three as AI accuracy.
 
 | Kind | Where | Shows |
 | --- | --- | --- |
 | Without AI | `npm test`, `npm run eval` | Tools, scope, reference checks and scoring work as designed |
 | Scripted answers | `e2e/*.spec.ts` | The application and the evaluation page handle a given answer correctly |
+| Replayed answers | `npm run demo`, `demo/demo.spec.ts` | The application handles three stored answers of a real model. The tool calls run again, the model does not |
 | Real provider | `npm run eval:site` and the live checks below | How one model answered on one day |
 
 ## Evaluation checks
@@ -63,6 +64,18 @@ How to run the real evaluation and review its answers is in [evals/README.md](ev
 | answers.spec.ts | The whole timeline reaches the model after its first request was lost |
 
 To check the time limit by hand you need a provider that hangs, so the browser test moves the clock instead. All provider answers in these tests are scripted.
+
+## First use, recovery and accessibility checks
+
+| Automated layer | Verified behavior |
+| --- | --- |
+| examples.test.ts | The examples exist, cover one topic in both languages and state only figures that their sources contain. The introduction stays closed, and an older stored workspace keeps its data |
+| firstuse.spec.ts, workflow | From the first page to a comparison in one step, without an account or any request outside this computer. An example never replaces a selection. A running comparison stays visible from the library, and the browser asks before an unsaved analysis is lost |
+| firstuse.spec.ts, recovery | A failed source check can be repeated. A crash and a wrong address lead back without losing the selection. Each short message stays for its full time |
+| firstuse.spec.ts, accessibility | Skip link, titles, main landmark, and no axe-core violation or sideways scrolling in six views on wide and narrow screens in both themes. The SDK's own panel is left out |
+| demo.spec.ts | The demonstration from an Arabic question to a report, and an Arabic report, with stored answers and live tool calls |
+
+axe-core finds only part of all accessibility problems. No test with a screen reader was made.
 
 ## Account-free MCP check
 

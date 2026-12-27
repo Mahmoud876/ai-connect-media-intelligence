@@ -8,6 +8,7 @@ import type { StoredReports } from "@/lib/report-store";
 import type { Source } from "@/lib/source";
 import { Conflicts, Statements } from "./statement";
 import { IconButton, MixedText } from "./ui";
+import { useNotice } from "./use-notice";
 import { reportStore } from "./use-reports";
 
 type Navigate = (target: PassageTarget) => void;
@@ -160,14 +161,12 @@ export function Reports({ stored, current, library, navigate, show, compare }: {
 }) {
   const { reports, held, damaged } = stored;
   const { save, remove } = reportStore;
-  const [notice, setNotice] = useState("");
+  const [notice, tell] = useNotice(2500);
   const [deleting, setDeleting] = useState("");
   const report = reports.find(row => row.id === current);
+  // An open report brings the main heading of the page.
+  const Heading = report ? "h2" : "h1";
 
-  function tell(message: string) {
-    setNotice(message);
-    window.setTimeout(() => setNotice(""), 2500);
-  }
   async function copy() {
     if (!report) return;
     try {
@@ -185,7 +184,7 @@ export function Reports({ stored, current, library, navigate, show, compare }: {
   return (
     <div className="reports" data-open={!!report}>
       <section className="report-list" aria-label="Saved reports">
-        <h2>Reports <span className="count">{reports.length}</span></h2>
+        <Heading>Reports <span className="count">{reports.length}</span></Heading>
         <StorageNotice stored={stored} />
         {reports.map(row => <button key={row.id} aria-current={row.id === current} onClick={() => show(row.id)}>
           <strong dir={directionOf(row.language)} lang={row.language}>{row.title}</strong>

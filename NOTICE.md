@@ -6,4 +6,4 @@ SignalLens uses the official TensorPass packages. The integration follows patter
 - Inter Variable, copyright 2020 The Inter Project Authors, distributed through Fontsource under the [SIL Open Font License](docs/licenses/Inter-OFL.txt).
 - Lucide icons include Feather-derived work. See the [ISC and MIT notices](docs/licenses/Lucide.txt).
 
-Additional packages retain their own licenses. Exact versions are in package-lock.json. The artwork in public/synthetic.png was generated for this fictional dataset. The mark in public/mark.svg is original. The screenshots show the actual local application and unmodified provider branding in the SDK interface.
+Additional packages retain their own licenses. Exact versions are in package-lock.json. The artwork in public/synthetic.webp was generated for this fictional dataset. The mark in public/mark.svg is original. The screenshots show the actual local application and unmodified provider branding in the SDK interface.

@@ -1,11 +1,12 @@
 import { ArrowLeft, Bookmark, Check, Copy, FileText, Link2, Maximize2, Minimize2, Newspaper, Square, SquareCheck, Video } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { formatReference, locatorOf, type PassageTarget } from "@/lib/citations";
 import { sourceEvidence } from "@/lib/evidence";
 import { directionOf } from "@/lib/report-labels";
 import type { Source } from "@/lib/source";
 import { sourceLink } from "@/lib/workspace";
 import { dateOf, IconButton, Illustration } from "./ui";
+import { useNotice } from "./use-notice";
 
 export const mediaIcons = { Article: Newspaper, "Video transcript": Video, Document: FileText };
 
@@ -14,7 +15,7 @@ export function Reader({ target, source, saved, save, selected, select, expanded
   selected: boolean; select: () => void;
   source: Source; saved: boolean; save: () => void; expanded: boolean; expand: () => void; back: () => void;
 }) {
-  const [copy, setCopy] = useState("");
+  const [copy, setCopy] = useNotice(2000);
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!target) return;
@@ -35,7 +36,6 @@ export function Reader({ target, source, saved, save, selected, select, expanded
     } catch {
       setCopy("Clipboard unavailable");
     }
-    window.setTimeout(() => setCopy(""), 2000);
   }
   return (
     <section className="reader flex min-w-0 flex-1 flex-col" aria-label="Source reader" tabIndex={-1}>

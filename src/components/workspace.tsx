@@ -4,12 +4,13 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import {
   ArrowLeft, Bookmark, ChevronRight, CircleHelp, Database, Droplets, FileText, GitCompareArrows, Library, ListChecks,
-  Menu, Moon, PanelLeft, Sun, TrainFront, X, type LucideIcon,
+  LoaderCircle, Menu, Moon, PanelLeft, Sun, TrainFront, X, type LucideIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PassageTarget } from "@/lib/citations";
 import { maxSources, minSources } from "@/lib/analysis";
+import { examples } from "@/lib/examples";
 import { kinds, topics, type Source } from "@/lib/source";
 import { toggleGroup, type Screen, type View } from "@/lib/workspace";
 import { Assistant, AssistantProvider } from "./assistant";
@@ -24,8 +25,8 @@ import { useWorkspace } from "./use-workspace";
 const topicIcons = { "Coastal rail": TrainFront, "Solar energy": Sun, "Water supply": Droplets };
 const formats = { Article: "Articles", "Video transcript": "Video transcripts", Document: "Documents" };
 const screenNames = { library: "Source library", compare: "Compare sources", reports: "Reports" };
-function Navigation({ sources, view, choose, saved, selected, screen, go, reports }: {
-  screen: Screen; go: (screen: Screen) => void; reports: number;
+function Navigation({ sources, view, choose, saved, selected, screen, go, reports, running }: {
+  screen: Screen; go: (screen: Screen) => void; reports: number; running: boolean;
   sources: Source[]; view: View; choose: (next: View) => void; saved: string[]; selected: string[];
 }) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -43,8 +44,9 @@ function Navigation({ sources, view, choose, saved, selected, screen, go, report
       {item("Saved", Bookmark, saved.length)}
       {item("Selected", ListChecks, selected.length)}
       <h2>Research</h2>
-      <button aria-current={screen === "compare" ? "page" : undefined} onClick={() => go("compare")}>
-        <GitCompareArrows size={17} />Compare
+      <button aria-current={screen === "compare" ? "page" : undefined} onClick={() => go("compare")}
+        aria-label={running ? "Compare, AI is working" : undefined}>
+        <GitCompareArrows size={17} />Compare{running && <LoaderCircle className="spin ml-auto" size={14} />}
       </button>
       <button aria-current={screen === "reports" ? "page" : undefined} onClick={() => go("reports")}>
         <FileText size={17} />Reports<span className="ml-auto tabular-nums">{reports}</span>
@@ -66,10 +68,20 @@ function Navigation({ sources, view, choose, saved, selected, screen, go, report
             <Dialog.Content className="guide">
               <Dialog.Title>Workspace guide</Dialog.Title>
               <Dialog.Description>All reporting, outlets and illustrations here are fictional.</Dialog.Description>
-              <p>Press <kbd>/</kbd> to search within a view by keyword or source ID. Use ↑ and ↓ to move between sources, <kbd>Enter</kbd> to open one and <kbd>X</kbd> to toggle its checkbox. Press <kbd>Esc</kbd> to leave the reader or clear a search.</p>
-              <p>Checked sources stay selected across filters. Save the selection or open Selected to review it. This browser remembers your workspace. Copy a source link to share just that item.</p>
-              <p>To write a report, check two to six sources, choose Compare, run the comparison with your AI account, then generate the report. Review the evidence before you copy, download or print it. Reports are fixed copies stored in this browser.</p>
-              <p>In Ask AI, choose the entire library, checked sources or the current source. Changing scope or its source IDs starts a new chat. Your provider receives your questions and tool results. Open a checked reference to inspect the original passage. A matching reference does not prove a claim.</p>
+              <h3>From sources to a report</h3>
+              <ol>
+                <li>Select two to six sources with their checkboxes. A selection survives every filter.</li>
+                <li>Choose <b>Compare</b> to read them side by side. This needs no AI account.</li>
+                <li>Choose <b>Compare with AI</b> for claims, agreements, conflicts and gaps. It runs on your own account.</li>
+                <li>Open the references to read the original passages, then <b>Generate report</b>. Reports are fixed copies.</li>
+              </ol>
+              <h3>Ask AI</h3>
+              <p>Ask about the entire library, your selection or the open source. A new scope starts a new chat. Your provider receives your questions and the passages that its tools read.</p>
+              <p>References below an answer open the original passage. <b>A matching reference does not prove a claim.</b></p>
+              <h3>Keyboard</h3>
+              <p><kbd>/</kbd> search · <kbd>↑</kbd> <kbd>↓</kbd> move between sources · <kbd>Enter</kbd> open · <kbd>X</kbd> select · <kbd>Esc</kbd> leave the reader or clear a search</p>
+              <h3>Your data</h3>
+              <p>Selections, saved sources and reports stay in this browser. A copied source link shares only that source.</p>
               <Dialog.Close className="ask">Got it</Dialog.Close>
             </Dialog.Content>
           </Dialog.Portal>
@@ -80,14 +92,16 @@ function Navigation({ sources, view, choose, saved, selected, screen, go, report
 }
 
 export function Workspace({ sources }: { sources: Source[] }) {
-  const { state, apply, current, filtered, open, target, warning, dismiss, go } = useWorkspace(sources);
+  const { ready, state, apply, current, filtered, open, target, warning, dismiss, go } = useWorkspace(sources);
   const { view, saved, selected, collapsed, reading, screen, comparing, report } = state;
   const expanded = state.expanded && screen === "library";
   const stored = useReports();
   const [drawer, setDrawer] = useState(false);
   const [unsaved, setUnsaved] = useState(false);
+  const [running, setRunning] = useState(false);
   const [origin, setOrigin] = useState<{ screen: Screen; report: string }>();
   const research = useRef<HTMLElement>(null);
+  const main = useRef<HTMLElement>(null);
 
   // Shows a cited passage in the reader and remembers where to return.
   function inspect(passage: PassageTarget) {
@@ -108,6 +122,14 @@ export function Workspace({ sources }: { sources: Source[] }) {
     // An unsaved analysis is never thrown away from the library. The comparison screen asks first.
     go({ screen: "compare", ...(screen === "library" && unsaved || same ? {} : { comparing: selected }) });
   }
+
+  // An example fills an empty selection, so its sources show up in the library as well. It never replaces one.
+  function tryExample(ids: string[]) {
+    go({ screen: "compare", comparing: ids, ...(selected.length ? {} : { selected: ids }) });
+  }
+
+  const title = screen === "library" && reading && current ? current.title : screenNames[screen];
+  useEffect(() => { document.title = `${title} · SignalLens`; }, [title]);
 
   useEffect(() => {
     if (screen !== "library") research.current?.focus({ preventScroll: true });
@@ -151,12 +173,13 @@ export function Workspace({ sources }: { sources: Source[] }) {
   }, [current, reading, screen]);
 
   const nav = <Navigation sources={sources} saved={saved} selected={selected} view={view} choose={choose}
-    screen={screen} go={visit} reports={stored.reports.length} />;
+    screen={screen} go={visit} reports={stored.reports.length} running={running} />;
   return (
     <AssistantProvider>
       <Tooltip.Provider delayDuration={350}>
         <div className="shell" data-collapsed={collapsed} data-reading={reading && !!current}
           data-expanded={expanded && !!current}>
+          <a className="skip" href="#content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to content</a>
           <header className="top flex items-center">
             <Dialog.Root open={drawer} onOpenChange={setDrawer}>
               <Dialog.Trigger asChild><IconButton label="Open navigation" icon={Menu} className="mobile-nav" /></Dialog.Trigger>
@@ -187,21 +210,33 @@ export function Workspace({ sources }: { sources: Source[] }) {
               Back to the {origin.screen === "compare" ? "comparison" : "report"}</button></div>}
           <div className="panes flex min-h-0 flex-1">
             <aside>{nav}</aside>
+            <main ref={main} id="content" className="content flex min-w-0 flex-1" tabIndex={-1}>
             {/* Stays mounted, so opening a passage never cancels or loses an analysis. */}
             <section ref={research} className="research" hidden={screen !== "compare"} aria-label="Compare sources" tabIndex={-1}>
               {(screen === "compare" || comparing.length >= minSources) && <Comparison sources={sources.filter(row => comparing.includes(row.id))} selected={selected} unsaved={unsaved}
                 compare={() => go({ screen: "compare", comparing: selected })} browse={() => visit("library")}
-                navigate={inspect} onDraft={setUnsaved}
+                navigate={inspect} onDraft={setUnsaved} onRunning={setRunning} library={sources} choose={tryExample}
                 onReport={next => { reportStore.save(next); go({ screen: "reports", report: next.id }); }} />}
             </section>
             {screen === "reports" && <Reports stored={stored} current={report} library={sources} navigate={inspect} compare={() => visit("compare")}
               show={id => go({ screen: "reports", report: id })} />}
             {screen === "library" && <><SourceList key={view} state={state} apply={apply} rows={filtered} active={current?.id}
-              open={open} reset={() => choose("All sources")} compare={compare} />
+              open={open} reset={() => choose("All sources")} compare={compare}
+              welcome={ready && state.welcome && !selected.length && <section className="welcome" aria-label="Getting started">
+                <IconButton icon={X} label="Close" onClick={() => {
+                  apply({ welcome: false });
+                  document.getElementById("source-search")?.focus();
+                }} />
+                <h2>Do your sources agree?</h2>
+                <ol><li>Select</li><li>Compare</li><li>Report</li></ol>
+                <p>{examples[0].title} {examples[0].text}</p>
+                <button className="primary" onClick={() => tryExample(examples[0].ids)}>Try an example</button>
+              </section>} />
             {current && <Reader key={current.id} target={target} source={current} saved={saved.includes(current.id)}
               save={() => apply({ saved: toggleGroup(saved, [current.id]) })}
               selected={selected.includes(current.id)} select={() => apply({ selected: toggleGroup(selected, [current.id]) })}
               expanded={expanded} expand={() => apply({ expanded: !expanded, reading: true })} back={back} />}</>}
+            </main>
           </div>
         </div>
       </Tooltip.Provider>

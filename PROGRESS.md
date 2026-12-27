@@ -1,6 +1,48 @@
 # SignalLens progress
 
-**Phase 6B.2 complete and ready for independent review.** Updated 27 December 2026.
+**Phase 7 complete and ready for independent review.** Updated 27 December 2026.
+
+## Phase 7 · product polish and demonstration
+
+The review approved Phase 6B.2. This step changed how the product is found, loaded, recovered and presented. **The instructions to the AI, the tools, the reference checks, the evaluation cases and all stored results are unchanged. No provider was asked, and nothing was deployed.**
+
+| Found in the review of the interface | What changed |
+| --- | --- |
+| Nothing told a first reader what to do. The empty comparison showed one button | An introduction below the source list, three example comparisons and a guide that begins with the workflow. The first comparison takes one click and no account |
+| With one source selected, **Compare** was disabled without a reason | “Select one more source to compare.” |
+| A comparison takes one to two minutes, and its progress was invisible from other screens | The expected time, and a spinner in the navigation |
+| Reloading the page lost an analysis without a word | The browser asks first |
+| A failed source check in the panel could not be repeated | **Check again** |
+| A crash or a wrong address showed the framework's bare page | Pages that explain it and lead back, without touching stored data |
+| The timer of one short message could remove the next one too soon | Each message has its full time, and its timer ends with the screen |
+| No main landmark, no way to skip the navigation, one title for every screen, an unlabeled scope selector on wide screens | Added |
+| The first load was 3.6 MB, 3.1 MB of it one image | 0.84 MB. The largest element appears after 0.9 instead of 3.2 seconds at a simulated 10 Mbit/s. Single measurements on one computer |
+| The container used Node 22, the guides Node 24 | Both use Node 24 |
+
+No contrast problem and no sideways scrolling was found before or after. The installed SDK packages are the newest release, and `npm audit` reports nothing for the production dependencies. axe-core, already installed through the linter, is now a direct development dependency.
+
+**Presentation.** A new [README](README.md), a separate [user guide](docs/GUIDE.md), a [demonstration script](docs/DEMO.md) with a recommended scenario, and `npm run demo`. The demonstration replays stored Grok answers with a visible label. The tools, the reference checks and the report run live. It is a test and no part of the application.
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint, npm run typecheck, npm run build | Passed. The application has no new route |
+| npm test | 522 passed across 22 Vitest files |
+| Playwright | 55 passed in Chromium: 48 on the application, two for the demonstration, five on the evaluation pages. Answers are scripted or replayed |
+| Before the changes | The new browser tests on first use, recovery and accessibility failed with the Phase 6B.2 build |
+| Accessibility | axe-core finds no violation in six views, wide and narrow, light and dark. The SDK's panel is left out |
+| Docker | Built on Node 24. Runs as an ordinary user and contains no evaluation or demonstration code. The 50 application and demonstration tests also passed against the container. One test failed there at first, because it pressed **Stop** before the first question was sent. The test was corrected, not the application |
+| `npm run eval` | Every stored answer and draft label is unchanged, and so is every result page |
+| `npm run demo` | Played once in a visible browser, about a minute after the build |
+| Live provider | Not run |
+
+Known limits:
+
+- No person who is new to the product has tried it yet, and no screen reader was used.
+- The replayed answers come from the Phase 5.1 instructions. They show the product, not the effect of the later instructions, which is still unmeasured.
+- The replay shows OpenRouter as the connected account, because the SDK needs one. The label names Grok as the author.
+- A narrow source list has no main heading.
+- The words of the demonstration script were counted at 204 for 80 seconds and not yet spoken against a clock.
+- The limits of Phase 6B.2 and 6B.1 below still apply.
 
 ## Phase 6B.2 · final reliability and validation
 

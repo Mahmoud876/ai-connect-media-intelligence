@@ -114,3 +114,16 @@
 | Unseen cases with sources of their own | The instructions were developed while the 16 library sources were in use. New questions about them would only be half new. The search has no bilingual names for the new places, so finding a source in the other language can be harder. |
 | A set and version of their own for the unseen cases | Adding them to the 81 cases would have changed the version the baseline belongs to. |
 | Ask the baseline's application the unseen cases too | Without a result from before there is nothing to compare with. It costs another 20 questions. |
+
+## 2026-12-27 · Phase 7
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Show the workflow with real example comparisons, not with a tour | A first reader learns more from two numbers that disagree than from pointers at buttons. A tour would also cover the interface it explains. |
+| Replay stored answers for the demonstration and the main screenshots | Scripted text undersells the product, and a live run costs credit and varies. The answers are real, unchanged and always labeled. They come from an earlier version of the instructions. |
+| Keep the replay out of the application | A demonstration mode in the product would be a simulated answer in production. |
+| Recommend the solar plant, not the rail stations | The disagreement fits in one sentence, and the draft labels found no error in its stored answers. |
+| Ask before an unsaved analysis is lost | It costs the reader minutes and credit. Storing it would blur the line between an analysis and a report. |
+| Test accessibility with axe-core directly | It was already installed for the linter. No extra wrapper is needed. |
+| Build the container with Node 24 | The guides and the development setup use it. The image still used Node 22. |
+| Keep the interface in English | Translating it is a feature of its own. Content, questions, answers and reports work in Arabic. |

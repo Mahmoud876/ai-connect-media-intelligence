@@ -21,7 +21,7 @@ function stream(step: { calls: Call[] } | { text: string }) {
   ].map(chunk => `data: ${JSON.stringify(chunk)}\n\n`).join("") + "data: [DONE]\n\n";
 }
 
-export async function script(page: Page, steps: Step[]) {
+export async function script(page: Page, steps: Step[], pause = 0) {
   const sent: Sent[] = [];
   await page.route(url => !["127.0.0.1", "localhost"].includes(url.hostname), async route => {
     const request = route.request();
@@ -34,6 +34,7 @@ export async function script(page: Page, steps: Step[]) {
     if ("fail" in step) return route.fulfill({ status: step.fail, headers, contentType: "application/json", body: JSON.stringify({ error: { code: step.fail, message: "Scripted failure" } }) });
     // Never answered, so the page has to stop it.
     if ("hang" in step) return;
+    if (pause) await new Promise(resolve => setTimeout(resolve, pause));
     return route.fulfill({ status: 200, headers: { ...headers, "content-type": "text/event-stream" }, body: stream(step) });
   });
   await page.addInitScript(() => localStorage.setItem("aiconnect:web-account",

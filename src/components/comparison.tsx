@@ -1,8 +1,9 @@
 import { ArrowUpRight, FileText, GitCompareArrows, LoaderCircle, RotateCcw, Sparkles, Square } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { analysisLimitMs, maxSources, minSources, type Language } from "@/lib/analysis";
 import { locatorOf, type PassageTarget } from "@/lib/citations";
 import { byPublication, sourceEvidence } from "@/lib/evidence";
+import { examples } from "@/lib/examples";
 import { countsLine, createReport, missingLines, reportDetails, warningsOf, type Report } from "@/lib/report";
 import { directionOf, labels } from "@/lib/report-labels";
 import type { Source } from "@/lib/source";
@@ -21,10 +22,10 @@ const problems = {
 
 type Props = {
   sources: Source[]; navigate: (target: PassageTarget) => void;
-  onDraft: (draft: boolean) => void; onReport: (report: Report) => void;
+  onDraft: (draft: boolean) => void; onRunning: (running: boolean) => void; onReport: (report: Report) => void;
 };
 
-function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
+function Workspace({ sources: chosen, navigate, onDraft, onRunning, onReport }: Props) {
   const [sources] = useState(() => [...chosen].sort(byPublication));
   const { run, ready, partial, start, retry, stop, connected, running, activity } = useAnalysis(sources);
   const [language, setLanguage] = useState<Language>("en");
@@ -41,6 +42,14 @@ function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
   const unsaved = running || (!!shown && savedRun !== shown);
   useEffect(() => { onDraft(unsaved); }, [onDraft, unsaved]);
   useEffect(() => () => onDraft(false), [onDraft]);
+  useEffect(() => { onRunning(running); return () => onRunning(false); }, [onRunning, running]);
+  // The analysis lives in this tab only, and another one costs the reader time and credit.
+  useEffect(() => {
+    if (!unsaved) return;
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [unsaved]);
 
   function generate() {
     if (!draft || !ready || partialShown) return;
@@ -75,7 +84,7 @@ function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
       <div className="run-status" role="status">
         {running && <><LoaderCircle className="spin" size={15} /><span>{activity}… {run?.slow
           ? `This is taking longer than usual. It stops by itself after ${minutes} minutes, or press Stop.`
-          : "This uses your connected AI account."}</span></>}
+          : "This usually takes one to two minutes on your AI account. You can keep reading in the library."}</span></>}
         {run && outcome && outcome.status !== "ready" && outcome.status !== "incomplete" && <div className="retry">
           <div className="flag">{outcome.status === "failed" ? outcome.message : problems[outcome.status]} {
             shown ? `The earlier ${names[shown.language]} analysis is still below.` : "Nothing was kept."}</div>
@@ -87,7 +96,7 @@ function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
         {outcome?.status === "ready" && !mismatch && "Check the evidence below, then generate the report."}
         {!running && mismatch && !partialShown && `The analysis below is in ${names[ready.language]}. For a report in ${
           names[language]}, compare in ${names[language]} first.`}
-        {!run && "Dates, publishers and passages below come straight from the source records. AI adds claims, agreements, conflicts and gaps."}
+        {!run && "The passages below come straight from the source records and need no AI account. AI adds claims, agreements, conflicts and gaps."}
       </div>
       {partial && !running && <div className="incomplete" role="group" aria-label="Incomplete analysis">
         <p><strong>{ready ? "The latest answer is incomplete. The complete analysis is kept." :
@@ -157,8 +166,9 @@ function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
   );
 }
 
-export function Comparison({ sources, selected, compare, browse, unsaved, ...props }: Props & {
-  selected: string[]; unsaved: boolean; compare: () => void; browse: () => void;
+export function Comparison({ sources, library, selected, compare, browse, unsaved, choose, ...props }: Props & {
+  selected: string[]; unsaved: boolean; compare: () => void; browse: () => void; choose: (ids: string[]) => void;
+  library: Source[];
 }) {
   const ids = sources.map(row => row.id);
   const differs = selected.length >= minSources && selected.length <= maxSources &&
@@ -168,18 +178,28 @@ export function Comparison({ sources, selected, compare, browse, unsaved, ...pro
     <div className="research-body">
       <h1>Compare sources</h1>
       <p className="lead">{ready ? `${ids.length} sources, oldest publication first.` :
-        `Select ${minSources} to ${maxSources} sources in the library, then compare them here.`}</p>
+        `Select ${minSources} to ${maxSources} sources in the library, or start with an example. Reading them side by side needs no AI account.`}</p>
       {ready && differs && <div className="changed" role="note">
         <span>This comparison stays on {ids.join(", ")}. You have {selected.length} different sources selected.
           {unsaved && " Switching discards the AI analysis below."}</span>
         <button onClick={compare}><GitCompareArrows size={14} />Compare the selection</button>
       </div>}
       {ready ? <Workspace key={ids.join()} sources={sources} {...props} /> :
-        <div className="empty">
-          <GitCompareArrows size={24} />
-          {differs ? <button onClick={compare}>Compare the {selected.length} selected sources</button> : null}
-          <button onClick={browse}>Open the library</button>
-        </div>}
+        <>
+          <div className="research-bar">
+            {differs && <button className="primary" onClick={compare}>Compare the {selected.length} selected sources</button>}
+            <button className="secondary" onClick={browse}>Open the library</button>
+          </div>
+          <ul className="examples" aria-label="Example comparisons">{examples.map(({ ids, title, text }) => {
+            const rows = library.filter(row => ids.includes(row.id));
+            return <li key={title}>
+              <h2>{title}</h2>
+              <p>{text}</p>
+              <p className="none">{rows.map((row, i) => <Fragment key={row.id}>{i > 0 && " · "}<bdi lang={row.language}>{row.publisher}</bdi></Fragment>)}</p>
+              <button className="secondary" aria-label={`Compare these ${ids.length}: ${title}`} onClick={() => choose(ids)}><GitCompareArrows size={14} />Compare these {ids.length}</button>
+            </li>;
+          })}</ul>
+        </>}
     </div>
   );
 }

@@ -26,6 +26,7 @@ const workspace = navigation.extend({
   selected: ids,
   comparing: ids,
   collapsed: z.boolean().catch(false),
+  welcome: z.boolean().catch(true),
 });
 
 export type WorkspaceState = z.infer<typeof workspace>;

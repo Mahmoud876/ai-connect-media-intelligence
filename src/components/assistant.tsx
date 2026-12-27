@@ -20,6 +20,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   return <AiConnectProvider client={client} locale="en">{children}</AiConnectProvider>;
 }
 
+const unverified = "Could not verify sources";
 const statuses = {
   checking: "Checking AI…",
   noWallet: "Connect AI",
@@ -66,6 +67,8 @@ function ResearchPanel({ onEvidence, scope, rows, open, onOpenChange, ...control
     crypto.getRandomValues(new Uint32Array(4)).join("-"));
   const [ledger] = useState(createLedger);
   const [status, setStatus] = useState("Checking sources…");
+  const [attempt, setAttempt] = useState(0);
+  const failed = status === unverified;
   const ids = rows.map(row => row.id);
   const bilingual = new Set(rows.map(row => row.language)).size > 1;
   const expected = ids.join(",");
@@ -86,12 +89,12 @@ function ResearchPanel({ onEvidence, scope, rows, open, onOpenChange, ...control
         }
         setStatus(result.total === 1 ? "1 source" : `${result.total} sources`);
       } catch {
-        if (!signal.aborted) setStatus("Could not verify sources");
+        if (!signal.aborted) setStatus(unverified);
       }
     }
     const timer = window.setTimeout(checkInventory, 150);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [open, expected, tools]);
+  }, [open, expected, tools, attempt]);
 
   function navigate(target: PassageTarget) {
     if (!rows.some(row => row.id === target.id)) return;
@@ -117,7 +120,8 @@ function ResearchPanel({ onEvidence, scope, rows, open, onOpenChange, ...control
         <div className="scope-controls">
           <ScopePicker {...controls} />
           <CitationLookup rows={rows} navigate={navigate} />
-          <span role="status">{status}</span> · Changing scope starts a new chat.
+          <span role="status">{status}</span> {failed && <button type="button"
+            onClick={() => { setStatus("Checking sources…"); setAttempt(attempt + 1); }}>Check again</button>}· Changing scope starts a new chat.
         </div>
       }
       placeholder={ids.length ? "Ask about a source or topic…" : "No sources in scope"}

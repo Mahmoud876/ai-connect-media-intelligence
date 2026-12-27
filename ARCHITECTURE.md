@@ -185,6 +185,33 @@ The evaluation lives in [evals](evals/README.md) and is a separate Next.js site 
 
 **Instructions.** `evidenceRules` in `src/lib/policy.ts` is shared by the chat and the comparison. It covers roles, attribution, agreement, contradiction and dates in general terms. These are requests to a model. The app does not detect when one is ignored.
 
+## Phase 7 first use and recovery
+
+- **Examples.** `src/lib/examples.ts` holds three comparisons for a first visit. Each covers one topic in both languages, with sources that disagree. The texts are written by hand from the sources, a test compares their figures, and they never reach the AI. An example sets the compared sources. It fills the selection only if that is empty.
+- **Introduction.** The card below the source list belongs to the stored workspace (`welcome`). It goes away when closed or when another screen is opened, and appears after hydration in the list's own space, so the page does not move.
+- **An unsaved analysis** exists only in memory. While one is running or has no report yet, the browser asks before the page closes. The listener is removed with it.
+- **Failures.** `error.tsx` replaces the workspace, `global-error.tsx` the whole document and `not-found.tsx` a wrong address. They touch no stored data. **Open the library** uses a source link, which always leads to the library, even if the stored screen caused the failure.
+- **Short messages** share `useNotice`. Before, the timer of an earlier message could remove a later one too soon.
+- **Structure.** One main landmark, a link to skip the navigation, a title per screen and a main heading in the report list. A browser test checks six views with axe-core on wide and narrow screens in both themes. It leaves out the SDK's own panel and the rule for one main heading per page, which the narrow source list does not meet.
+- **Loading.** The illustrations are one WebP file of 256 kB instead of a PNG of 3.1 MB, and are requested with the page.
+
+## Notes on AI Connect 0.1.27
+
+Found while building with the installed version. None of it is worked around by changing the package or its interface.
+
+| Observation | What SignalLens does |
+| --- | --- |
+| The MCP client first tries a newer protocol version and an event stream. A stateless server on MCP SDK 1.32 answers 400 and 405, and the client goes on normally | Nothing. The browser console shows two failed requests when the panel opens |
+| When a tool call is stopped, the client reports it to the server but leaves the HTTP request open | `scopedTools` ends that request through the documented `fetch` option |
+| `AiChatPanel` has no supported way to stop an answer from outside | No time limit of its own for Ask AI |
+| `useAiChat` has no option for a response format | The instructions describe a JSON object, which is validated and never repaired |
+| The panel cannot render parts of an answer | References are links below the answer and stay plain text inside it |
+| `renderToolResults` is not told whether the answer is still arriving | A half-written reference can briefly look incomplete |
+| Chat history is keyed by panel variant and instructions | A random label in the instructions keeps chats of different scopes apart |
+| Without a site key the SDK writes one warning to the console | Nothing. It is expected |
+
+A stop method on the panel handle, a live flag in `ToolResultsContext`, a hook for rendering answer text and a response format would each remove one of these.
+
 ## Trust and limitations
 
 The source library is public by design. The route has no mutation, arbitrary URL fetch, SQL or file path input. Do not add private material without redesigning distribution, authentication, authorization and storage. The rate limiter is process-local and shared by all clients. Production needs a trusted ingress, shared enforcement and explicit host configuration.

@@ -6,8 +6,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   icons: { icon: "/mark.svg" },
-  title: "SignalLens · Source library",
-  description: "Read bilingual sample reporting and investigate it with TensorPass AI Connect.",
+  title: "Source library · SignalLens",
+  description: "Compare English and Arabic reporting, check every citation against the original passage and write a report with TensorPass AI Connect.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

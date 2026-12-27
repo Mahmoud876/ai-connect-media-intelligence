@@ -57,9 +57,9 @@ One file holds one model, one set and version of the cases and one version of `s
 
 | Order | Run | Application | Questions | What it can show |
 | --- | --- | --- | --- | --- |
-| 1 | `unseen-0dae14a-grok-4.6` | Current, `src` `0dae14a` | 20 | How the changed application does on cases nobody developed it on |
+| 1 | `unseen-001f507-grok-4.6` | Current, `src` `001f507` | 20 | How the changed application does on cases nobody developed it on |
 | 2 | `unseen-67a9f49-grok-4.6` | Of the baseline | 20 | The result from before, for comparison with run 1 |
-| 3 | `original-0dae14a-grok-4.6` | Current | 87 | Whether something that worked got worse |
+| 3 | `original-001f507-grok-4.6` | Current | 87 | Whether something that worked got worse |
 
 Runs 1 and 3 need no preparation. For run 2, put the baseline's application into a second copy of the repository, in another folder:
 
