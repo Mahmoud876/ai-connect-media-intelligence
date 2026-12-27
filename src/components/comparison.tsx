@@ -1,6 +1,6 @@
-import { ArrowUpRight, FileText, GitCompareArrows, LoaderCircle, Sparkles, Square } from "lucide-react";
+import { ArrowUpRight, FileText, GitCompareArrows, LoaderCircle, RotateCcw, Sparkles, Square } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { maxSources, minSources, type Language } from "@/lib/analysis";
+import { analysisLimitMs, maxSources, minSources, type Language } from "@/lib/analysis";
 import { locatorOf, type PassageTarget } from "@/lib/citations";
 import { byPublication, sourceEvidence } from "@/lib/evidence";
 import { countsLine, createReport, missingLines, reportDetails, warningsOf, type Report } from "@/lib/report";
@@ -11,10 +11,12 @@ import { Conflicts, Statements } from "./statement";
 import { dateOf } from "./ui";
 import { useAnalysis, type Answer } from "./use-analysis";
 
+const minutes = analysisLimitMs / 60_000;
 const problems = {
   stopped: "Stopped before it finished.",
+  expired: `No complete answer within ${minutes} minutes, so the request was stopped.`,
   withheld: "The content guard withheld this answer.",
-  invalid: "The AI's answer was cut off or not in the expected format, so it was not used. Try again.",
+  invalid: "The AI's answer was cut off or not in the expected format, so it was not used.",
 };
 
 type Props = {
@@ -24,7 +26,7 @@ type Props = {
 
 function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
   const [sources] = useState(() => [...chosen].sort(byPublication));
-  const { run, ready, partial, start, stop, connected, running, activity } = useAnalysis(sources);
+  const { run, ready, partial, start, retry, stop, connected, running, activity } = useAnalysis(sources);
   const [language, setLanguage] = useState<Language>("en");
   const [savedRun, setSavedRun] = useState<Answer>();
   const [opened, setOpened] = useState<Answer>();
@@ -71,10 +73,15 @@ function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
         </button>}
       </div>
       <div className="run-status" role="status">
-        {running && <><LoaderCircle className="spin" size={15} />{activity}… This uses your connected AI account.</>}
-        {outcome && outcome.status !== "ready" && outcome.status !== "incomplete" && <div className="flag">
-          {outcome.status === "failed" ? outcome.message : problems[outcome.status]} {
-            shown ? `The earlier ${names[shown.language]} analysis is still below.` : "Nothing was kept."}
+        {running && <><LoaderCircle className="spin" size={15} /><span>{activity}… {run?.slow
+          ? `This is taking longer than usual. It stops by itself after ${minutes} minutes, or press Stop.`
+          : "This uses your connected AI account."}</span></>}
+        {run && outcome && outcome.status !== "ready" && outcome.status !== "incomplete" && <div className="retry">
+          <div className="flag">{outcome.status === "failed" ? outcome.message : problems[outcome.status]} {
+            shown ? `The earlier ${names[shown.language]} analysis is still below.` : "Nothing was kept."}</div>
+          <button className="secondary" onClick={retry}><RotateCcw size={14} />{
+            run.language === language ? "Try again" : `Try again in ${names[run.language]}`}</button>
+          <span>A new try uses your AI account.</span>
         </div>}
         {outcome?.status === "incomplete" && <div className="flag">The AI’s answer is incomplete.</div>}
         {outcome?.status === "ready" && !mismatch && "Check the evidence below, then generate the report."}
@@ -86,7 +93,9 @@ function Workspace({ sources: chosen, navigate, onDraft, onReport }: Props) {
         <p><strong>{ready ? "The latest answer is incomplete. The complete analysis is kept." :
           "This analysis is incomplete, so no report can be made from it."}</strong></p>
         <ul>{missingLines(partial.outcome.missing, "en").map(line => <li key={line}>{line}</li>)}</ul>
-        <p>Compare again to retry. This uses your AI account.</p>
+        <p>{partial.outcome.missing.some(row => row.code === "withheld")
+          ? "Comparing the same sources again would not change this. Choose other sources for a report."
+          : "Compare again to retry. This uses your AI account."}</p>
         {ready && <button className="secondary" onClick={() => setOpened(partialShown ? undefined : partial)}>
           {partialShown ? "Show the complete analysis" : "Show the incomplete answer"}</button>}
       </div>}

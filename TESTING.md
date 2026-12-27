@@ -12,7 +12,7 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright starts the production build on 127.0.0.1 ports 3208, 3209 and 3210, one per test file, because each server allows 90 tool calls a minute. It also builds the separate [evaluation page](evals/README.md) and starts it on port 3207, always with a fresh server. Outside CI it reuses servers already running there. Leave the ports free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the eighteen review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
+Playwright starts the production build on 127.0.0.1 ports 3206, 3208, 3209 and 3210, one per test file, because each server allows 90 tool calls a minute. It also builds the separate [evaluation page](evals/README.md) and starts it on port 3207, always with a fresh server. Outside CI it reuses servers already running there. Leave the ports free to ensure the fresh build is tested. Set the environment variable `CAPTURE=1` to refresh the twenty review screenshots in docs/screenshots. Use a clean browser profile and the default keyless environment for these checks.
 
 ## What the tests prove
 
@@ -44,10 +44,23 @@ Never mix them, and never report the first two as AI accuracy.
 | evaluation-results.test.ts | Committed result pages match the stored answers. AI drafts and reviews by a person stay apart. A changed answer or draft label is named |
 | claim-checks.test.ts | The experimental checks for numbers, names, times, passages, causes and questions |
 | hostile-sources.test.ts | Sources with planted instructions cannot widen the scope through any tool, and reach a model only inside the SDK's envelope |
-| known-defects.test.ts | Two defects of the current code, marked as expected failures. Fixing one makes its test report it |
 | evaluation.spec.ts | Nothing is sent before a person confirms. A person can label English and Arabic answers with the keyboard. The page asks, saves, waits and tries again after a limit, pauses on an account problem, continues and stops, with scripted answers |
 
 How to run the real evaluation and review its answers is in [evals/README.md](evals/README.md).
+
+## Phase 6B.1 reliability checks
+
+| Automated layer | Verified behavior |
+| --- | --- |
+| tool-reliability.test.ts, timeline | All 16 publications in order, the limit of 16, and `truncated` with a 17th |
+| tool-reliability.test.ts, withheld sources | A source with a tool name or a secret is left out alone and named. Its text appears in no result of any tool. Scope still comes first. Neither a source nor its text can fake the notice |
+| tool-reliability.test.ts, lost requests | One repeat after silence or a dropped connection, none after a refusal or the reader's stop, a clear reason after the second failure, and a working next call |
+| instructions.test.ts | Chat and comparison get the same rules of evidence. The instructions hold no source ID, title, publisher or speaker. It cannot show that a model follows them |
+| evidence.test.tsx | Final punctuation inside a reference, the exact title or publisher of the cited source, a difference in capital letters only, and one notice for sources named without a passage |
+| recovery.spec.ts | A silent provider is stopped after five minutes and nothing is sent afterwards. Stop works even if the connection ignores it. An unreadable answer is asked again only on request, in its own language |
+| answers.spec.ts | The whole timeline reaches the model after its first request was lost |
+
+To check the time limit by hand you need a provider that hangs, so the browser test moves the clock instead. All provider answers in these tests are scripted.
 
 ## Account-free MCP check
 

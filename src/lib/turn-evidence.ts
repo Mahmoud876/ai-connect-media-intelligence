@@ -1,6 +1,8 @@
 import type { ChatTurn } from "@tensorpass/aiconnect-react";
 import { locatorOf, type Citation } from "./citations";
-import { compareOutput, segmentOutput, sourceOutput, timelineOutput, transcriptOutput } from "./research";
+import {
+  compareOutput, segmentOutput, sourceOutput, statisticsOutput, timelineOutput, transcriptOutput,
+} from "./research";
 import { searchOutput } from "./search";
 import type { Passage } from "./evidence";
 
@@ -28,6 +30,24 @@ function extract({ call, result }: ChatTurn["tools"][number]): Result[] {
     return [];
   }
   return [];
+}
+
+const held = { search_sources: searchOutput, compare_sources: compareOutput, get_timeline: timelineOutput, get_statistics: statisticsOutput };
+
+// The sources the content guard kept from the AI on this turn, from the result's own field or a bare error.
+// Text inside a source never counts.
+export function withheldSources(tools: Tools) {
+  return [...new Set(tools.flatMap(({ call, result }) => {
+    if (!result) return [];
+    const refused = /^Tool error: SOURCE_WITHHELD: (SL-\d{3}(?:, SL-\d{3})*)$/.exec(result);
+    if (refused) return refused[1].split(", ");
+    if (!Object.hasOwn(held, call.name)) return [];
+    try {
+      return held[call.name as keyof typeof held].parse(JSON.parse(result)).withheld ?? [];
+    } catch {
+      return [];
+    }
+  }))];
 }
 
 function holds(row: Result, citation: Citation) {

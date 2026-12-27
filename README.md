@@ -1,10 +1,10 @@
 # SignalLens
 
-SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 5.1 build**, ready for a manual test with a live AI account. It includes an Arabic and English reader, seven read-only MCP tools behind the official TensorPass panel, checked citations that open the original passage, side-by-side source comparison and exportable intelligence reports in both languages. All reporting, organizations, people, transcripts and illustrations are fictional.
+SignalLens is a bilingual media research workspace built with Next.js and [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is the **Phase 6B.1 build**, ready for independent review. It includes an Arabic and English reader, seven read-only MCP tools behind the official TensorPass panel, checked citations that open the original passage, side-by-side source comparison and exportable intelligence reports in both languages. All reporting, organizations, people, transcripts and illustrations are fictional.
 
 ![Source library and reader](docs/screenshots/library.png)
 
-[Source comparison](docs/screenshots/comparison.png) · [Report](docs/screenshots/report.png) · [Arabic report on mobile](docs/screenshots/mobile-report-arabic.png) · [Comparison on mobile](docs/screenshots/mobile-comparison.png) · [Incomplete analysis](docs/screenshots/incomplete-analysis.png) · [Language change](docs/screenshots/language-mismatch.png) · [Damaged storage](docs/screenshots/damaged-storage.png) · [Checked citations in an answer](docs/screenshots/answer-citations.png) · [Citation lookup](docs/screenshots/citation.png) · [Mobile answer](docs/screenshots/mobile-answer.png) · [Mobile evidence](docs/screenshots/mobile-evidence.png) · [Scoped research](docs/screenshots/scoped-research.png) · [Mobile research](docs/screenshots/mobile-research.png) · [Multi-source selection](docs/screenshots/selection.png) · [Arabic transcript in dark mode](docs/screenshots/arabic-dark.png) · [AI Connect panel](docs/screenshots/assistant.png) · [Mobile reader](docs/screenshots/mobile.png)
+[Source comparison](docs/screenshots/comparison.png) · [Report](docs/screenshots/report.png) · [Arabic report on mobile](docs/screenshots/mobile-report-arabic.png) · [Comparison on mobile](docs/screenshots/mobile-comparison.png) · [Incomplete analysis](docs/screenshots/incomplete-analysis.png) · [Language change](docs/screenshots/language-mismatch.png) · [Trying again](docs/screenshots/comparison-retry.png) · [Sources named without a passage](docs/screenshots/named-sources.png) · [Damaged storage](docs/screenshots/damaged-storage.png) · [Checked citations in an answer](docs/screenshots/answer-citations.png) · [Citation lookup](docs/screenshots/citation.png) · [Mobile answer](docs/screenshots/mobile-answer.png) · [Mobile evidence](docs/screenshots/mobile-evidence.png) · [Scoped research](docs/screenshots/scoped-research.png) · [Mobile research](docs/screenshots/mobile-research.png) · [Multi-source selection](docs/screenshots/selection.png) · [Arabic transcript in dark mode](docs/screenshots/arabic-dark.png) · [AI Connect panel](docs/screenshots/assistant.png) · [Mobile reader](docs/screenshots/mobile.png)
 
 ## Run locally
 
@@ -20,8 +20,8 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000). No database, account or environmen
 Alternatively, with Docker running, use
 
 ```sh
-docker build -t signallens:phase5.1 .
-docker run --rm -p 127.0.0.1:3000:3000 signallens:phase5.1
+docker build -t signallens:phase6b.1 .
+docker run --rm -p 127.0.0.1:3000:3000 signallens:phase6b.1
 ```
 
 ## Try a source check
@@ -51,7 +51,7 @@ A report is a fixed copy. Changing your selection never alters it. Reports stay 
 | No supporting passage | The AI gave no valid reference |
 | AI observation, no passage cited | A gap in the coverage, which no single passage can show |
 
-**None of these labels means that a statement is true.** Read the passages before you rely on a report. If the AI's answer is stopped, cut off or malformed, nothing is kept. If it is **incomplete**, you can read it and see why, but no report can be made from it. An answer is incomplete when a selected source was not read or is not cited, when claims, agreements and conflicts cite fewer than two sources, or when the text is not in the chosen language.
+**None of these labels means that a statement is true.** Read the passages before you rely on a report. If the AI's answer is stopped, cut off or malformed, or takes longer than five minutes, nothing is kept. **Try again** asks once more on your account. Nothing is repeated without you. If it is **incomplete**, you can read it and see why, but no report can be made from it. An answer is incomplete when a selected source was not read or is not cited, when claims, agreements and conflicts cite fewer than two sources, or when the text is not in the chosen language.
 
 ## Check a citation
 
@@ -65,6 +65,8 @@ The assistant is asked to cite passages as `[SL-101 §2]` for text or `[SL-102 0
 | Retrieved earlier in this chat, not for this answer | A tool returned the passage for an earlier question. It is counted separately |
 | Found by a partial match that lacks… | Only searches missing these words returned the passage |
 | No matching tool evidence on this turn or earlier in this chat | The passage is real, but no tool returned it in this chat |
+| Named without a passage, so nothing was checked | The answer mentions these sources but gives no paragraph or time |
+| The content guard kept these sources from the AI | Their text holds an internal tool name or a secret. You can still read them in the library |
 | Invalid reference | Unknown or out-of-scope source, wrong paragraph, time or speaker, altered quotation or unreadable format |
 
 **A matching reference does not prove the claim beside it.** The check locates evidence. It does not judge whether the evidence supports the sentence. Use **Check a citation** in the panel to test a reference by hand without an AI account.

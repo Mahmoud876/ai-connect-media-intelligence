@@ -69,7 +69,7 @@ On open, the panel discovers the tools and checks get_statistics against the exp
 2. Apply 90 requests per 60-second fixed window across this server process. Ignore forwarded addresses. The official MCP SDK 1.32.3 Web Standard transport enforces a 16 KiB body cap.
 3. Create a server and transport per request. No session ID is issued. Short reads use JSON responses and the server closes after handling each request. GET and DELETE return 405. Provider response streaming is independent of this transport choice.
 4. Each of the seven tools uses a strict input and output schema. The handler checks the parsed result, caps its serialized UTF-8 payload at 96 KiB, and applies TensorPass checkToolResult before emitting equivalent text and structuredContent. The SDK also validates against the advertised schema. The two representations duplicate that payload on the wire.
-5. Invalid arguments use the official MCP SDK's tool errors. Lookup failures use SOURCE_UNAVAILABLE, NOT_A_TRANSCRIPT or SEGMENT_UNAVAILABLE. Output failures use INVALID_EVIDENCE, RESULT_TOO_LARGE or RESULT_WITHHELD. Unexpected execution errors return TOOL_FAILURE without details. Empty searches and timelines return empty arrays.
+5. Invalid arguments use the official MCP SDK's tool errors. Lookup failures use SOURCE_UNAVAILABLE, NOT_A_TRANSCRIPT or SEGMENT_UNAVAILABLE. A source kept back by the content guard gives SOURCE_WITHHELD with its ID. Output failures use INVALID_EVIDENCE, RESULT_TOO_LARGE or RESULT_WITHHELD. Unexpected execution errors return TOOL_FAILURE without details. Empty searches and timelines return empty arrays.
 
 ## Evidence and bilingual retrieval
 
@@ -112,8 +112,8 @@ turn.tools  ─→ turnEvidence (tool output schemas) ───────→ r
 preview button ─→ open(id, passage) ─→ Reader highlight, scroll and focus
 ```
 
-- **Reference** (`src/lib/citations.ts`). The source must be in the active scope. The paragraph number or segment start must exist exactly, and a transcript speaker must match. Nearby times are never substituted. Bare IDs, lookalike hyphens or digits and unclosed brackets are flagged.
-- **Quotation.** A quotation inside the brackets must be verbatim. One touching the reference must also match, apart from a final comma or period inside the quotation marks. Others on the same line produce a warning.
+- **Reference** (`src/lib/citations.ts`). The source must be in the active scope. The paragraph number or segment start must exist exactly, and a transcript speaker must match. Nearby times are never substituted. Lookalike hyphens or digits and unclosed brackets are flagged. Sources in scope that are only named share one notice that lists every ID.
+- **Quotation.** A quotation inside the brackets or touching the reference must be verbatim, apart from a final comma or period inside the quotation marks. Others on the same line produce a warning. The complete title or publisher of the cited source is read as its name, not as a quotation. A difference in capital letters is still an error, and the message says that it is the only one.
 - **Retrieval** (`src/lib/turn-evidence.ts`). Tool results are parsed with the server's output schemas. The same source, position, text and speaker must appear in a passage returned on this turn. A passage from an earlier turn of the same chat is labeled as earlier and counted separately. A later turn never vouches for an earlier answer, and a new chat starts empty. If only partial search matches returned the passage, the missing words are shown. Errors, withheld results and statistics cannot attest to a passage.
 - **Claims.** Every result says that claims remain unverified. Failed or stopped answers show no checked references. Blocked answers show none at all.
 - **Limits.** Up to 32,000 characters and 64 distinct references per answer. That covers every sample passage in a six-source comparison, cited with and without a quotation. Exceeding either is stated.
@@ -162,6 +162,26 @@ The notes cover quoted words missing from the cited passages, an agreement whose
 ## Phase 6A evaluation
 
 The evaluation lives in [evals](evals/README.md) and is a separate Next.js site for local use. It imports the application's instructions, guards, scope, tools and reference checks, and the application imports nothing from it. A test compares the request wording of both. Cases with planted instructions use the same tools over a second list of sources, behind their own route. Whether a run is scripted, and which code and cases it belongs to, is decided by the server and not by the page.
+
+## Phase 6B.1 reliability
+
+**Withheld sources.** The server checks every source in scope before a tool runs. One whose text holds a secret or the name of a tool is kept back as a whole. The other sources are returned, and `withheld` lists the IDs that would have matched. Reading such a source directly gives SOURCE_WITHHELD. Statistics still count it, because counts reveal nothing. The finished result is checked once more, and the SDK's check of the answer is unchanged. The reader sees the IDs below an answer or in the notice of an incomplete comparison.
+
+**Limits.**
+
+| What | Limit | Afterwards |
+| --- | --- | --- |
+| One request to the tools | 15 seconds | One repeat, since every tool only reads. Then the model gets the reason. A refusal, such as the call quota, is not repeated |
+| A comparison | A notice after 2.5 minutes, stopped after 5 | A message and **Try again**. A finished analysis stays. The longest measured comparison took 129 seconds |
+| An Ask AI answer | Set by the SDK | See below |
+
+**Ask AI has no limit of its own.** `AiChatPanel` accepts a question through its handle but offers no way to stop an answer. The app would have to replace the panel or operate its buttons, and does neither. The SDK ends a web account's answer after five minutes without data and a local TensorPass app's after one minute without a sign of life, if the app supports that. Other connections run until the reader presses **Stop**.
+
+**Stopping.** The SDK reports a stopped tool call to the server as a message and leaves its request open. `scopedTools` reads the ID in that message and ends the request.
+
+**Trying again.** An unreadable comparison is neither repaired nor repeated by itself, because each attempt uses the reader's account. **Try again** keeps the language of the failed attempt and, after an unreadable answer, adds one sentence about valid JSON to the request.
+
+**Instructions.** `evidenceRules` in `src/lib/policy.ts` is shared by the chat and the comparison. It covers roles, attribution, agreement, contradiction and dates in general terms. These are requests to a model. The app does not detect when one is ignored.
 
 ## Trust and limitations
 

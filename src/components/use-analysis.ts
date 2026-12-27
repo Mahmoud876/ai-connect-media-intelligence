@@ -1,7 +1,9 @@
 import { answeringState } from "@tensorpass/aiconnect";
 import { useAiChat, useAiConnect } from "@tensorpass/aiconnect-react";
-import { useState } from "react";
-import { analysisInstructions, analysisPrompt, readOutcome, type Language, type Outcome } from "@/lib/analysis";
+import { useCallback, useEffect, useState } from "react";
+import {
+  analysisInstructions, analysisLimitMs, analysisPrompt, readOutcome, slowAfterMs, type Language, type Outcome,
+} from "@/lib/analysis";
 import { guards, toolLabels, type ToolName } from "@/lib/policy";
 import { scopedTools } from "@/lib/scoped-tools";
 import { scopeValue } from "@/lib/scope";
@@ -9,7 +11,8 @@ import type { Report } from "@/lib/report";
 import type { Source } from "@/lib/source";
 
 export type Run = {
-  language: Language; provider: Report["provider"]; finished: boolean; outcome?: Outcome;
+  id: number;
+  language: Language; provider: Report["provider"]; finished: boolean; slow?: boolean; expired?: boolean; outcome?: Outcome;
 };
 export type Answer = Omit<Run, "outcome"> & { outcome: Extract<Outcome, { status: "ready" | "incomplete" }> };
 
@@ -29,9 +32,26 @@ export function useAnalysis(sources: Source[]) {
   const [ready, setReady] = useState<Answer | null>(null);
   const [partial, setPartial] = useState<Answer | null>(null);
   const turn = chat.turns.at(-1);
+  const active = run && !run.finished ? run.id : null;
+  const { stop: abort } = chat;
+
+  // Ends the run on screen at once, even if the connection to the provider does not react to the stop.
+  const stop = useCallback((expired = false) => {
+    abort();
+    setRun(current => current && !current.finished ? { ...current, expired, finished: true } : current);
+  }, [abort]);
+
+  // The SDK has no limit on a whole answer. A run that passes this one is stopped and never repeated by itself.
+  useEffect(() => {
+    if (active === null) return;
+    const slow = setTimeout(() => setRun(current => current && { ...current, slow: true }), slowAfterMs);
+    const limit = setTimeout(() => stop(true), analysisLimitMs);
+    return () => { clearTimeout(slow); clearTimeout(limit); };
+  }, [active, stop]);
 
   if (run?.finished && !run.outcome) {
-    const outcome = readOutcome(turn, chat.error, sources, run.language);
+    const read = readOutcome(turn, chat.error, sources, run.language);
+    const outcome: Outcome = run.expired && read.status === "stopped" ? { status: "expired" } : read;
     setRun({ ...run, outcome });
     if (outcome.status === "ready") {
       setReady({ ...run, outcome });
@@ -39,19 +59,23 @@ export function useAnalysis(sources: Source[]) {
     } else if (outcome.status === "incomplete") setPartial({ ...run, outcome });
   }
 
-  async function start(language: Language) {
+  async function start(language: Language, again = false) {
     const connection = answeringState(client.state);
     if (!connection) return openPicker();
     chat.reset();
+    const id = (run?.id ?? 0) + 1;
     const { providerName: name, model } = connection;
-    setRun({ language, provider: model ? { name, model } : { name }, finished: false });
-    await chat.send(analysisPrompt(sources.map(row => row.id), language));
-    setRun(current => current && { ...current, finished: true });
+    setRun({ id, language, provider: model ? { name, model } : { name }, finished: false });
+    await chat.send(analysisPrompt(sources.map(row => row.id), language, again));
+    // A stopped run may end late, when another one is already on screen.
+    setRun(current => current?.id === id ? { ...current, finished: true } : current);
   }
 
   const call = turn?.tools.findLast(row => row.result === null)?.call.name;
   return {
-    run, ready, partial, start, stop: chat.stop, connected: chat.answering, running: !!run && !run.outcome,
+    run, ready, partial, start, stop: () => stop(), connected: chat.answering, running: !!run && !run.outcome,
+    // Always the reader's own decision, since each try uses their account. In the language of the run that failed.
+    retry: () => run && start(run.language, run.outcome?.status === "invalid"),
     activity: call ? toolLabels[call as ToolName] ?? "Reading sources" : turn?.answer ? "Writing the analysis" : "Waiting for the AI",
   };
 }

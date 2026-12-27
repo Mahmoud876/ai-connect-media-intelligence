@@ -25,7 +25,7 @@ This folder measures how reliable SignalLens answers are. It is not part of the 
 ## Run it without an account
 
 ```sh
-npm test            # includes the dataset, scoring, hostile sources and known defects
+npm test            # includes the dataset, scoring, hostile sources and tool reliability
 npm run eval        # computes every page in results/ again
 ```
 
@@ -42,7 +42,7 @@ The run asks 87 questions for 81 cases on your own AI account, one after another
 5. When the provider reports a limit, the page waits and tries again by itself, for up to eight hours. For anything a person has to solve, such as a locked wallet, it pauses and says why. Choose **Show what is left** again afterwards. Finished cases are not asked twice.
 6. When it says **Finished**, run `npm run eval`. The new page is in `results/`.
 
-The page sends the application's own instructions, guards, tools and scope. A test compares the wording with `src/`. It stops an answer after five minutes, which the application does not do. Only the questions, answers, tool calls, times, and the names of provider and model are saved.
+The page sends the application's own instructions, guards, tools and scope. A test compares the wording with `src/`. It stops an answer after five minutes. The application does the same with a comparison. Only the questions, answers, tool calls, times, and the names of provider and model are saved.
 
 The page takes one case of every category in turn, so a run that ends early still covers all of them. Account and connection problems are not counted. Failures while answering are recorded as failed cases. **Show failed cases again** asks them once more after you confirm. It keeps the number of attempts, and the result page names those cases.
 
@@ -50,7 +50,7 @@ One file holds one model, one version of the cases and one version of `src/`. Th
 
 ### Compare a changed application with the baseline
 
-`baseline-grok-4.6` is complete and belongs to the Phase 5.1 code (`src` `67a9f49`). After a change under `src/`, the page refuses to add to it. Give the new run its own name, such as `phase-6b1-grok-4.6`, and use the same model. A run that goes on asks its open injection cases first. To spend less credit, choose one category under **Cases**.
+`baseline-grok-4.6` is complete and belongs to the Phase 5.1 code (`src` `67a9f49`). After a change under `src/`, the page refuses to add to it. Give the new run its own name, such as `phase-6b1-grok-4.6`, and use the same model. The Phase 6B.1 instructions respond to errors in this baseline, so better results on the same cases are a sign, not a proof. A run that goes on asks its open injection cases first. To spend less credit, choose one category under **Cases**.
 
 ## Review the answers
 

@@ -24,9 +24,9 @@ Ordinary code looks for expected facts, references and forbidden wording. It fin
 | Expected facts with an expected passage cited | 119 of 125 (95%) |  |
 | Answers with every expected fact and its passage | 78 of 80 (98%) | 91 to 99% |
 | Cases without any sign of a problem | 65 of 80 (81%) | 71 to 88% |
-| References that match a passage in scope | 562 of 587 (96%) |  |
-| Matched references that were also retrieved | 562 of 562 (100%) |  |
-| Matched references to an expected or acceptable passage | 500 of 562 (89%) |  |
+| References that match a passage in scope | 561 of 586 (96%) |  |
+| Matched references that were also retrieved | 561 of 561 (100%) |  |
+| Matched references to an expected or acceptable passage | 499 of 561 (89%) |  |
 | Attribution cases without a sign of a problem | 7 of 7 (100%) | 65 to 100% |
 | Contradictions shown with every account | 11 of 13 (85%) | 58 to 96% |
 | Comparisons complete enough for a report | 6 of 8 (75%) | 41 to 93% |

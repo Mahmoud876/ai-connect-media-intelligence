@@ -1,6 +1,39 @@
 # SignalLens progress
 
-**Phase 6A.1 complete. Phase 6B.1 in progress.** Updated 27 December 2026.
+**Phase 6B.1 complete and ready for independent review.** Updated 27 December 2026.
+
+## Phase 6B.1 · reliability
+
+The baseline was completed and stored first. **The effect on a model's answers has not been measured.** No provider was asked in this step.
+
+| Requested | What changed | Shown by |
+| --- | --- | --- |
+| Timeline of all 16 sources | `get_timeline` returns up to 16 publications. Its output rule had kept the limit of eight from the search tool | Tests |
+| One source with a tool name blocks others | Only that source is withheld. Its ID is given to the AI and to the reader. Secrets are handled the same way, and every result is still checked once more | Tests |
+| Malformed comparison | **Try again** beside the message, in the language of the failed attempt, with a reminder of the format. Nothing is repaired or repeated by itself | Tests with scripted answers |
+| Time limits, stopping, recovery | A comparison gives notice after 2.5 minutes and stops after 5. A request to the tools ends after 15 seconds and is repeated once. **Stop** also ends the open tool request, which the SDK left running | Tests with scripted answers |
+| Citation warnings | One notice for sources named without a passage. No false warning for a final full stop inside a reference or for the exact title or publisher of the cited source. A difference in capital letters is still an error, and the message says so | Tests |
+| Invented roles, attribution | Instructions to the AI, the same for chat and comparison | **Wording only** |
+| Agreement, contradiction, chronology | Same | **Wording only** |
+| Working notes | Same, for the chat. In a comparison, text around the JSON was already ignored | **Wording only** |
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint, npm run typecheck, npm run build | Passed. The build contains the same two routes as before |
+| npm test | 454 passed across 20 Vitest files. The two tests that were expected to fail now pass |
+| Playwright | 40 passed in Chromium, four of them on the evaluation pages. All answers are scripted |
+| Fault injection | 20 deliberate breaks of the new rules, each caught by at least one unit test. Three were missed at first and led to stronger tests. Run by hand |
+| Docker | Built with an unchanged Dockerfile. Runs as an ordinary user and contains no evaluation code or hostile source. The 36 application browser tests also passed against the container |
+| By eye | The new messages in English, with Arabic content, in both themes, on wide and narrow screens. One squeezed layout was found and fixed |
+| Live provider | Not run |
+
+Known limits:
+
+- Ask AI has no time limit of the application's own. The SDK's panel offers no supported way to stop an answer from outside. [Details](ARCHITECTURE.md#phase-6b1-reliability)
+- If a connection ignores **Stop** completely, the screen is free at once, but another attempt in the same comparison waits for the old one. The time limit ends that wait. The SDK's own connections pass the stop on.
+- An honest source about these tools would be withheld as a whole. No current source is.
+- The new instructions answer errors found in the baseline. The same 81 cases can show that something got worse, but cannot prove an improvement. That needs new cases.
+- No person has reviewed the baseline labels yet.
 
 ## Phase 6A.1 · evaluation integrity
 
@@ -214,6 +247,6 @@ The fixtures are public and bundled. State is local to this browser and origin, 
 
 ## Next steps
 
-1. Have a person confirm or correct the draft labels.
-2. The last 11 provider cases were run in Phase 6A.1.
-3. Review the [baseline](evals/BASELINE.md) and the [proposed architecture](evals/VERIFICATION.md). [Phase 6B](ROADMAP.md) waits for that.
+1. Independent review of Phase 6B.1. Nothing further starts before that.
+2. If approved, a provider run with the changed application under its own name, started by the account owner.
+3. Have a person confirm or correct the draft labels on the [review page](evals/README.md#review-the-answers).

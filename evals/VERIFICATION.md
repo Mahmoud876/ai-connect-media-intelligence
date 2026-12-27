@@ -1,6 +1,6 @@
 # Proposal: checking claims against their passages
 
-**Status: step 1 approved, step 2 not.** The independent review of Phase 6A approved fixing the causes first (Phase 6B.1), after the open baseline cases have been run. An AI check of claims stays out of the application. Nothing below has been built, and nothing in `src/` has changed yet.
+**Status: step 1 approved, step 2 not.** The independent review of Phase 6A approved fixing the causes first (Phase 6B.1), after the open baseline cases have been run. An AI check of claims stays out of the application. Step 1 is built since 27 December 2026. No part of step 2 is.
 
 ## Recommendation
 
@@ -51,15 +51,17 @@ A check that is wrong about one correct statement in ten would teach readers to 
 
 ## Step 1: causes that can be fixed without verification
 
-| Finding | Possible fix in Phase 6B |
+All of these are in the application since Phase 6B.1. What they do to a model's answers has **not been measured**.
+
+| Finding | Fix in Phase 6B.1 |
 | --- | --- |
 | Invented roles, the most frequent error | An instruction to give a speaker only the role that a passage states |
-| Agreements with one source too many | An instruction that a source which leaves something open does not agree, and at least one quotation per named source |
-| One stray bracket loses a whole comparison | Offer to ask again at once, or request structured output if the chat hook of the SDK allows it. Do not repair answers silently |
+| Agreements with one source too many | An instruction that a source which leaves something open does not agree, and a check of every source before writing “all” or “both” |
+| One stray bracket loses a whole comparison | **Try again** beside the message, with a reminder of the format. Nothing is repaired or sent by itself. The chat hook of the SDK has no option for structured output |
 | Working notes and bare source IDs in answers | An instruction, and one shared notice instead of one warning per ID |
-| `get_timeline` limit, results blocked by a tool name, no time limit, full stop inside quotation marks | Ordinary fixes with the tests that exist for the first two |
+| `get_timeline` limit, results blocked by a tool name, no time limit, full stop inside quotation marks | Ordinary fixes, each with a test |
 
-Each change is measured by a new run with the same cases. A change that helps one kind of error and harms another has to show up there.
+A new run with the same cases shows whether something got worse. It **cannot prove an improvement by itself**: the findings above come from these cases, so the new instructions were written with their errors in mind. The instructions are general and name no source or answer, and a test checks that. New cases that nobody has used for a change are needed to judge how well they work.
 
 ## Step 2: an AI check, first in the evaluation
 
@@ -100,7 +102,7 @@ Labels made by an AI are always shown as such, for example “AI check: supporte
 ## Before the AI check goes into the application
 
 1. A person confirms or corrects the draft labels. Without that there is nothing to measure against.
-2. The baseline run is the test set. No prompt or check may be tuned on it. The three earlier reports and the written pairs are for development.
+2. The baseline run is the test set. No check may be tuned on it. The instructions of Phase 6B.1 already respond to it, so an AI check needs answers to new cases for its final test. The three earlier reports and the written pairs are for development.
 3. Real errors are too rare to measure how many the check finds: 100 of them would take more than 3,000 statements. Finding is therefore measured with correct statements that have been changed on purpose, one error each, and false warnings with real statements.
 4. It has to meet limits agreed on in advance. Suggested:
 

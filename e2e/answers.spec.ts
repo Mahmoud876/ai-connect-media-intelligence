@@ -99,6 +99,32 @@ test("a mobile citation leaves the chat for the passage and returns to the same 
   await expect(composer).toHaveValue("مسودة");
 });
 
+test("the whole library's timeline reaches the model, a lost request is repeated and named sources share one notice", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  const sent = await script(page, [
+    { calls: [{ name: "get_timeline", args: {} }] },
+    { text: "إجابة اختبار مكتوبة مسبقًا (scripted test answer).\n\nتوقفت القطارات في ست محطات. [SL-108 §1]\n\nانظر أيضًا SL-101 وSL-105 وSL-102." },
+  ]);
+  let lost = 0;
+  await page.route("**/api/mcp?scoped=1", route =>
+    route.request().postData()?.includes('"get_timeline"') && !lost++ ? route.abort("connectionreset") : route.fallback());
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  const composer = page.getByPlaceholder("Ask about a source or topic…");
+  await composer.fill("ما ترتيب النشر؟");
+  await composer.press("Enter");
+  const references = page.getByRole("region", { name: "Answer references" });
+  await expect(references).toContainText(
+    "1 of 1 references match a passage retrieved on this turn. 3 sources are named without a passage. Claims remain unverified.");
+  await expect(references.getByText("Named without a passage, so nothing was checked: SL-101, SL-102, SL-105")).toHaveCount(1);
+  await expect(references.getByText("Invalid reference")).toHaveCount(0);
+  const result = JSON.stringify(sent[1].messages.find(row => row.role === "tool")!.content);
+  expect(result.match(/matchedBy/g)).toHaveLength(16);
+  expect(lost).toBe(2);
+  await expect.poll(() => page.evaluate(() => document.body.scrollWidth)).toBe(390);
+  await capture(page, "named-sources");
+});
+
 test("an empty search reaches the model as enveloped data and an uncited answer is flagged", async ({ page }) => {
   const sent = await script(page, [
     { calls: [{ name: "search_sources", args: { query: "lunar eclipse" } }] },

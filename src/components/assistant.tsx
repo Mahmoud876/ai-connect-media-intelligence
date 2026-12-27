@@ -80,7 +80,8 @@ function ResearchPanel({ onEvidence, scope, rows, open, onOpenChange, ...control
         if (signal.aborted) return;
         if (typeof raw !== "string") throw new Error("Unexpected tool response");
         const result = statisticsOutput.parse(JSON.parse(raw));
-        if (result.sources.map(row => row.id).join(",") !== expected || result.total !== result.sources.length) {
+        const listed = [...result.sources.map(row => row.id), ...result.withheld ?? []];
+        if (listed.sort().join() !== expected.split(",").sort().join() || result.total !== listed.length) {
           throw new Error("Scope mismatch");
         }
         setStatus(result.total === 1 ? "1 source" : `${result.total} sources`);

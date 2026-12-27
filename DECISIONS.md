@@ -76,7 +76,7 @@
 
 | Decision | Reason and trade-off |
 | --- | --- |
-| Leave `src/` unchanged, defects included | A baseline has to describe the code that was reviewed. Two known defects stay until Phase 6B. |
+| Leave `src/` unchanged, defects included | A baseline has to describe the code that was reviewed. Two known defects stay until Phase 6B. (Fixed in 6B.1.) |
 | A separate local site instead of a page in the application | The connected account works only in the browser. A page inside the application would ship test material to readers. |
 | Automatic checks give signs, people give verdicts | Matching words can suspect a right answer and miss a wrong one. Review takes time, but an automatic score would claim too much. |
 | Keep labels drafted by an AI apart | They save time and are not ground truth. No result adds them to a review by a person. |
@@ -89,3 +89,16 @@
 | Confirm before every provider run (6A.1) | The questions use the reader's credit. The page first names the cases and the account. |
 | A person reviews a mixed short list without seeing the AI draft (6A.1) | 151 decisions instead of 840. Seeing the draft would influence them. The estimate is weighted, because doubtful statements are on the list on purpose. |
 | End the provider run at 70 of 81 cases | The account's usage limit stopped it repeatedly. The missing cases are named, and the run can go on later under the same name. |
+
+## 2026-12-27 · Phase 6B.1
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Withhold a flagged source as a whole and name it | Hiding only the flagged passage would give the AI a source with an unseen gap. An honest article about these tools is withheld too, but the reader is told. |
+| Repeat a lost tool request once, never a provider request | Tools only read public records and cost nothing. A provider answer uses the reader's account, so only the reader repeats it. |
+| Stop a comparison after five minutes in total | The longest measured one took 129 seconds and showed nothing for up to 116, so a short limit on silence would end good answers. A slower model could still pass the limit. |
+| Leave the time limit of Ask AI to the SDK | The panel offers no supported way to stop an answer from outside. |
+| Refuse malformed JSON as before | Moving a bracket can attach evidence to the wrong statement. |
+| Keep flagging a quotation that differs in capital letters | The rule stays exact. The message now says how small the difference is. |
+| One notice for sources named without a passage | One warning per mention hid the few that mattered. Every ID stays visible and is counted in the summary line. |
+| General instructions without examples from the baseline | Examples would fit the test cases. Whether the wording works is unknown until a new run. |

@@ -39,6 +39,7 @@ const en = {
   limited: `More than ${maxReferences} different references. The rest were not checked.`,
   incomplete: "This report rests on an incomplete analysis.",
   missing: {
+    withheld: "The content guard kept these sources from the AI, because their text holds an internal tool name or a secret:",
     unread: "The AI did not read these sources, so there is no evidence from them:",
     uncited: "No statement cites a retrieved passage from these sources:",
     uncompared: "The AI did not compare the sources. Its claims, agreements and conflicts cite fewer than two of them.",
@@ -95,6 +96,7 @@ const ar: typeof en = {
   limited: `أكثر من ${maxReferences} مرجعًا مختلفًا. لم يُتحقق من البقية.`,
   incomplete: "يستند هذا التقرير إلى تحليل غير مكتمل.",
   missing: {
+    withheld: "حجب مرشّح المحتوى هذه المصادر عن الذكاء الاصطناعي لأن نصها يتضمن اسم أداة داخلية أو بيانات سرية:",
     unread: "لم يقرأ الذكاء الاصطناعي هذه المصادر، فلا توجد أدلة منها:",
     uncited: "لا تستشهد أي عبارة بمقطع مسترجع من هذه المصادر:",
     uncompared: "لم يقارن الذكاء الاصطناعي بين المصادر. ادعاءاته ونقاط الاتفاق والتعارض تستشهد بأقل من مصدرين.",
@@ -116,6 +118,7 @@ const ar: typeof en = {
   reasons: {
     [reasons.syntax]: "الصيغة المطلوبة هي [ID §number] أو [ID MM:SS | Speaker].",
     [reasons.quotation]: "الاقتباس مختلف عن المقطع الأصلي.",
+    [reasons.capitals]: "الاقتباس مختلف عن المقطع الأصلي في الأحرف الكبيرة.",
     [reasons.bare]: "يذكر مصدرًا دون تحديد المقطع.",
     [reasons.scope]: "المصدر غير متاح في هذا النطاق.",
     [reasons.incomplete]: "مرجع غير مكتمل.",

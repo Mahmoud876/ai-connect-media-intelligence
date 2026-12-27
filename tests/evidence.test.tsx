@@ -322,6 +322,62 @@ describe("findings from live testing", () => {
     expect(render("[SL-105 §1] [SL-105 §2]")).not.toContain("Publication order");
   });
 
+  it("accepts a full stop the writer put inside an inline quotation, and nothing else", () => {
+    for (const label of ['[SL-108 §1 | "ست محطات فقط."]', '[SL-102 00:12 | Nadia Saleh | "We counted six open stations"]', '[SL-102 00:12 | Nadia Saleh | "We counted six,"]']) {
+      expect(checkReference(label, library), label).toMatchObject({ valid: true, quoted: true });
+    }
+    for (const label of ['[SL-108 §1 | "ست محطات فقط!"]', '[SL-108 §1 | "ثماني محطات."]', '[SL-102 00:12 | Nadia Saleh | "We counted eight open stations."]',
+      '[SL-102 00:12 | Nadia Saleh | "we counted six open stations."]', '[SL-102 00:12 | Nadia Saleh | "."]', '[SL-102 00:12 | Nadia Saleh | "We counted six.."]']) {
+      expect(checkReference(label, library), label).toMatchObject({ valid: false });
+    }
+  });
+
+  it("still flags a quotation that differs only in capital letters, and says so", () => {
+    for (const answer of ["“a council member.” [SL-105 §3]", '[SL-105 §3 | "a council member asked"]']) {
+      expect(checkAnswer(answer, library).references, answer).toMatchObject([{ valid: false, reason: "Quotation differs from the original passage in capital letters." }]);
+    }
+    expect(checkAnswer("“a town member.” “A council member” [SL-105 §3]", library).references).toMatchObject([{ valid: true, unmatched: ["a town member."] }]);
+    expect(checkReference('[SL-105 §3 | "a council person"]', library)).toMatchObject({ reason: "Quotation differs from the original passage." });
+  });
+
+  it("does not take the title or publisher of the cited source for a quotation from its passage", () => {
+    const row = library.find(item => item.id === "SL-108")!;
+    for (const name of [row.title, row.publisher]) {
+      expect(checkAnswer("«" + name + "» قالت ذلك في تقريرها [SL-108 §1]", library).references).toMatchObject([{ valid: true, unmatched: [], quoted: false }]);
+    }
+    // The same right beside the reference, with or without a full stop inside the marks.
+    for (const beside of ["«" + row.title + "» [SL-108 §1]", "«" + row.title + ".» [SL-108 §1]"]) {
+      expect(checkAnswer(beside, library).references, beside).toMatchObject([{ valid: true, unmatched: [], quoted: false }]);
+    }
+    for (const beside of ["«" + row.title.slice(0, -3) + "» [SL-108 §1]", "«" + library[0].title + "» [SL-108 §1]", '[SL-108 §1 | "' + row.title + '"]']) {
+      expect(checkAnswer(beside, library).references, beside).toMatchObject([{ valid: false, reason: "Quotation differs from the original passage." }]);
+    }
+    // Part of a title, another source's title or a changed one still warns.
+    for (const name of [row.title.slice(0, -3), library[0].title, row.title + " x"]) {
+      expect(checkAnswer("«" + name + "» قالت ذلك في تقريرها [SL-108 §1]", library).references, name).toMatchObject([{ unmatched: [name] }]);
+    }
+  });
+
+  it("names every source cited without a passage in one notice, apart from real errors", () => {
+    const markup = render("SL-101 and [SL-105] differ, and SL-102 agrees. SL-101 again. SL-999 too. [SL-108 §1] [SL-108 §9]", [read("SL-108")]);
+    expect(markup.replace(/<[^>]+>/g, "")).toContain("Named without a passage, so nothing was checked: SL-101, SL-102, SL-105");
+    expect(markup.match(/Named without a passage/g)).toHaveLength(1);
+    // An unknown source and a wrong position keep their own warnings.
+    expect(markup.match(/Invalid reference/g)).toHaveLength(2);
+    expect(markup).toContain("SL-999");
+    // The count names them too, so the notice never makes an answer look better than it is.
+    expect(markup).toContain("1 of 3 references match a passage retrieved on this turn. 3 sources are named without a passage. Claims remain unverified.");
+    expect(render("SL-101 says so.")).toContain("No valid passage citation");
+    expect(checkReference("[SL-101]", library)).toMatchObject({ valid: false, reason: "Names a source without a passage." });
+    expect(checkReference("[SL-999]", library)).toMatchObject({ valid: false, reason: "Source unavailable in this scope." });
+  });
+
+  it("tells the reader which sources the content guard kept from the AI", () => {
+    const search = { call: { name: "search_sources", id: "s", arguments: {} }, result: JSON.stringify({ ...find("East Market"), withheld: ["SL-908"] }) };
+    expect(render("[SL-108 §1]", [search]).replace(/<[^>]+>/g, "")).toContain("The content guard kept these sources from the AI. Read them in the library: SL-908");
+    expect(render("[SL-108 §1]", [read("SL-108")])).not.toContain("content guard");
+  });
+
   it("isolates runs of the other script without changing the text", () => {
     const english = "أخبار المرسى 15 June: six stations (سوق الشرق).";
     expect(mixedRuns(english, "en").map(run => run.join("")).join("")).toBe(english);

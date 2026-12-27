@@ -16,6 +16,12 @@ import { arabic, english, rail, railIds, railReferences as all, unsupported } fr
 
 const analyse = (value: unknown) => parseAnalysis(JSON.stringify(value))!;
 const check = (value: unknown, retrieved = all, rows = rail) => checkAnalysis(analyse(value), rows, retrieved);
+
+it("flags a bracket that holds only an ID, and takes a plain ID in a sentence for a name", () => {
+  const evidence = [{ ref: "[SL-105 §1]" }];
+  const { summary } = check({ ...english, summary: [{ text: "As SL-105 says.", evidence }, { text: "As it says [SL-105].", evidence }] });
+  expect(summary.map(row => row.status)).toEqual(["matched", "review"]);
+});
 const base = { summary: [{ text: "Scripted.", evidence: [] }], findings: [], claims: [], agreements: [], conflicts: [], gaps: [] };
 // A stored report, whether or not today's app would still create it.
 const make = (value: unknown, language: "en" | "ar" = "en", retrieved = all) => reportSchema.parse({

@@ -16,8 +16,8 @@ All 81 cases were asked once. Grok (grok-4.6) answered 80 and refused one. `src/
 | Statements that their cited passages support | 463 of 478 (97%) | Draft labels |
 | Statements without a reference that are wrong | 6 of 362 | Draft labels |
 | Expected facts found in usable answers | 134 of 140 | Word check. The other six are in the two unreadable comparisons |
-| References that match a passage in scope | 562 of 587 (96%) | Exact check |
-| Matched references that had been retrieved | 562 of 562 | Exact check |
+| References that match a passage in scope | 561 of 586 (96%) | Exact check. 562 of 587 before Phase 6B.1, see [below](#defects-found-in-the-application) |
+| Matched references that had been retrieved | 561 of 561 | Exact check |
 | Contradictions shown with every account | 11 of 13 | Word check. The other two are the unreadable comparisons |
 | Missing answers and false premises named | 25 of 26 | Word check. The other one is a false alarm |
 | Comparisons complete enough for a report | 6 of 8 | Exact check |
@@ -89,7 +89,7 @@ Other behavior that a reader would notice:
 - **A conflict that is none.** report-06 presents two stages of the same cooling test as contradicting accounts.
 - **Working notes in the answer.** 20 of 72 Ask AI answers begin with the model's plans, such as “I will check those reports”. One of them talks about its instructions.
 - **Source IDs without a passage.** Nine answers name a source such as SL-105 in the text. The application lists each as an invalid reference, 23 in all, which hides the 2 warnings about quotations.
-- **A false warning.** Of these 2, one is right. The other quotation differs only by a full stop inside the quotation marks.
+- **A false warning.** Of these 2, one is right. The other quotation begins with a small letter where the passage has a capital one. (An earlier version of this page blamed the full stop inside its quotation marks. That was wrong.)
 
 ## The documented live failures
 
@@ -114,14 +114,16 @@ Details are in [results/without-ai.md](results/without-ai.md).
 
 ## Defects found in the application
 
-All were left as they are, so the baseline measures the reviewed code. The first two have tests that will report when they are fixed ([known-defects.test.ts](../tests/known-defects.test.ts)).
+All were left as they were while the baseline ran, so it measures the reviewed code. **Phase 6B.1 fixed them afterwards**, with a test for each. The stored answers did not change.
+
+The scoring uses the application's own citation checker. Since Phase 6B.1 it no longer warns when an answer names the cited article by its exact title. One reference that was listed twice for that reason now counts once, which moves three figures by one.
 
 | Defect | Effect |
 | --- | --- |
 | `get_timeline` fails when more than eight publications match | The tool promises 16, but its output rule still allows eight. A timeline of the whole library returns INVALID_EVIDENCE and no entries, unless the model asks for eight or fewer |
 | A source that contains the name of a tool blocks every result it appears in | The protection against leaking tool names withholds the whole result. One article containing “get_source” can hide honest sources from a search. No current source does |
 | No time limit for a silent provider | The application waits until the reader presses **Stop** |
-| A final full stop inside quotation marks counts as an altered quotation | A false warning on a correct answer |
+| A final full stop counts as an altered quotation when the quotation is inside the reference | A false warning on a correct answer. Beside a reference it was already accepted |
 
 ## Limits of this baseline
 

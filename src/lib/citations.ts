@@ -11,6 +11,7 @@ export type Citation =
 export const reasons = {
   syntax: "Use [ID §number] or [ID MM:SS | Speaker].",
   quotation: "Quotation differs from the original passage.",
+  capitals: "Quotation differs from the original passage in capital letters.",
   bare: "Names a source without a passage.",
   scope: "Source unavailable in this scope.",
   incomplete: "Incomplete reference.",
@@ -34,13 +35,18 @@ export function contains(text: string, quote: string) {
   return inner.length > 0 && (text.includes(quote) || text.includes(inner));
 }
 
+// The exact comparison decides. This only tells the reader how small the difference is.
+function difference(text: string, quotes: string[]) {
+  return quotes.every(quote => contains(text.toLowerCase(), quote.toLowerCase())) ? reasons.capitals : reasons.quotation;
+}
+
 // No search normalization, nearest timestamps or lookups outside the caller's scope.
 // A match locates evidence only. It says nothing about the surrounding claim.
 export function checkReference(label: string, scope: Source[], adjacent: string[] = [], nearby: string[] = []): Citation {
   const reject = (reason: string): Citation => ({ valid: false, label: label.slice(0, 90), reason });
   if (label.length > 2100) return reject(reasons.syntax);
-  if (/^SL-\d{3}$/.test(label)) return reject(scope.some(row => row.id === label)
-    ? reasons.bare : reasons.scope);
+  const bare = /^(?:(SL-\d{3})|\[\s*(SL-\d{3})\s*\])$/.exec(label);
+  if (bare) return reject(scope.some(row => row.id === (bare[1] ?? bare[2])) ? reasons.bare : reasons.scope);
   if (!label.startsWith("[")) return reject(reasons.syntax);
   if (!label.endsWith("]")) return reject(reasons.incomplete);
   // Markdown tables require an escaped separator.
@@ -58,13 +64,18 @@ export function checkReference(label: string, scope: Source[], adjacent: string[
   if (rest.length) {
     const quoted = /^"([^"\r\n]+)"$/.exec(rest[0]);
     if (!quoted || rest.length !== 1) return reject(reasons.fields);
-    if (!quoted[1].trim() || !passage.text.includes(quoted[1])) return reject(reasons.quotation);
+    if (!contains(passage.text, quoted[1])) return reject(difference(passage.text, [quoted[1]]));
   }
-  if (adjacent.some(quote => !contains(passage.text, quote))) return reject(reasons.quotation);
-  const unmatched = nearby.filter(quote => !contains(passage.text, quote));
+  // The cited record's own title or publisher, given whole, names the source. It is not a quotation from the passage.
+  const spoken = (quotes: string[]) => quotes.filter(quote =>
+    ![source.title, source.publisher].some(name => [name, name + ".", name + ",", name + "،"].includes(quote.trim())));
+  const beside = spoken(adjacent);
+  const around = spoken(nearby);
+  if (beside.some(quote => !contains(passage.text, quote))) return reject(difference(passage.text, beside));
+  const unmatched = around.filter(quote => !contains(passage.text, quote));
   return {
     valid: true, label, source, passage, target: { id, locator }, unmatched,
-    quoted: rest.length + adjacent.length + nearby.length > unmatched.length,
+    quoted: rest.length + beside.length + around.length > unmatched.length,
   };
 }
 

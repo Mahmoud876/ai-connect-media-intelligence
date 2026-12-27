@@ -24,6 +24,9 @@ export const evidence = z.discriminatedUnion("kind", [
   }),
 ]);
 
+// Sources in scope that the content guard left out of a tool result. Only their IDs are ever given.
+export const withheld = z.array(sourceId).min(1).max(64).optional();
+
 export function reference({ id, title, publisher, date, kind, topic, language }: Source) {
   return { id, title, publisher, date, kind, topic, language };
 }

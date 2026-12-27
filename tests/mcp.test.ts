@@ -59,14 +59,14 @@ describe("stateless MCP", () => {
     expect([0, 1, 1100, 60000].map(consume)).toEqual([0, 0, 59, 0]);
   });
 
-  it("withholds a denied result from both representations", async () => {
+  it("withholds a denied source from both representations and names it", async () => {
     const server = createServer([{ ...library[0], title: "BEGIN PRIVATE KEY" }]);
     const client = new Client({ name: "test", version: "1" });
     const [a, b] = InMemoryTransport.createLinkedPair();
     await Promise.all([server.connect(a), client.connect(b)]);
     try {
       const result = await client.callTool({ name: "search_sources", arguments: { query: "SL-101" } });
-      expect(result.isError).toBe(true);
+      expect(result.structuredContent).toEqual({ synthetic: true, total: 0, results: [], withheld: ["SL-101"] });
       expect(JSON.stringify(result)).not.toContain("PRIVATE KEY");
     } finally {
       await client.close();

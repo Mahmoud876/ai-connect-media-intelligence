@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { byPublication, metadata, evidence, reference, sourceEvidence, sourceId, timestamp, transcript, transcriptPassage } from "./evidence";
-import { matchSource, searchInput, searchOutput } from "./search";
+import { byPublication, metadata, evidence, reference, sourceEvidence, sourceId, timestamp, transcript, transcriptPassage, withheld } from "./evidence";
+import { matchRow, matchSource, searchInput } from "./search";
 import { kinds, languages, topics, type Source } from "./source";
 
 export class EvidenceError extends Error {}
@@ -33,11 +33,13 @@ export const compareOutput = z.strictObject({
   synthetic, sources: z.array(evidence).min(2).max(6),
   sameTopic: z.boolean(), languages: z.array(z.enum(languages)).min(1).max(languages.length),
   publicationOrder: z.array(metadata.pick({ id: true, date: true })).min(2).max(6),
+  withheld,
 });
 export const timelineOutput = z.strictObject({
   synthetic, basis: z.literal("publication_date"),
   total: z.number().int().nonnegative(), truncated: z.boolean(),
-  entries: searchOutput.shape.results.max(16),
+  entries: z.array(matchRow).max(16),
+  withheld,
 });
 
 const count = z.number().int().min(0).max(64);
@@ -47,6 +49,7 @@ export const statisticsOutput = z.strictObject({
   byLanguage: z.record(z.enum(languages), count),
   byTopic: z.record(z.enum(topics), count),
   sources: z.array(metadata).max(64),
+  withheld,
 });
 
 export function readSource(sources: Source[], id: string) {

@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, CircleAlert, ScanText } from "lucide-react";
 import type { ChatTurn } from "@tensorpass/aiconnect-react";
 import {
-  checkAnswer, checkReference, formatReference, mergeReferences, type Citation, type PassageTarget,
+  checkAnswer, checkReference, formatReference, mergeReferences, reasons, type Citation, type PassageTarget,
 } from "../lib/citations";
 import { byPublication } from "../lib/evidence";
 import { directionOf } from "../lib/report-labels";
-import { createLedger, missingTerms, retrievedBefore, turnEvidence, type Ledger } from "../lib/turn-evidence";
+import {
+  createLedger, missingTerms, retrievedBefore, turnEvidence, withheldSources, type Ledger,
+} from "../lib/turn-evidence";
 import type { Source } from "../lib/source";
 
 type Props = { rows: Source[]; navigate: (target: PassageTarget) => void };
@@ -44,6 +46,11 @@ function Preview({ citation, navigate, retrieved, missing = [] }: {
   );
 }
 
+// An ID never breaks at its hyphen.
+function Ids({ ids }: { ids: string[] }) {
+  return ids.map((id, i) => <Fragment key={id}>{i > 0 && ", "}<bdi className="whitespace-nowrap">{id}</bdi></Fragment>);
+}
+
 export function AnswerReferences({ turn, rows, navigate, ledger: shared }: Props & { turn: ChatTurn; ledger?: Ledger }) {
   // The SDK hands over one turn at a time. Turns mount in order, so the claimed number is the turn's place.
   const [ledger] = useState(() => shared ?? createLedger());
@@ -59,7 +66,12 @@ export function AnswerReferences({ turn, rows, navigate, ledger: shared }: Props
     <div className="citations">Incomplete answer. References and claims remain unchecked.</div>
   );
   const { references: found, limited } = checkAnswer(turn.answer, rows);
-  const references = mergeReferences(found);
+  // A source in scope that is only named was never checked. One notice lists them all. Everything else that
+  // fails, an unknown source included, keeps its own warning.
+  const isBare = (row: Citation) => !row.valid && row.reason === reasons.bare;
+  const bare = [...new Set(found.filter(isBare).map(row => row.label.replace(/[[\]\s]/g, "")))].sort();
+  const references = mergeReferences(found.filter(row => !isBare(row)));
+  const withheld = withheldSources(turn.tools);
   const retrieved = (row: Citation) => now(row) ? "now" : before(row) ? "earlier" : "never";
   const count = (when: string) =>
     references.filter(row => row.valid && !row.unmatched.length && retrieved(row) === when).length;
@@ -71,10 +83,16 @@ export function AnswerReferences({ turn, rows, navigate, ledger: shared }: Props
       {references.some(row => row.valid)
         ? `${count("now")} of ${references.length} references match a passage retrieved on this turn. ${
           earlier ? `${earlier} more ${earlier === 1 ? "matches" : "match"} a passage retrieved earlier in this chat. ` : ""
-        }Claims remain unverified.`
+        }${bare.length ? `${bare.length} ${bare.length === 1 ? "source is" : "sources are"} named without a passage. ` : ""}Claims remain unverified.`
         : "No valid passage citation. Treat this answer as unverified."}
       {references.map((citation, i) =>
         <Preview key={i} citation={citation} navigate={navigate} retrieved={retrieved(citation)} missing={missing(citation)} />)}
+      {bare.length > 0 && <div className="citation-warning">
+        <CircleAlert size={14} /><span>Named without a passage, so nothing was checked: <Ids ids={bare} /></span>
+      </div>}
+      {withheld.length > 0 && <div className="citation-warning">
+        <CircleAlert size={14} /><span>The content guard kept these sources from the AI. Read them in the library: <Ids ids={withheld} /></span>
+      </div>}
       {order.length > 1 && <div>Publication order from the source records: {order.map(row =>
         `${row.id} (${row.date})`).join(", ")}.</div>}
       {limited && <div className="citation-warning">Check limit exceeded. Some text remains unchecked.</div>}

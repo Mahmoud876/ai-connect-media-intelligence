@@ -178,8 +178,12 @@ describe("read-only MCP catalog", () => {
       const large = await client.callTool({ name: "compare_sources", arguments: { sourceIds: ["SL-102", "SL-501"] } });
       expect(large).toMatchObject({ isError: true, content: [{ text: "RESULT_TOO_LARGE" }] });
       expect(large.structuredContent).toBeUndefined();
-      const blocked = await client.callTool({ name: "get_statistics", arguments: {} });
-      expect(blocked).toMatchObject({ isError: true, content: [{ text: "RESULT_WITHHELD" }] });
+      const blocked = await client.callTool({ name: "get_source", arguments: { sourceId: "SL-502" } });
+      expect(blocked).toMatchObject({ isError: true, content: [{ text: "SOURCE_WITHHELD: SL-502" }] });
+      expect(blocked.structuredContent).toBeUndefined();
+      const counted = await client.callTool({ name: "get_statistics", arguments: {} });
+      expect(counted.structuredContent).toMatchObject({ total: 3, withheld: ["SL-502"] });
+      expect(JSON.stringify(counted)).not.toContain("PRIVATE KEY");
       expect(JSON.stringify(blocked)).not.toContain("PRIVATE KEY");
     } finally {
       await client.close();

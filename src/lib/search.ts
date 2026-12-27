@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { languages, type Source } from "./source";
-import { metadata, passage, sourceEvidence, timestamp, type Passage } from "./evidence";
+import { metadata, passage, sourceEvidence, timestamp, withheld, type Passage } from "./evidence";
 import { normalize, searchable } from "./entities";
 
 export const searchInput = z.strictObject({
@@ -16,21 +16,25 @@ const maxPassages = 5;
 const reasons = ["source_id", "title", "passage", "metadata", "terms_in_passage", "distributed_terms",
   "partial_terms"] as const;
 
+// One matching source. Each tool sets its own limit on how many it returns.
+export const matchRow = metadata.extend({
+  matchedBy: z.enum(reasons),
+  unmatchedTerms: z.array(z.string().min(1).max(100)).min(1).max(50).optional(),
+  excerpt: z.string().min(1).max(1000),
+  timestamp: timestamp.optional(),
+  passages: z.array(passage).min(1).max(maxPassages),
+  truncated: z.boolean(),
+}).refine(row => (row.matchedBy === "partial_terms") === Boolean(row.unmatchedTerms),
+"Partial matches must name the missing terms").refine(row =>
+  row.passages.every(p => ("timestamp" in p) === (row.kind === "Video transcript")) &&
+  row.passages.some(p => p.text === row.excerpt && ("timestamp" in p ? p.timestamp : undefined) === row.timestamp),
+"Expected a primary excerpt and passages from the same source format");
+
 export const searchOutput = z.strictObject({
   synthetic: z.literal(true),
   total: z.number().int().nonnegative(),
-  results: z.array(metadata.extend({
-    matchedBy: z.enum(reasons),
-    unmatchedTerms: z.array(z.string().min(1).max(100)).min(1).max(50).optional(),
-    excerpt: z.string().min(1).max(1000),
-    timestamp: timestamp.optional(),
-    passages: z.array(passage).min(1).max(maxPassages),
-    truncated: z.boolean(),
-  }).refine(row => (row.matchedBy === "partial_terms") === Boolean(row.unmatchedTerms),
-  "Partial matches must name the missing terms").refine(row =>
-    row.passages.every(p => ("timestamp" in p) === (row.kind === "Video transcript")) &&
-    row.passages.some(p => p.text === row.excerpt && ("timestamp" in p ? p.timestamp : undefined) === row.timestamp),
-  "Expected a primary excerpt and passages from the same source format")).max(8),
+  results: z.array(matchRow).max(8),
+  withheld,
 });
 
 const filler = new Set(["what", "do", "the", "sources", "say", "report", "about", "ماذا", "تقول", "المصادر", "عن"]);

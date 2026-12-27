@@ -263,6 +263,8 @@ article footer { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(
 .changed span { flex: 1 1 260px; }
 .legend { margin-bottom: 18px; padding: 10px 14px; border-inline-start: 3px solid var(--line); color: var(--secondary); font-size: 13px; }
 .legend p + p { margin-top: 6px; }
+.run-status:has(.retry) { flex-wrap: wrap; }
+.retry { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .flag { color: var(--warn); font-weight: 550; }
 .incomplete { display: grid; justify-items: start; gap: 6px; margin-bottom: 16px; padding: 12px 14px; border: 1px solid var(--warn); border-radius: 8px; font-size: 13px; }
 .incomplete ul { list-style: disc; padding-inline-start: 18px; }

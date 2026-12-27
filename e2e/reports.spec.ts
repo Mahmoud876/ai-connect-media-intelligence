@@ -1,21 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { test, expect, type Page } from "@playwright/test";
-import { arabic, english, railIds, savedReport, unsupported } from "../tests/fixtures/analysis";
-import { capture, script, type Step } from "./scripted";
-
-// The analyses below are written by hand. They show what the app does with an answer, never what a model says.
-const read: Step = { calls: [{ name: "compare_sources", args: { sourceIds: railIds } }] };
-const reply = (value: object): Step => ({ text: JSON.stringify(value) });
-
-async function pick(page: Page, ids = railIds) {
-  for (const id of ids) await page.getByRole("checkbox", { name: new RegExp("Select " + id) }).check();
-}
-async function compare(page: Page, ids = railIds) {
-  await pick(page, ids);
-  await page.getByRole("button", { name: "Compare selected sources" }).click();
-  await expect(page.getByRole("heading", { name: "Compare sources", level: 1 })).toBeVisible();
-}
-const columns = (page: Page) => page.getByRole("group", { name: "Sources side by side" }).locator(":scope > section");
+import { arabic, english, savedReport, unsupported } from "../tests/fixtures/analysis";
+import { columns, compare, pick, read, reply } from "./comparison";
+import { capture, script } from "./scripted";
 
 test("select, compare, generate, review evidence and export an English report", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
