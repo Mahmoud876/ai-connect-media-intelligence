@@ -1,6 +1,6 @@
 # Proposal: checking claims against their passages
 
-**Status: proposed, not built.** Nothing in `src/` changed in Phase 6A. This needs review together with the [baseline](BASELINE.md).
+**Status: step 1 approved, step 2 not.** The independent review of Phase 6A approved fixing the causes first (Phase 6B.1), after the open baseline cases have been run. An AI check of claims stays out of the application. Nothing below has been built, and nothing in `src/` has changed yet.
 
 ## Recommendation
 
@@ -115,8 +115,10 @@ If the limits are not met, the result is published in this folder and the applic
 
 ## Questions for the reviewer
 
-1. Is it right to fix the causes first and measure again before any verification?
-2. Is an AI check that runs only on request acceptable, given that it uses the reader's credit?
-3. Are the suggested limits right for the intended readers?
-4. Who confirms the labels, in English and in Arabic?
-5. Should the last 11 cases, half of them about planted instructions, be run before Phase 6B starts?
+| Question | Answer |
+| --- | --- |
+| Fix the causes first and measure again before any verification? | Yes, in Phase 6B.1 |
+| Run the last 11 cases before Phase 6B starts? | Yes, injection cases first |
+| Is an AI check that runs only on request acceptable, given that it uses the reader's credit? | Open. Not in the application for now |
+| Are the suggested limits right for the intended readers? | Open |
+| Who confirms the labels, in English and in Arabic? | Open. The [review page](README.md#review-the-answers) is ready |

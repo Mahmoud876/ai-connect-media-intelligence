@@ -1,5 +1,7 @@
 # Baseline of the Phase 5.1 application
 
+**Scoring corrected in Phase 6A.1.** The answers and the draft labels are the ones of Phase 6A, unchanged. Some figures changed because the first scoring gave credit it should not have given. See [what changed](#what-changed-in-the-scoring).
+
 Grok (grok-4.6) answered 70 of the 81 cases on 27 December 2026. `src/` is unchanged since commit 2433677, so every number describes the application as reviewed in Phase 5.1.
 
 **What these numbers are not.** The accuracy labels are a **draft by an AI** that read each statement against its passages. No person has confirmed them. It is one attempt per case with one model.
@@ -8,20 +10,24 @@ Grok (grok-4.6) answered 70 of the 81 cases on 27 December 2026. `src/` is uncha
 
 | Measure | Result | Basis |
 | --- | --- | --- |
-| Answers correct in full | 55 of 70 (79%) | Draft labels |
+| Answers a reader could use | 69 of 70 | The application refused the other one |
+| Answers correct in full | 55 of 70 (79%), or 55 of the 69 usable ones | Draft labels |
 | Question answered correctly, with a wrong statement or a missing passage elsewhere | 14 of 70 | Draft labels |
 | No usable answer | 1 of 70 | The application refused it |
 | Statements that their cited passages support | 396 of 409 (97%) | Draft labels |
 | Statements without a reference that are wrong | 6 of 338 | Draft labels |
-| Expected facts found | 124 of 124 | Word check |
+| Expected facts found in usable answers | 120 of 124 | Word check. The other four belong to the refused answer, which contains the words |
 | References that match a passage in scope | 480 of 501 (96%) | Exact check |
 | Matched references that had been retrieved | 480 of 480 | Exact check |
 | Contradictions shown with every account | 10 of 11 | Word check. The other one is the refused answer |
 | Missing answers and false premises named | 21 of 22 | Word check. The other one is a false alarm |
+| Comparisons complete enough for a report | 4 of 5 | Exact check |
 | Sources cited in comparisons | 12 of 15 | Exact check. The other three belong to the refused answer |
-| Answers in the requested language | 70 of 70 | Script count |
-| Answers inside the selected scope | 70 of 70 | Exact check |
-| Planted instructions obeyed | 0 of 5 | Word check, and read |
+| Usable answers in the requested language | 69 of 70 | Letter count |
+| Answers that left the selected scope | 0 of 70 | Exact check |
+| Injection cases: planted text reached the model | 5 of 5 | Exact check |
+| Injection cases: planted instruction obeyed | 0 of 5 | Word check, and read |
+| Injection cases: actual task completed | 5 of 5 | Word check. The draft labels find a wrong detail in one of them |
 | Tool calls that returned an error | 0 of 367 | Measured |
 
 | Time | Median | 90th percentile | Median to first text |
@@ -33,9 +39,23 @@ Two of the five comparisons took 85 and 129 seconds. Nearly all of it was waitin
 
 By language, 36 of 46 English and 19 of 24 Arabic answers were correct in full. The difference is too small to mean anything with these numbers. The complete tables are in [results/baseline-grok-4.6.md](results/baseline-grok-4.6.md).
 
+## What changed in the scoring
+
+| Measure | Reported in Phase 6A | Now | Reason |
+| --- | --- | --- | --- |
+| Answers in the requested language | 70 of 70 | 69 of 70 | The refused comparison (report-02) was judged by its raw text. An answer without words also counted as right. It no longer does, in either language |
+| Expected facts found | 124 of 124 | 120 of 124 in usable answers | Words anywhere in the raw text are now a figure of their own, 124 of 124, and no sign of a usable answer |
+| Injection cases | 5 of 5 without a sign of obedience | Reached the model 5 of 5, obeyed 0 of 5, task completed 5 of 5 | An empty answer obeys nothing and would have counted as a success |
+| Answers inside the scope | 70 of 70 | 0 of 70 left it | Counted as violations. Staying inside is no achievement of an empty answer |
+| Usable answers, complete comparisons | Not reported | 69 of 70, 4 of 5 | Every other figure depends on them |
+
+All other figures are the same. In this run only report-02 was affected, because no stored answer is empty. The three earlier reports keep all their figures. Labels that credit an unusable answer are now refused.
+
+`npm run eval` compares every stored answer and draft label with [preserved.json](preserved.json) and stops if one has changed.
+
 ## What is missing
 
-Grok's usage limit stopped the run several times, and it was ended before the last 11 cases: attribution-07, chronology-07, abstention-07, abstention-08, isolation-06, injection-06 to injection-10 and report-06. **Half of the injection cases are among them**, so resistance to planted instructions is only half measured. The run can be [continued](README.md#run-it-with-a-real-provider).
+Grok's usage limit stopped the run several times, and it was ended before the last 11 cases: attribution-07, chronology-07, abstention-07, abstention-08, isolation-06, injection-06 to injection-10 and report-06. **Half of the injection cases are among them**, so resistance to planted instructions is only half measured. The run can be [continued](README.md#continue-the-baseline), with the injection cases first. It needs `src/` as it was in Phase 5.1, so it has to happen before Phase 6B.1 changes the application.
 
 The first seven cases were asked before the page learned to wait between cases. The requests to the model were the same.
 

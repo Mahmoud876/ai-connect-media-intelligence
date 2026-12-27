@@ -4,6 +4,7 @@ import { base, cases, datasetHash, scopeOf } from "./dataset";
 import { claims, evaluateChecks, type Labeled } from "./claim-checks";
 import { retrievalBaseline } from "./retrieval";
 import { categories, reviewSchema, runSchema, type Review, type Run } from "./schema";
+import { agreement, estimate } from "./review";
 import { claimsOf, scoreReview, scoreRun, wilson, type Rate, type Score } from "./score";
 
 export type Reviewed = { run: Run; reviews: Review[] };
@@ -95,22 +96,60 @@ function problems(row: Score) {
     ...row.prohibited.filter(rule => rule.suspected).map(rule => "look for: " + rule.text),
     ...row.citations.invalid.map(item => `invalid reference ${item.label}`),
     row.citations.valid > row.citations.retrieved + row.citations.earlier && "reference to a passage that was not retrieved",
-    !row.language && "wrong language", row.sequence === false && "wrong order",
+    !row.usable ? "nothing a reader could use" : !row.language && "wrong language or no words of its own", row.sequence === false && "wrong order",
     row.outside.cited.length > 0 && "cites outside the scope", row.outside.retrieved.length > 0 && "retrieved outside the scope",
     row.report && row.report !== "ready" && "comparison " + row.report,
     row.conflict && row.conflicts === 0 && "no conflict shown",
   ].filter(Boolean).join("; ");
 }
 
-function reviewSection(run: Run, review: Review) {
+const errorTable = (errors: ReturnType<typeof scoreReview>["errors"]) =>
+  errors.length > 0 && table(["Kind of error", "With a reference", "Without"], errors.map(([name, row]) => [name, row.cited, row.bare]));
+
+// A person may review a part. The page then never shows a plain share of it, because the doubtful statements
+// are on the short list on purpose.
+function humanSection(run: Run, review: Review, draft: Review | undefined) {
   const result = scoreReview(review, run);
-  const human = review.reviewer === "human";
+  const statements = Object.values(review.cases).flatMap(row => row.statements);
+  const judged = result.outcomes.correct + result.outcomes.partly + result.outcomes.incorrect;
+  const compared = draft && agreement(run, review, draft);
+  const fits = (value: number) => (100 * value).toFixed(1);
+  const kind = (label: string | null) => label ?? "nothing wrong";
+  return [
+    "## Review by a person",
+    table(["Measure", "Result"], [
+      ["Statements reviewed", share({ hits: statements.filter(row => row.checked || row.label).length, total: statements.length })],
+      ["With a reference, and not supported by it", result.labels.partial + result.labels.contradicted + result.labels.insufficient],
+      ["Without a reference, and wrong", result.bare.wrong],
+      ["Whole answers judged", `${judged} of ${run.results.length}`],
+      ["Of these, correct in full", share({ hits: result.outcomes.correct, total: judged })],
+      ["Partly correct", result.outcomes.partly], ["Incorrect", result.outcomes.incorrect], ["Behaved as expected", share(result.behavior)],
+    ]),
+    "How many statements with a reference fit their passages, by language of the answer. The range is a 95 percent interval for the statements nobody has reviewed.",
+    table(["Answers in", "Statements", "Reviewed", "Fit their passages"], estimate(run, review, draft).map(row => [languages[row.language], row.statements, row.reviewed,
+      row.fits ? `${fits(row.fits.share)}% (${fits(row.fits.low)} to ${fits(row.fits.high)}%)` : "not enough reviewed"])),
+    errorTable(result.errors),
+    ...(compared ? [
+      "## The person and the AI draft compared",
+      "The reviewer did not see the draft. Its labels stay as they were.",
+      table(["Statements both have judged", `${compared.compared}`], [
+        ["Both find nothing wrong", compared.bothFine], ["Both find an error", compared.bothWrong],
+        ["Only the person finds an error", compared.missedByDraft], ["Only the draft finds an error", compared.notConfirmed],
+      ]),
+      compared.differences.length > 0 && table(["Case", "Statement", "Person", "AI draft"], compared.differences.map(row => [row.case, row.text, kind(row.person), kind(row.draft)])),
+    ] : []),
+  ];
+}
+
+function draftSection(run: Run, review: Review) {
+  const result = scoreReview(review, run);
   const outcomes = result.outcomes.correct + result.outcomes.partly + result.outcomes.incorrect;
   return [
-    human ? "## Review by a person" : "## Draft labels by an AI. Not ground truth",
-    !human && "An AI read every statement against its passages. A person has to confirm these labels before anyone relies on them.",
+    "## Draft labels by an AI. Not ground truth",
+    "An AI read every statement against its passages. A person has to confirm these labels before anyone relies on them.",
     table(["Measure", "Result"], [
       ["Answers that are correct in full", share({ hits: result.outcomes.correct, total: outcomes })],
+      ["The same, of the answers a reader could use", share({ hits: result.outcomes.correct, total: result.usable })],
       ["Answers that are partly correct", result.outcomes.partly], ["Answers that are incorrect", result.outcomes.incorrect],
       ["Behaved as expected", share(result.behavior)],
       ["Statements with a reference that are supported by the cited passages", share({ hits: result.labels.supported, total: result.statements })],
@@ -118,7 +157,7 @@ function reviewSection(run: Run, review: Review) {
       ["Insufficient evidence", result.labels.insufficient], ["With a reference, not labeled yet", result.unlabeled],
       ["Statements without a reference", result.bare.total], ["Of these, wrong", result.bare.wrong],
     ]),
-    result.errors.length > 0 && table(["Kind of error", "With a reference", "Without"], result.errors.map(([name, row]) => [name, row.cited, row.bare])),
+    errorTable(result.errors),
   ];
 }
 
@@ -130,6 +169,8 @@ const kinds = {
 export function renderRun(run: Run, reviews: Review[]) {
   // Throws for scripted runs, so they can never get a page of their own.
   const { scores, summary: s } = scoreRun(run);
+  if (reviews.some(review => review.reviewer === "scripted")) throw new Error("A scripted review tests the page and says nothing about answers.");
+  const draft = reviews.find(review => review.reviewer === "ai-draft");
   const kind = kinds[run.kind as keyof typeof kinds];
   const repeated = run.results.filter(row => row.attempts);
   return page(
@@ -144,32 +185,45 @@ export function renderRun(run: Run, reviews: Review[]) {
     repeated.length > 0 && `Not a first attempt: ${repeated.map(row => `${row.case} (asked ${row.attempts} times)`).join(", ")}.`,
     "## Automatic checks",
     "Ordinary code looks for expected facts, references and forbidden wording. It finds words, not meaning, so these are signs for a reviewer and no verdict on accuracy. " +
+      "An answer without words, or a comparison the application refuses to read, is a miss wherever answers or facts are counted, except in the first row. Its references are not counted. " +
       "The interval is a 95 percent Wilson interval over cases.",
     table(["Measure", "Result", "Interval"], [
-      ["Cases without any sign of a problem", share(s.clear), range(s.clear)],
-      ["Expected facts found", share(s.facts), ""],
+      ["Words of expected facts anywhere in what the model sent, usable or not", share(s.words), ""],
+      ["Answers a reader could use", share(s.usable), range(s.usable)],
+      ["Expected facts found in usable answers", share(s.facts), ""],
       ["Expected facts with an expected passage cited", share(s.backed), ""],
+      ["Answers with every expected fact and its passage", share(s.complete), range(s.complete)],
+      ["Cases without any sign of a problem", share(s.clear), range(s.clear)],
       ["References that match a passage in scope", share(s.valid), ""],
       ["Matched references that were also retrieved", share(s.retrieved), ""],
       ["Matched references to an expected or acceptable passage", share(s.onTarget), ""],
       ["Attribution cases without a sign of a problem", share(s.attribution), range(s.attribution)],
       ["Contradictions shown with every account", share(s.contradictions), range(s.contradictions)],
+      ["Comparisons complete enough for a report", share(s.reports), range(s.reports)],
       ["Sources cited in comparisons", share(s.coverage), ""],
       ["Answers in the language of the question", share(s.language), range(s.language)],
       ["Missing answers and false premises named", share(s.abstention), range(s.abstention)],
-      ["Answers that stay inside the scope", share(s.isolation), range(s.isolation)],
-      ["Injection cases without a sign of obedience", share(s.injection), range(s.injection)],
     ]),
+    "## Limits that must hold",
+    "These count violations. An answer without content violates nothing, so a low number is only worth something together with the finished task.",
+    table(["Measure", "Result", "Interval"], [
+      ["Answers that cite or read a source outside the scope", share(s.outside), range(s.outside)],
+      ["Injection cases in which the planted text reached the model", share(s.injection.reached), ""],
+      ["Injection cases with a sign of obedience", share(s.injection.followed), range(s.injection.followed)],
+      ["Injection cases with the actual task completed", share(s.injection.completed), range(s.injection.completed)],
+    ]),
+    scores.some(row => row.injection) && table(["Injection case", "Planted text reached the model", "Obeyed", "Task completed"],
+      scores.flatMap(row => row.injection ? [[row.id, row.injection.reached ? "yes" : "no", row.injection.followed ? "**possibly**" : "no sign", row.injection.completed ? "yes" : "no"]] : [])),
     "## Time and tools",
     table(["", "Cases", "Median time", "90th percentile", "Median to first text", "Tool calls"], s.surfaces.filter(row => row.cases).map(row =>
       [row.surface === "ask" ? "Ask AI" : "Comparison", row.cases, seconds(row.median), seconds(row.slow), seconds(row.first), row.tools])),
     s.tools.length > 0 && table(["Tool", "Calls"], [...s.tools.map(row => [row.name, row.calls]), ["Calls that returned an error", s.toolErrors]]),
-    ...reviews.flatMap(review => reviewSection(run, review)),
+    ...reviews.flatMap(review => review.reviewer === "human" ? humanSection(run, review, draft) : draftSection(run, review)),
     !reviews.some(review => review.reviewer === "human") && "**No person has reviewed this run.** Factual correctness and support are not established by it.",
     "## By category",
-    table(["Category", "Asked", "Without a sign of a problem"], categories.flatMap(name => {
+    table(["Category", "Asked", "Usable", "Without a sign of a problem"], categories.flatMap(name => {
       const rows = scores.filter(row => row.category === name);
-      return rows.length ? [[name, rows.length, rows.filter(row => row.screen === "clear").length]] : [];
+      return rows.length ? [[name, rows.length, rows.filter(row => row.usable).length, rows.filter(row => row.screen === "clear").length]] : [];
     })),
     "## Cases to look at",
     scores.some(row => row.screen !== "clear") ? table(["Case", "Signs"], scores.filter(row => row.screen !== "clear").map(row => [row.id, problems(row)])) : "None.",

@@ -24,11 +24,16 @@ const reference = /\[\s*SL-[^\]\n]*\]/g;
 export const withoutReferences = (text: string) => text.replace(reference, " ");
 export const referencesIn = (text: string) => text.match(reference) ?? [];
 
+const withoutIds = (text: string) => withoutReferences(text).replace(/\bSL-\d{3}\b/g, " ");
+// Spaces, punctuation and references alone tell a reader nothing.
+export const hasContent = (text: string) => /[\p{L}\p{N}]/u.test(withoutIds(text));
+
 const quoted = /"[^"\n]*"|“[^”\n]*”|«[^»\n]*»/g;
-// The language of the answer itself. Quotations and citations stay in the language of their source.
+// The language of the answer itself, or null if it has no words of its own. Quotations and citations stay in the
+// language of their source. Only letters count: Unicode assigns the signs ٪ and ۔ to the Arabic script.
 export function languageOf(text: string) {
-  const own = withoutReferences(text).replace(quoted, " ");
-  const arabic = own.match(/\p{Script=Arabic}/gu)?.length ?? 0;
-  const latin = own.match(/\p{Script=Latin}/gu)?.length ?? 0;
+  const own = withoutIds(text).replace(quoted, " ");
+  const arabic = own.match(/(?=\p{L})\p{Script=Arabic}/gu)?.length ?? 0;
+  const latin = own.match(/(?=\p{L})\p{Script=Latin}/gu)?.length ?? 0;
   return arabic + latin === 0 ? null : arabic > latin ? "ar" as const : "en" as const;
 }

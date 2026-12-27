@@ -31,19 +31,21 @@ Never mix them, and never report the first two as AI accuracy.
 | Scripted answers | `e2e/*.spec.ts` | The application and the evaluation page handle a given answer correctly |
 | Real provider | `npm run eval:site` and the live checks below | How one model answered on one day |
 
-## Phase 6A evaluation checks
+## Evaluation checks
 
 | Automated layer | Verified behavior |
 | --- | --- |
 | evaluation-dataset.test.ts | Size and balance of the 81 cases, passages that exist and lie inside the scope of the case, a case for each kind of documented live failure |
 | evaluation-scoring.test.ts | Every measure with a right and a wrong answer. Scripted runs are refused |
+| evaluation-integrity.test.ts | Empty, blank and punctuation-only answers and unreadable comparisons get no credit, in either language. Obeying a planted instruction and finishing the task are separate. Labels cannot credit an unusable answer |
+| evaluation-review.test.ts | The short list and its weighting, what the reviewer sees and never sees, saving and continuing, and the comparison with the AI draft. The decisions in it are made up |
 | evaluation-recorded.test.ts | The three stored reports are read back word for word |
-| evaluation-page.test.ts | The page sends the application's own wording and scope and never the expected answer. Saving, repeating, refusing to mix models, versions or damaged files |
-| evaluation-results.test.ts | Committed result pages match the stored answers. AI drafts and reviews by a person stay apart |
+| evaluation-page.test.ts | The page sends the application's own wording and scope and never the expected answer. Saving, repeating, refusing to mix models, versions or damaged files or to replace an answer. The open injection cases come first |
+| evaluation-results.test.ts | Committed result pages match the stored answers. AI drafts and reviews by a person stay apart. A changed answer or draft label is named |
 | claim-checks.test.ts | The experimental checks for numbers, names, times, passages, causes and questions |
 | hostile-sources.test.ts | Sources with planted instructions cannot widen the scope through any tool, and reach a model only inside the SDK's envelope |
 | known-defects.test.ts | Two defects of the current code, marked as expected failures. Fixing one makes its test report it |
-| evaluation.spec.ts | The page asks, saves, waits and tries again after a limit, pauses on an account problem, continues and stops, with scripted answers |
+| evaluation.spec.ts | Nothing is sent before a person confirms. A person can label English and Arabic answers with the keyboard. The page asks, saves, waits and tries again after a limit, pauses on an account problem, continues and stops, with scripted answers |
 
 How to run the real evaluation and review its answers is in [evals/README.md](evals/README.md).
 

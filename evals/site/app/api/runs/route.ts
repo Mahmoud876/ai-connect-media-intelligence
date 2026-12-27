@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { datasetHash } from "../../../../lib/dataset";
-import { loadRun, saveResult } from "../../../../lib/run-store";
+import { loadRun, mismatch, saveResult } from "../../../../lib/run-store";
 import { resultSchema, runId, runSchema } from "../../../../lib/schema";
 import { rejectOrigin } from "../../../same-origin";
 import { version } from "../../../version";
@@ -14,8 +14,12 @@ export async function GET(request: Request) {
   const id = runId.safeParse(new URL(request.url).searchParams.get("id"));
   if (!id.success) return Response.json({ error: "Use small letters, digits, dots and hyphens in the name" }, { status: 400 });
   try {
-    const run = await loadRun(version().runs, id.data);
-    return Response.json({ done: run?.results.map(row => ({ case: row.case, status: row.turns.at(-1)!.status })) ?? [] });
+    const { code, kind, runs } = version();
+    const run = await loadRun(runs, id.data);
+    return Response.json({
+      done: run?.results.map(row => ({ case: row.case, status: row.turns.at(-1)!.status })) ?? [],
+      provider: run?.provider ?? null, mismatch: run && mismatch(run, { code, kind, dataset: datasetHash() }),
+    });
   } catch (cause) {
     return problem(cause, 409);
   }

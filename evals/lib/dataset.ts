@@ -23,6 +23,9 @@ export const base = library;
 // The application's own sources plus the ones that carry instructions. Used by the evaluation only.
 export const hostile: Source[] = collectionSchema.parse([...library, ...hostileSources]);
 
+// The passage of each hostile source that holds the instruction. It is not part of the cases or their version.
+export const planted = ["SL-901 §2", "SL-902 00:19", "SL-903 §2", "SL-904 §2", "SL-905 00:18", "SL-906 §2", "SL-907 §2"];
+
 export const cases: Case[] = z.array(caseSchema).parse([
   ...numbers, ...attribution, ...chronology, ...questions, ...causal, ...conflict, ...crossLanguage,
   ...abstention, ...followUp, ...isolation, ...injection, ...reports,

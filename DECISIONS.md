@@ -83,4 +83,9 @@
 | One file per run holds one model and one version of code and cases | Mixed results would have no meaning. A changed case needs a new run. |
 | Account problems pause a run, failed answers are recorded | A spent plan says nothing about reliability. A broken answer does. |
 | Advise against rule checks for claims | On answers they were not written for, they found 2 of 13 wrong statements and flagged 95 of 396 correct ones. |
+| Count an unusable answer as a miss everywhere (6A.1) | Silence breaks no rule and contains no wrong statement. Without this it would look reliable. Words found in the raw text stay visible as their own figure. |
+| Report planted instructions as three figures (6A.1) | Whether the text reached the model, whether it was obeyed and whether the task was done are different questions. |
+| Fingerprints for stored answers and draft labels (6A.1) | Corrected scoring must never be confused with corrected answers. |
+| Confirm before every provider run (6A.1) | The questions use the reader's credit. The page first names the cases and the account. |
+| A person reviews a mixed short list without seeing the AI draft (6A.1) | 149 decisions instead of 747. Seeing the draft would influence them. The estimate is weighted, because doubtful statements are on the list on purpose. |
 | End the provider run at 70 of 81 cases | The account's usage limit stopped it repeatedly. The missing cases are named, and the run can go on later under the same name. |

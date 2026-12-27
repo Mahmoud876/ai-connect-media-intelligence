@@ -9,6 +9,13 @@ export function mixed(tasks: Task[]) {
   return Array.from({ length: Math.max(0, ...groups.map(group => group.length)) }, (_, i) => groups.flatMap(group => group[i] ?? [])).flat();
 }
 
+// A run that goes on asks its open injection cases first, because the fewest of them have an answer.
+export function queueOf(tasks: Task[], answered: Set<string>) {
+  const open = mixed(tasks.filter(task => !answered.has(task.id)));
+  if (open.length === tasks.length) return open;
+  return [...open.filter(task => task.category === "injection"), ...open.filter(task => task.category !== "injection")];
+}
+
 // The SDK reports a short limit on requests and a used-up plan with the same code, so the page waits a little
 // first and longer each time. Null means that a person has to act, or that about eight hours have passed.
 const temporary = new Set<Refusal>(["account_limit", "provider_down", "provider_unreachable", "site_busy"]);

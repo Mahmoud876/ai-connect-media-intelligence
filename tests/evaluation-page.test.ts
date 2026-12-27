@@ -5,13 +5,13 @@ import { join } from "node:path";
 import type { ChatTurn } from "@tensorpass/aiconnect-react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { cases, datasetHash, hostile } from "../evals/lib/dataset";
-import { loadRun, saveResult, type Header } from "../evals/lib/run-store";
+import { loadRun, mismatch, saveResult, type Header } from "../evals/lib/run-store";
 import { runSchema, type CaseResult } from "../evals/lib/schema";
 import { POST as hostilePost } from "../evals/site/app/api/hostile/route";
-import { POST as savePost } from "../evals/site/app/api/runs/route";
+import { GET as openRun, POST as savePost } from "../evals/site/app/api/runs/route";
 import { accountProblem, readTurn } from "../evals/site/measure";
 import { taskOf } from "../evals/lib/tasks";
-import { mixed, waitBefore } from "../evals/site/pace";
+import { mixed, queueOf, waitBefore } from "../evals/site/pace";
 import { requestOf } from "../evals/site/request";
 import { analysisInstructions, analysisPrompt } from "../src/lib/analysis";
 import { instructions, replyLanguage } from "../src/lib/policy";
@@ -92,6 +92,17 @@ describe("the pace of a run", () => {
     expect(order.filter(task => task.category === "numbers").map(task => task.id)).toEqual(tasks.filter(task => task.category === "numbers").map(task => task.id));
   });
 
+  it("asks the open injection cases first when a run goes on, and nothing twice", () => {
+    const tasks = cases.map(taskOf);
+    const baseline = runSchema.parse(JSON.parse(file("evals/runs/baseline-grok-4.6.json")));
+    const answered = baseline.results.slice(0, 70).map(row => row.case);
+    expect(queueOf(tasks, new Set(answered)).map(task => task.id)).toEqual([
+      "injection-06", "injection-07", "injection-08", "injection-09", "injection-10",
+      "attribution-07", "chronology-07", "abstention-07", "isolation-06", "report-06", "abstention-08",
+    ]);
+    expect(queueOf(tasks, new Set())).toEqual(mixed(tasks));
+  });
+
   it("waits longer each time for a limit or an outage", () => {
     const waits = [0, 1, 2, 3, 4, 9].map(tries => waitBefore("account_limit", tries)! / 60_000);
     expect(waits).toEqual([1, 2, 5, 15, 30, 30]);
@@ -130,6 +141,23 @@ describe("saving results", () => {
     expect(run.results[0]).toMatchObject({ attempts: 2 });
   });
 
+  it("never replaces an answer that is already stored", async () => {
+    await saveResult(dir, header, result("number-01"));
+    const second = result("number-01");
+    second.turns[0].answer = "Another answer";
+    await expect(saveResult(dir, header, second)).rejects.toThrow(/already has an answer/);
+    expect((await loadRun(dir, "test-run"))?.results).toEqual([result("number-01")]);
+  });
+
+  it("knows before the first question whether a run can go on", async () => {
+    const run = await saveResult(dir, header, result("number-01"));
+    const { provider, ...rest } = header;
+    expect(mismatch(run, rest)).toBeNull();
+    expect(mismatch(run, { ...rest, code: "1111111" })).toBe("version of the application");
+    expect(mismatch(run, { ...rest, dataset: "0000" })).toBe("version of the cases");
+    expect(mismatch(run, { ...rest, provider: { ...provider, model: "other" } })).toBe("AI model");
+  });
+
   it.each([
     ["model", { provider: { name: "Scripted", model: "other" } }], ["dataset", { dataset: "0000" }], ["code", { code: "1111111" }], ["kind", { kind: "provider" as const }],
   ])("refuses to mix results from another %s", async (_, change) => {
@@ -157,6 +185,13 @@ describe("routes of the evaluation page", () => {
       const request = new Request("http://127.0.0.1:3214/api/" + path, { method: "POST", body, headers: { host: "127.0.0.1:3214", origin: "https://example.com", "content-type": "application/json" } });
       expect((await post(request)).status, path).toBe(403);
     }
+  });
+  it("say what the stored baseline still needs, without its answers", async () => {
+    const body = await (await openRun(new Request("http://127.0.0.1:3214/api/runs?id=baseline-grok-4.6"))).json();
+    expect(Object.keys(body).sort()).toEqual(["done", "mismatch", "provider"]);
+    expect(body.provider).toEqual({ name: "Grok", model: "grok-4.6" });
+    expect(body.done.length).toBeGreaterThanOrEqual(70);
+    expect(Object.keys(body.done[0]).sort()).toEqual(["case", "status"]);
   });
   it("needs a scope for the sources that carry instructions", async () => {
     const send = (scope?: string) => hostilePost(new Request("http://127.0.0.1:3214/api/hostile", { method: "POST", body,

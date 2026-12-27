@@ -9,7 +9,7 @@ import type { Source } from "../../../src/lib/source";
 import type { CaseResult, Run, TurnResult } from "../../lib/schema";
 import type { Task } from "../../lib/tasks";
 import { accountProblem, readTurn } from "../measure";
-import { mixed, waitBefore } from "../pace";
+import { queueOf, waitBefore } from "../pace";
 import { requestOf } from "../request";
 
 // The application has no time limit of its own, so a silent provider would hold up the whole run.
@@ -72,6 +72,7 @@ function CaseRun({ task, sources, finish }: { task: Task; sources: Source[]; fin
 // Until is the time of the next question while the page waits. Tries counts the waits for the current case.
 type Active = { id: string; startedAt: string; provider: Run["provider"]; queue: Task[]; until: number | null; tries: number };
 type Done = { case: string; status: string };
+type Saved = { done: Done[]; provider: Run["provider"] | null; mismatch: string | null };
 
 // A short gap between cases keeps the run below the limits that providers set on requests per minute.
 type Props = { tasks: Task[]; sources: Source[]; gapMs: number };
@@ -87,13 +88,15 @@ function Console({ tasks, sources, gapMs }: Props) {
   const { client, state, openPicker } = useAiConnect();
   const [name, setName] = useState("");
   const [group, setGroup] = useState("all");
+  // What the next run would ask. Nothing goes to the provider until a person confirms it.
+  const [plan, setPlan] = useState<Active | null>(null);
   const [active, setActive] = useState<Active | null>(null);
   const [done, setDone] = useState<Done[]>([]);
   const [message, setMessage] = useState("");
   const connection = state.status === "connected" ? answeringState(state) : null;
   const suggested = connection ? "baseline-" + `${connection.model ?? connection.providerName}`.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(0, 60) : "";
   const chosen = tasks.filter(task => group === "all" || task.category === group);
-  const questions = chosen.reduce((sum, task) => sum + task.questions.length, 0);
+  const count = (list: Task[]) => list.reduce((sum, task) => sum + task.questions.length, 0);
   const current = active?.queue[0];
   const until = active?.until ?? null;
   useEffect(() => {
@@ -102,17 +105,21 @@ function Console({ tasks, sources, gapMs }: Props) {
     return () => clearTimeout(timer);
   }, [until]);
 
-  async function start(again: boolean) {
+  async function prepare(again: boolean) {
     const now = answeringState(client.state);
     if (!now) return openPicker();
     const id = name || suggested;
+    setPlan(null);
     try {
-      const saved = await send<{ done: Done[] }>("/api/runs?id=" + encodeURIComponent(id));
-      const skip = new Set(saved.done.filter(row => !again || row.status === "done").map(row => row.case));
-      const queue = mixed(chosen).filter(task => !skip.has(task.id));
+      const saved = await send<Saved>("/api/runs?id=" + encodeURIComponent(id));
+      const provider = { name: now.providerName, model: now.model ?? null };
       setDone(saved.done);
+      const differs = saved.mismatch ?? (saved.provider && (saved.provider.name !== provider.name || saved.provider.model !== provider.model) ? "AI model" : null);
+      if (differs) return setMessage(`Nothing was asked. This run was made with another ${differs}. Give the new run its own name.`);
+      const skip = new Set(saved.done.filter(row => !again || row.status === "done").map(row => row.case));
+      const queue = queueOf(chosen, skip);
       setMessage(queue.length ? "" : "Every chosen case already has an answer in this run.");
-      setActive(queue.length ? { id, queue, until: null, tries: 0, startedAt: new Date().toISOString(), provider: { name: now.providerName, model: now.model ?? null } } : null);
+      setPlan(queue.length ? { id, queue, until: null, tries: 0, startedAt: new Date().toISOString(), provider } : null);
     } catch (cause) {
       setMessage((cause as Error).message);
     }
@@ -146,17 +153,22 @@ function Console({ tasks, sources, gapMs }: Props) {
   const failed = done.filter(row => row.status !== "done").length;
   return <>
     <p><button onClick={openPicker}>{connection ? `${connection.providerName}${connection.model ? " · " + connection.model : ""}` : "Connect AI"}</button></p>
-    <form onSubmit={event => { event.preventDefault(); void start(false); }}>
-      <label>Run name<input value={name} placeholder={suggested} onChange={event => setName(event.target.value)} disabled={!!active} /></label>
-      <label>Cases<select value={group} onChange={event => setGroup(event.target.value)} disabled={!!active}>
+    <form onSubmit={event => { event.preventDefault(); void prepare(false); }}>
+      <label>Run name<input value={name} placeholder={suggested} onChange={event => { setName(event.target.value); setPlan(null); }} disabled={!!active} /></label>
+      <label>Cases<select value={group} onChange={event => { setGroup(event.target.value); setPlan(null); }} disabled={!!active}>
         <option value="all">All categories</option>
         {[...new Set(tasks.map(task => task.category))].map(item => <option key={item}>{item}</option>)}
       </select></label>
       {active ? <button type="button" onClick={() => { setActive(null); setMessage(`Stopped at ${current!.id}. Start again to continue from this case.`); }}>Stop</button>
-        : <button disabled={!connection}>Start or continue</button>}
-      {!active && failed > 0 && <button type="button" onClick={() => start(true)}>Ask failed cases again</button>}
+        : <button disabled={!connection}>Show what is left</button>}
+      {!active && failed > 0 && <button type="button" onClick={() => prepare(true)}>Show failed cases again</button>}
     </form>
-    <p>{chosen.length} cases, {questions} questions. They run one after another. Keep this tab open.</p>
+    <p>{chosen.length} cases, {count(chosen)} questions in total. They run one after another.</p>
+    {plan && !active && <section aria-label="Ready to ask" className="note">
+      <p><strong>Nothing has been sent yet.</strong> {plan.queue.length} {plan.queue.length === 1 ? "case is" : "cases are"} left in {plan.id}, in this order: {plan.queue.map(task => task.id).join(", ")}.</p>
+      <p>The answers use the plan or credit of {plan.provider.name}{plan.provider.model ? " · " + plan.provider.model : ""}. Keep this tab open until the end.</p>
+      <button onClick={() => { setActive({ ...plan, startedAt: new Date().toISOString() }); setPlan(null); }}>Ask {count(plan.queue)} {count(plan.queue) === 1 ? "question" : "questions"} now</button>
+    </section>}
     <p role="status">{!active ? message : `${active.queue.length} cases left.` + (until !== null && message
       ? ` ${message} Trying ${current!.id} again at ${new Date(until).toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" })}. Nothing to do, keep this tab open.` : "")}</p>
     {current && until === null && <CaseRun key={active.id + current.id + active.tries} task={current} sources={sources} finish={finish} />}

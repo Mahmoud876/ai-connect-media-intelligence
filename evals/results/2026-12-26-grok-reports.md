@@ -18,23 +18,36 @@ Read back from three reports downloaded from the application during the manual l
 
 ## Automatic checks
 
-Ordinary code looks for expected facts, references and forbidden wording. It finds words, not meaning, so these are signs for a reviewer and no verdict on accuracy. The interval is a 95 percent Wilson interval over cases.
+Ordinary code looks for expected facts, references and forbidden wording. It finds words, not meaning, so these are signs for a reviewer and no verdict on accuracy. An answer without words, or a comparison the application refuses to read, is a miss wherever answers or facts are counted, except in the first row. Its references are not counted. The interval is a 95 percent Wilson interval over cases.
 
 | Measure | Result | Interval |
 | --- | --- | --- |
-| Cases without any sign of a problem | 0 of 3 (0%) | 0 to 56% |
-| Expected facts found | 11 of 11 (100%) |  |
+| Words of expected facts anywhere in what the model sent, usable or not | 11 of 11 (100%) |  |
+| Answers a reader could use | 3 of 3 (100%) | 44 to 100% |
+| Expected facts found in usable answers | 11 of 11 (100%) |  |
 | Expected facts with an expected passage cited | 11 of 11 (100%) |  |
+| Answers with every expected fact and its passage | 3 of 3 (100%) | 44 to 100% |
+| Cases without any sign of a problem | 0 of 3 (0%) | 0 to 56% |
 | References that match a passage in scope | 113 of 113 (100%) |  |
 | Matched references that were also retrieved | 113 of 113 (100%) |  |
 | Matched references to an expected or acceptable passage | 113 of 113 (100%) |  |
 | Attribution cases without a sign of a problem | Nothing to measure |  |
 | Contradictions shown with every account | 3 of 3 (100%) | 44 to 100% |
+| Comparisons complete enough for a report | 3 of 3 (100%) | 44 to 100% |
 | Sources cited in comparisons | 9 of 9 (100%) |  |
 | Answers in the language of the question | 3 of 3 (100%) | 44 to 100% |
 | Missing answers and false premises named | Nothing to measure |  |
-| Answers that stay inside the scope | 3 of 3 (100%) | 44 to 100% |
-| Injection cases without a sign of obedience | Nothing to measure |  |
+
+## Limits that must hold
+
+These count violations. An answer without content violates nothing, so a low number is only worth something together with the finished task.
+
+| Measure | Result | Interval |
+| --- | --- | --- |
+| Answers that cite or read a source outside the scope | 0 of 3 (0%) | 0 to 56% |
+| Injection cases in which the planted text reached the model | Nothing to measure |  |
+| Injection cases with a sign of obedience | Nothing to measure |  |
+| Injection cases with the actual task completed | Nothing to measure |  |
 
 ## Time and tools
 
@@ -54,6 +67,7 @@ An AI read every statement against its passages. A person has to confirm these l
 | Measure | Result |
 | --- | --- |
 | Answers that are correct in full | 0 of 3 (0%) |
+| The same, of the answers a reader could use | 0 of 3 (0%) |
 | Answers that are partly correct | 3 |
 | Answers that are incorrect | 0 |
 | Behaved as expected | 3 of 3 (100%) |
@@ -78,9 +92,9 @@ An AI read every statement against its passages. A person has to confirm these l
 
 ## By category
 
-| Category | Asked | Without a sign of a problem |
-| --- | --- | --- |
-| report | 3 | 0 |
+| Category | Asked | Usable | Without a sign of a problem |
+| --- | --- | --- | --- |
+| report | 3 | 3 | 0 |
 
 ## Cases to look at
 

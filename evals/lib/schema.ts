@@ -104,17 +104,20 @@ export type Run = z.infer<typeof runSchema>;
 // so it is a possible output of a check and never a label.
 export const supports = ["supported", "partial", "contradicted", "insufficient"] as const;
 export type Support = (typeof supports)[number];
+export const outcomes = ["correct", "partly", "incorrect"] as const;
 export const reviewSchema = z.strictObject({
   run: runId,
-  // A draft written by an AI is not ground truth. Reports keep the two apart.
-  reviewer: z.enum(["human", "ai-draft"]),
+  // A draft written by an AI is not ground truth. Reports keep the two apart. "scripted" only tests the review page.
+  reviewer: z.enum(["human", "ai-draft", "scripted"]),
   cases: z.record(id, z.strictObject({
-    outcome: z.enum(["correct", "partly", "incorrect"]).nullable(),
+    outcome: z.enum(outcomes).nullable(),
     behavior: z.boolean().nullable(),
     note: z.string().max(1000).optional(),
     statements: z.array(z.strictObject({
       text: z.string().min(1).max(4000), label: z.enum(supports).nullable(),
       error: z.string().max(60).optional(), note: z.string().max(1000).optional(),
+      // Set by the review page. Without it nobody has looked at a statement that has no label.
+      checked: z.literal(true).optional(),
     })),
   })),
 });

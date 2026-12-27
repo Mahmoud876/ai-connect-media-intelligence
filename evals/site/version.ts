@@ -20,11 +20,12 @@ const git = (cwd: string, ...args: string[]) => {
 export function version() {
   const root = repository();
   const changes = git(root, "status", "--porcelain", "--", "src");
+  const runs = process.env.EVAL_RUNS_DIR ? join(/*turbopackIgnore: true*/ root, process.env.EVAL_RUNS_DIR) : join(/*turbopackIgnore: true*/ root, "evals", "runs");
   return {
     commit: git(root, "rev-parse", "--short", "HEAD") ?? "unknown",
     // The state of src/ itself. Uncommitted changes are named, because they cannot be found again later.
     code: (git(root, "rev-parse", "--short", "HEAD:src") ?? "unknown") + (changes ? "+changes" : ""),
     kind: process.env.EVAL_SCRIPTED === "1" ? "scripted" as const : "provider" as const,
-    runs: process.env.EVAL_RUNS_DIR ? join(/*turbopackIgnore: true*/ root, process.env.EVAL_RUNS_DIR) : join(/*turbopackIgnore: true*/ root, "evals", "runs"),
+    runs, reviews: join(/*turbopackIgnore: true*/ runs, "..", "reviews"),
   };
 }

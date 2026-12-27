@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cases, scopeOf } from "../evals/lib/dataset";
+import { changedSince, preserve } from "../evals/lib/preserve";
 import { itemsOf, readRuns, renderChecks, renderRun } from "../evals/lib/results";
 import { reviewSchema, runSchema, type Run } from "../evals/lib/schema";
 import { reviewForm } from "../evals/lib/review";
@@ -10,6 +11,37 @@ import { claimsOf, scoreReview } from "../evals/lib/score";
 const root = join(import.meta.dirname, "..", "evals");
 const read = (...path: string[]) => readFileSync(join(root, ...path), "utf8").replaceAll("\r", "");
 const runs = readRuns(root);
+
+describe("stored answers and drafts", () => {
+  const stored = JSON.parse(read("preserved.json"));
+  it("are the ones that were first saved", () => {
+    expect(changedSince(stored, runs)).toEqual([]);
+    expect(preserve(stored, runs), "run npm run eval").toEqual(stored);
+    expect(Object.keys(stored.answers["baseline-grok-4.6"]).length).toBeGreaterThanOrEqual(70);
+    expect(Object.keys(stored.drafts["baseline-grok-4.6"]).length).toBeGreaterThanOrEqual(70);
+  });
+  it("are named when one is changed, relabeled or removed", () => {
+    const copy = structuredClone(runs);
+    const baseline = copy.find(({ run }) => run.id === "baseline-grok-4.6")!;
+    baseline.run.results[0].turns[0].answer += " ";
+    baseline.run.results.splice(3, 1);
+    baseline.reviews.find(review => review.reviewer === "ai-draft")!.cases["number-02"].outcome = "incorrect";
+    const [first, , , fourth] = runs.find(({ run }) => run.id === "baseline-grok-4.6")!.run.results;
+    expect(changedSince(stored, copy)).toEqual([
+      `answer to ${first.case} in baseline-grok-4.6`, `answer to ${fourth.case} in baseline-grok-4.6`, "draft labels of number-02 in baseline-grok-4.6"]);
+    expect(() => preserve(stored, copy)).toThrow(/changed/);
+  });
+  it("can grow by new answers but not by failed ones", () => {
+    const copy = structuredClone(runs);
+    const baseline = copy.find(({ run }) => run.id === "baseline-grok-4.6")!;
+    const [sample] = baseline.run.results;
+    baseline.run.results = [...baseline.run.results.slice(0, 70), { ...sample, case: "number-90" },
+      { ...sample, case: "number-91", turns: [{ ...sample.turns[0], status: "failed" }] }];
+    const grown = preserve(stored, copy).answers["baseline-grok-4.6"];
+    expect(grown["number-90"]).toMatch(/^[0-9a-f]{16}$/);
+    expect(grown["number-91"]).toBeUndefined();
+  });
+});
 
 describe("committed results", () => {
   it("contain no scripted run", () => {

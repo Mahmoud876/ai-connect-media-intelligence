@@ -1,8 +1,30 @@
 # SignalLens progress
 
-**Phase 6A complete, ready for review, with 11 of 81 provider cases not run.** Updated 27 December 2026. Phase 6B has not started.
+**Phase 6A.1 complete except for the last 11 provider cases.** They need the account owner's approval and browser. Phase 6B.1 starts after them. Updated 27 December 2026.
 
-## Phase 6A · evaluation and baseline
+## Phase 6A.1 · evaluation integrity
+
+The independent review approved Phase 6A on conditions. The application did not change in this step.
+
+| Condition | Result |
+| --- | --- |
+| Correct the scoring | Empty, blank and punctuation-only answers and unreadable comparisons get no credit. Obeying a planted instruction, finishing the task, words in the raw text and usable answers are separate figures. [What changed](evals/BASELINE.md#what-changed-in-the-scoring) |
+| Preserve answers and drafts | Not one was changed. `npm run eval` compares them with [stored fingerprints](evals/preserved.json) and stops if one differs. A finished answer can no longer be replaced |
+| Prepare the last 11 cases | The page lists the open cases, injection first, and sends nothing before a person confirms. It refuses a run made with other code, cases or another model before the first question. **Not run yet** |
+| Prepare a review by a person | A [review page](evals/README.md#review-the-answers) for English and Arabic with a short list of 149 of the 747 statements. It never shows the AI draft. **No person has reviewed anything yet** |
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint, npm run typecheck, npm run build | Passed. The build contains the same two routes as before |
+| npm test | 421 passed across 19 Vitest files, and 2 known defects fail as expected |
+| Playwright | 36 passed in Chromium. Four use scripted answers on the evaluation pages |
+| Fault injection | 12 deliberate breaks of the new rules. The first round missed one, the weighting of the sample. A test was added, and now each makes at least one unit test fail. Run by hand |
+| Docker | **Not rebuilt.** Docker was not running. No file that goes into the image has changed since the Phase 6A image was built and checked. The next build belongs to Phase 6B.1 |
+| Live provider | Not used |
+
+## Phase 6A · conditionally approved
+
+The figures in this section are the ones first reported. Some were [corrected](evals/BASELINE.md#what-changed-in-the-scoring) in Phase 6A.1.
 
 The application itself did not change. The baseline describes the Phase 5.1 code.
 

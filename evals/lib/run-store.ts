@@ -19,18 +19,25 @@ export async function loadRun(dir: string, id: string): Promise<Run | null> {
   return runSchema.parse(JSON.parse(text));
 }
 
-// One case at a time, so a run can stop anywhere and go on later. A run holds one model, one version of the
-// code and one version of the cases, or its numbers would mean nothing.
+// A run holds one model, one version of the code and one version of the cases, or its numbers would mean nothing.
+// The page asks this before it sends the first question, so no credit is spent on answers that cannot be saved.
+export function mismatch(run: Run, now: Pick<Header, "kind" | "dataset" | "code"> & { provider?: Run["provider"] }) {
+  return run.kind !== now.kind ? "kind" : run.dataset !== now.dataset ? "version of the cases"
+    : run.code !== now.code ? "version of the application"
+      : now.provider && (run.provider.name !== now.provider.name || run.provider.model !== now.provider.model) ? "AI model" : null;
+}
+
+// One case at a time, so a run can stop anywhere and go on later.
 export async function saveResult(dir: string, header: Header, value: CaseResult): Promise<Run> {
   const result = resultSchema.parse(value);
   if (!cases.some(row => row.id === result.case)) throw new Error("There is no case " + result.case);
   const found = await loadRun(dir, header.id);
   const run = found ?? runSchema.parse({ version: 1, ...header, results: [] });
-  const differs = run.kind !== header.kind ? "kind" : run.dataset !== header.dataset ? "version of the cases"
-    : run.code !== header.code ? "version of the application"
-      : run.provider.name !== header.provider.name || run.provider.model !== header.provider.model ? "AI model" : null;
+  const differs = mismatch(run, header);
   if (differs) throw new Error(`This run was made with another ${differs}. Give the new run its own name.`);
   const before = run.results.find(row => row.case === result.case);
+  // Two open tabs could ask the same case. The first answer stays.
+  if (before?.turns.at(-1)!.status === "done") throw new Error(`${result.case} already has an answer in this run.`);
   const next = before ? { ...result, attempts: (before.attempts ?? 1) + 1 } : result;
   const saved = runSchema.parse({ ...run, results: before ? run.results.map(row => row === before ? next : row) : [...run.results, next] });
   await mkdir(dir, { recursive: true });

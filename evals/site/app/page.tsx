@@ -11,7 +11,7 @@ export default function Page() {
     <h1>SignalLens evaluation</h1>
     <p>This page sends the evaluation questions to the AI account you connect, with the application&apos;s own instructions and tools.
       It uses your plan or credit. Answers are saved on this computer in <code>evals/runs</code>, with the name of the provider and model
-      and nothing else about your account.</p>
+      and nothing else about your account. To label answers that are already stored, open <a href="/review">the review page</a>.</p>
     {kind === "scripted" && <p className="note"><strong>Scripted answers.</strong> This run tests the page itself. Its results never count as AI accuracy.</p>}
     <Runner tasks={cases.map(taskOf)} sources={hostile} gapMs={kind === "scripted" ? 0 : 5000} />
     <p>Cases {datasetHash()} · application code {code} · commit {commit}</p>
