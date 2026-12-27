@@ -1,6 +1,8 @@
 # Demonstration
 
-A script of 80 seconds for one person at one screen. It shows bilingual research, contradicting sources, tool calls, citations and a report.
+**[Watch the recording](demo/SignalLens-Demo.mp4)** (56 seconds, no sound). It shows the replay described below: stored answers from Grok, with live tool calls and citation checks.
+
+The rest of this page is a script of 80 seconds for presenting it in person. It shows bilingual research, contradicting sources, tool calls, citations and a report.
 
 ## Recommended scenario: the solar plant
 

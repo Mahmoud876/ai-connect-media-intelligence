@@ -4,14 +4,20 @@
 
 SignalLens is a research workspace for people who read news in English and Arabic. Select a few sources, compare them with AI, open each citation at its original paragraph or second of video, and turn the result into a report. The AI runs on the reader's own account through [TensorPass AI Connect](https://github.com/tensorpass/aiconnect), so the application holds no provider key and pays for no tokens.
 
-![Three sources give two figures for the same moment. The comparison shows each position with its checked references, and what no source answers.](docs/screenshots/demo-conflict.png)
+### ▶ [Watch the 56-second demo](docs/demo/SignalLens-Demo.mp4)
+
+[![Watch the 56-second demo. Three sources give two figures for the same moment. The comparison shows each position with its checked references, and what no source answers.](docs/screenshots/demo-conflict.png)](docs/demo/SignalLens-Demo.mp4)
+
+*The video plays on GitHub and has no sound. **The AI responses in it are replayed:** they are stored answers from Grok, shown through a stand-in account. The tool calls and citation checks run live. The bar at the bottom says so throughout.*
+
+**Reviewing the code?** Start with [how it uses AI Connect](#how-it-uses-ai-connect), then [the architecture](#architecture) and [how reliable the answers are](#how-reliable-are-the-answers).
 
 | | |
 | --- | --- |
 | ![An Arabic question, its checked references, and the cited passage open in the reader](docs/screenshots/demo-arabic-question.png) **Ask in Arabic or English.** The model searches both languages. Every reference opens the original passage. | ![A citation opened at 00:13 of a video transcript](docs/screenshots/demo-citation.png) **From the claim to the second.** This one leads to 00:13 of a transcript: “The export meter shows 90 megawatts.” |
 | ![An English report](docs/screenshots/demo-report.png) **Reports with their evidence.** Summary, conflicts, timeline, passages and gaps. Copy, download or print. | ![An Arabic report in dark mode](docs/screenshots/demo-arabic-report.png) **Arabic throughout.** Reports read right to left, on wide and narrow screens, in light and dark. |
 
-*These screenshots replay answers that Grok gave in the [stored evaluation run](evals/BASELINE.md). The tool calls and reference checks run live. All outlets, people and events are fictional.*
+*The screenshots show the same replay. The answers come from the [stored evaluation run](evals/BASELINE.md). All outlets, people and events are fictional.*
 
 ## Quick start
 
@@ -50,7 +56,7 @@ An answer with citations looks trustworthy whether or not the citations are righ
 
 - The source, paragraph, timestamp and speaker must exist exactly. A near match is an error.
 - A tool must have returned that passage **for this answer**. Otherwise the reference is marked.
-- Quoted words must appear in the passage, letter by letter.
+- Quoted words must appear in the passage, letter by letter. Only a final comma or period may differ.
 - A comparison that skips a source, cites only one, or comes in the wrong language is shown as incomplete, and no report can be made from it.
 - Failed references stay visible, on screen and in every export.
 
@@ -151,7 +157,11 @@ Automated tests use scripted answers. They show what the application does with a
 | Its history | [Progress and test results](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Contributor rules](AGENTS.md) |
 
 ```sh
-npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e   # needs npx playwright install chromium
 ```
 
 ## License

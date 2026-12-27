@@ -1,6 +1,21 @@
 # SignalLens progress
 
-**Phase 7 complete and ready for independent review.** Updated 27 December 2026.
+**Complete.** Updated 27 December 2026.
+
+## Final presentation
+
+Only documents changed, and a [56-second recording](docs/demo/SignalLens-Demo.mp4) of the replayed demonstration was added. The application, the tests and the evaluation are the same as in Phase 7. **No AI provider was asked.**
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint, npm run typecheck, npm run build | Passed |
+| npm test | 522 passed across 22 files, none skipped |
+| Playwright | 55 passed, none skipped. Answers are scripted or replayed |
+| Docker, with the commands in the README | Built and answered on port 3000. The 50 application and demonstration tests also passed against the image |
+| `npm run eval` | Every stored answer and result page is unchanged |
+| Links | Every link in the documents works, inside and outside the repository |
+| Recording | Shows only the application. The label about stored answers is visible from the first to the last second |
+| All commits | Searched for keys, tokens, personal addresses and local paths. None found |
 
 ## Phase 7 · product polish and demonstration
 

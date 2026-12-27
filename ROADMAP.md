@@ -15,7 +15,7 @@
 | 6B.1 | Approved | Fix the defects and causes found in 6A: timeline, tool names in sources, malformed comparisons, invented roles, agreements, order, working notes, citation warnings, time limits and recovery. The effect on live answers is not measured yet |
 | 6B.2 | Approved | End a library request whose answer has started when the reader stops, clean up after every request, 20 unseen evaluation cases, a prepared provider run |
 | Later in 6B | Not approved | An AI check of claims, first in the evaluation. No such check in the application |
-| 7 | Ready for review | First use, recovery, accessibility and loading, a new README and user guide, a demonstration that needs no account |
+| 7 | Complete | First use, recovery, accessibility and loading, a new README and user guide, a demonstration that needs no account |
 | 8 | Not approved | Public deployment: trusted ingress, a shared call limit and a site key |
 
-Stop after Phase 7 for an independent review. No public deployment is part of this checkpoint.
+Development stops here. No public deployment is part of this repository.
