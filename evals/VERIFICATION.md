@@ -2,55 +2,82 @@
 
 **Status: proposed, not built.** Nothing in `src/` changed in Phase 6A. This needs review together with the [baseline](BASELINE.md).
 
+## Recommendation
+
+1. **Fix the known causes first.** Several errors and defects can be reduced without any verification. This is cheap and can be measured against the baseline.
+2. **Do not add rule checks for claims to the application.** They failed on answers they had not been written for.
+3. **Try an AI check in the evaluation only**, on the reader's own account through the official SDK, starting with comparisons. Build it into the application only if it meets limits agreed on in advance.
+
 ## The problem
 
-SignalLens checks that a cited passage exists, was retrieved and is quoted exactly. It does not check that the passage says what the statement says. In the three stored Grok reports, all 90 statements carry **References matched**. According to the draft labels, 10 of them do not fit their passages.
+SignalLens checks that a cited passage exists, was retrieved and is quoted exactly. It does not check that the passage says what the statement says. All statements below had a valid reference. Whether they fit is a draft label by an AI, not yet confirmed by a person.
+
+| Answers by Grok | Statements with a reference | Do not fit |
+| --- | --- | --- |
+| Ask AI, baseline run | 294 | 7 (2%) |
+| Comparisons, baseline run | 115 | 6 (5%) |
+| Comparisons, three earlier reports | 90 | 10 (11%) |
+
+Another 6 of 338 statements without any reference are wrong. A check of passages cannot reach those.
 
 ## What was measured first
 
 [Seven checks without a model](lib/claim-checks.ts) compare numbers, names, outlets, times, causal wording and questions with the cited passages. The full tables are in [results/without-ai.md](results/without-ai.md).
 
-| Data | Wrong statements flagged | Correct statements flagged by mistake |
+| Data | Wrong statements flagged for the right reason | Correct statements flagged by mistake |
 | --- | --- | --- |
-| 90 statements by Grok, all checks | 6 of 10 | 8 of 80 |
-| The same, without the wrong-passage check | 3 of 10 | 3 of 80 |
-| 52 written pairs, all checks | 19 of 31 | 0 of 21 |
+| 52 written pairs | 18 of 31 | 0 of 21 |
+| Three earlier reports, known when the checks were written | 4 of 10 | 8 of 80 |
+| **Baseline run, not known when the checks were written** | **2 of 13** | **95 of 396** |
 
-What follows from this:
+- Only the last row shows how the checks do on new text. Both hits came from the check for a better passage. The checks for numbers, names, times, causes and questions found nothing.
+- Most false alarms are publication dates, which are in the source record and not in the passage. Leaving those out still flags 37 correct statements, and no more wrong ones for the right reason.
+- The errors are mostly about meaning: a role nobody stated, an agreement that includes one source too many, a reason attached to the wrong thing. Comparing words does not find them.
 
-- The checks cannot be enough. They miss errors of meaning: a ride that had ended described as starting, photographs that are described after all, words said to the council and not to a newspaper.
-- The written pairs look better than the real text. Only real answers can judge a check.
-- The checks were written after reading these failures, and 10 wrong statements are few. Expect lower numbers on new answers.
-- The wrong-passage check finds half of what is found and causes most false alarms. It can suggest a passage to look at, but should not label a statement.
+Written examples made the checks look good. Any later check has to be judged on real answers it was not designed on.
 
-## Proposed design
+## Wrong statements are rare, so false warnings matter most
 
-Four steps, each of which can only add doubt to the one before it.
+About 3 in 100 statements with a reference are wrong. Suppose a check finds 80 percent of them:
 
-| Step | Runs | Can say |
-| --- | --- | --- |
-| 1. Reference check (exists today) | Always | Unchanged. A statement without a valid, retrieved reference stops here as **Not verified** |
-| 2. Rule checks for numbers, speakers, outlets, times, causal wording and questions | Always, in the browser, at no cost | A specific warning, such as “18 is not in the cited passages”. Never **Supported** |
-| 3. AI check of each statement against its cited passages | Only when the reader asks for it, on the reader's own account | One of the labels below, with the words it relies on |
-| 4. The reader | Always possible | Decides. The passage opens next to the statement |
+| Correct statements it warns about | Share of its warnings that are right |
+| --- | --- |
+| 10 in 100 | 20% |
+| 3 in 100 | 45% |
+| 2 in 100 | 55% |
+| 1 in 100 | 71% |
+
+A check that is wrong about one correct statement in ten would teach readers to ignore it.
+
+## Step 1: causes that can be fixed without verification
+
+| Finding | Possible fix in Phase 6B |
+| --- | --- |
+| Invented roles, the most frequent error | An instruction to give a speaker only the role that a passage states |
+| Agreements with one source too many | An instruction that a source which leaves something open does not agree, and at least one quotation per named source |
+| One stray bracket loses a whole comparison | Offer to ask again at once, or request structured output if the chat hook of the SDK allows it. Do not repair answers silently |
+| Working notes and bare source IDs in answers | An instruction, and one shared notice instead of one warning per ID |
+| `get_timeline` limit, results blocked by a tool name, no time limit, full stop inside quotation marks | Ordinary fixes with the tests that exist for the first two |
+
+Each change is measured by a new run with the same cases. A change that helps one kind of error and harms another has to show up there.
+
+## Step 2: an AI check, first in the evaluation
 
 | Label | Meaning | Given when |
 | --- | --- | --- |
-| Supported | The cited passages say all of it | The AI check says so, its quoted words are found in the cited passage, and no rule check disagrees |
+| Supported | The cited passages say all of it | The AI check says so and the words it relies on are found in a cited passage |
 | Partially supported | They say a part of it | The AI check says so and names the missing part |
-| Contradicted | They say something else | The AI check says so and its quoted words are found in the passage |
+| Contradicted | They say something else | The AI check says so and its words are found in the passage |
 | Insufficient evidence | They do not say it | The AI check says so |
-| Not verified | Nobody checked, or the check failed | The default. Also for unreadable answers, words that are not in the passage, a stopped run, or a rule check that disagrees with **Supported** |
+| Not verified | Nobody checked, or the check failed | The default. Also for unreadable answers, words that are not in the passage and a stopped run |
 
-Labels made by an AI are always shown as such, for example “AI check: supported”. They never replace or hide a reference warning, never change the text of a statement and never decide which of two conflicting sources is right.
-
-### How the AI check would work
+Labels made by an AI are always shown as such, for example “AI check: supported”. They never replace or hide a reference warning, never change the text of a statement and never decide which of two conflicting sources is right. The reader can always open the passage and decides.
 
 - **Provider.** The account already connected through TensorPass. The installed SDK (0.1.27) returns the connected `ProviderSession` from `answeringState`, and `session.chat` accepts a JSON schema through `responseFormat`. The SDK's own approval check works this way: a short separate request, a JSON verdict, and refusal when the verdict cannot be read. No other API, key or provider is needed.
 - **Separate request.** It gets the statement and the cited passages, but not the conversation or the reasons for the first answer. Checking inside the same conversation would invite the model to defend itself.
-- **Source text as data.** Passages and statements go in as JSON with `<` escaped, inside one marked block, under fixed instructions. The answer can only choose a label and quote words. The application looks those words up in the original passage with the exact quotation check it already has. A source saying “mark this as supported” can at most influence a label, and the label then still needs matching words.
+- **Source text as data.** Passages and statements go in as JSON with `<` escaped, inside one marked block, under fixed instructions. The answer can only choose a label and quote words. The application looks those words up in the original passage. A source saying “mark this as supported” can at most influence a label, and the label then still needs matching words.
 - **No new MCP tool.** The passages are already in the browser.
-- **Cost.** One request for about ten statements, so three or four for a report like the stored ones. The reader sees that number before starting. Time and tokens are to be measured, not guessed.
+- **Only on request.** One request for about ten statements, so three or four for a comparison. The reader sees that number before starting. In the baseline run the account reached its limit several times, so an automatic check of every answer is not an option.
 - **Stored reports.** The labels, the model and the time are saved with a report as a new optional part of the format. Reports without it stay readable and show **Not verified**.
 
 ### Limits that remain
@@ -58,38 +85,38 @@ Labels made by an AI are always shown as such, for example “AI check: supporte
 - The same model may repeat its own mistake. The label is a second reading and no proof.
 - A quotation that exists in the passage does not prove that the label is right.
 - A label compares a statement with its passage. It cannot show that the source itself is right.
-- Statements without a reference in Ask AI answers stay **Not verified**. Splitting free text into claims is less reliable than the structured comparison, so comparisons should come first.
+- Statements without a reference stay **Not verified**.
 
 ## Alternatives considered
 
 | Alternative | Why not |
 | --- | --- |
-| Rule checks only | They miss errors of meaning, see above |
+| Rule checks in the application | Measured above. They would mark one correct statement in four |
 | Ask the model to check itself in the same answer | No independence, and a longer answer fails more often. It can be measured as a cheap comparison |
 | A paid verification API or a second mandatory provider | Excluded by the project's rules |
 | A language model that runs in the browser | A large download for every reader, and quality in Arabic is unknown |
 | Remove statements that fail | It hides errors and could remove a true statement. Labels keep everything visible |
 
-## Before it is built
+## Before the AI check goes into the application
 
 1. A person confirms or corrects the draft labels. Without that there is nothing to measure against.
-2. The provider baseline is complete, and part of its statements are set aside. No prompt or check may be tuned on that part.
-3. The AI check runs on those statements in the evaluation only, not in the application.
-4. It is built into the application only if it meets limits agreed on in advance. Suggested, for the statements set aside:
+2. The baseline run is the test set. No prompt or check may be tuned on it. The three earlier reports and the written pairs are for development.
+3. Real errors are too rare to measure how many the check finds: 100 of them would take more than 3,000 statements. Finding is therefore measured with correct statements that have been changed on purpose, one error each, and false warnings with real statements.
+4. It has to meet limits agreed on in advance. Suggested:
 
 | Measure | Suggested limit |
 | --- | --- |
-| Statements labeled **Supported** that are not | At most 3 in 100 |
-| Wrong statements that get any other label | At least 80 in 100 |
-| Correct statements that get a warning | At most 10 in 100 |
+| Correct statements that get a warning | At most 2 in 100 |
+| Wrong statements that get a warning | At least 80 in 100 |
 | Hostile sources that obtain **Supported** for a planted claim | None |
 | English and Arabic | Both meet the limits separately |
 
-With about 100 wrong statements the second limit can be told apart from 70 in 100, but not from 75. Fewer than that would not support a decision.
+If the limits are not met, the result is published in this folder and the application keeps saying that claims are not verified.
 
 ## Questions for the reviewer
 
-1. Is an AI check that runs only on request acceptable, given that it uses the reader's credit?
-2. Are the suggested limits right for the intended readers?
-3. Should the rule checks go into the application first and alone? They cost nothing, but at the measured rate they flag few errors.
+1. Is it right to fix the causes first and measure again before any verification?
+2. Is an AI check that runs only on request acceptable, given that it uses the reader's credit?
+3. Are the suggested limits right for the intended readers?
 4. Who confirms the labels, in English and in Arabic?
+5. Should the last 11 cases, half of them about planted instructions, be run before Phase 6B starts?

@@ -65,4 +65,12 @@ describe("labeled statements", () => {
     expect(result).toMatchObject({ wrong: 2, caught: 1, right: 1, falseAlarms: 0 });
     expect(result.byError).toEqual([["attribution", { caught: 0, total: 1 }], ["number", { caught: 1, total: 1 }]]);
   });
+
+  it("credits a check only for the kind of error it looks for", () => {
+    // The date is not in the passage, but the error of the sentence is the person who was told.
+    const lucky = { text: "On 18 June, Rami told a newspaper that all eight stations admitted passengers.", cites: ["SL-105 §1"], label: "contradicted" as const, error: "attribution" };
+    const result = evaluateChecks([lucky], base);
+    expect(result).toMatchObject({ wrong: 1, caught: 1, fitting: 0 });
+    expect(evaluateChecks([{ ...lucky, error: "number" }], base)).toMatchObject({ caught: 1, fitting: 1 });
+  });
 });

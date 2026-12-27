@@ -60,6 +60,7 @@ These checks are an experiment and not part of the application. They compare num
 | --- | --- |
 | Statements that do not fit their passages | 31 |
 | Of these, flagged | 19 of 31 (61%) |
+| Flagged by a check that looks for this kind of error | 18 of 31 (58%) |
 | Statements that fit | 21 |
 | Of these, flagged by mistake | 0 of 21 (0%) |
 
@@ -95,6 +96,7 @@ Draft labels by an AI. Not ground truth until a person confirms them.
 | --- | --- |
 | Statements that do not fit their passages | 10 |
 | Of these, flagged | 6 of 10 (60%) |
+| Flagged by a check that looks for this kind of error | 4 of 10 (40%) |
 | Statements that fit | 80 |
 | Of these, flagged by mistake | 8 of 80 (10%) |
 
@@ -113,3 +115,31 @@ Draft labels by an AI. Not ground truth until a person confirms them.
 | passage | 4 | 5 |
 | speaker | 1 | 1 |
 | time | 2 | 1 |
+
+### Statements of baseline-grok-4.6
+
+Draft labels by an AI. Not ground truth until a person confirms them.
+
+| Measure | Result |
+| --- | --- |
+| Statements that do not fit their passages | 13 |
+| Of these, flagged | 7 of 13 (54%) |
+| Flagged by a check that looks for this kind of error | 2 of 13 (15%) |
+| Statements that fit | 396 |
+| Of these, flagged by mistake | 95 of 396 (24%) |
+
+| Kind of error | Flagged |
+| --- | --- |
+| attribution | 4 of 5 |
+| detail | 0 of 2 |
+| overstated agreement | 0 of 3 |
+| translation | 1 of 1 |
+| wrong passage | 2 of 2 |
+
+| Check | Correct flags | False alarms |
+| --- | --- | --- |
+| cause | 0 | 1 |
+| number | 5 | 68 |
+| passage | 2 | 23 |
+| speaker | 0 | 2 |
+| time | 0 | 6 |

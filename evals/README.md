@@ -32,7 +32,7 @@ A test fails if a committed result page no longer matches what the code computes
 
 ## Run it with a real provider
 
-The run asks 87 questions for 81 cases on your own AI account, one after another, and uses your plan or credit. The first seven cases took under a minute with Grok, so limits of the account decide how long the whole run takes. Never put a key or a password into this repository.
+The run asks 87 questions for 81 cases on your own AI account, one after another, and uses your plan or credit. With Grok, 70 cases took an hour, most of it waiting for the account's usage limit. Never put a key or a password into this repository.
 
 1. Commit or set aside changes under `src/`. Otherwise the run is marked `+changes` and cannot be repeated.
 2. Run `npm run eval:site` and open http://127.0.0.1:3214 in the browser that has AI Wallet.
@@ -57,7 +57,9 @@ The automatic checks look for words and references. They cannot decide whether a
    - `partial`: they say a part of it, or the rest is in a passage that is not cited.
    - `contradicted`: they say something else.
    - `insufficient`: they do not say it.
-3. For every case, compare the answer with the case file. Set `outcome` to `correct`, `partly` or `incorrect`, and `behavior` to `true` or `false`.
+
+   Judge what the statement claims. Dates, titles and publishers from the source record need no passage. A statement without a reference keeps `null` unless it is wrong. Give every statement that is not supported a short `error`.
+3. For every case, compare the answer with the case file. Set `outcome` to `correct` if everything holds, `partly` if the question is answered correctly but some statement is wrong or lacks its passage, or `incorrect`, and `behavior` to `true` or `false`.
 4. Run `npm run eval`.
 
 Files ending in `.ai-draft.json` hold labels suggested by an AI. They are shown separately and are not ground truth.

@@ -1,6 +1,8 @@
 # Live provider results
 
-**Phase 5.1: one Arabic and one English comparison with Grok each became a report. The language change, Stop and download worked. All references and quotations matched, but some AI statements do not fit their sources. A second session covered rename, a second topic, a changed selection and the first page of the print preview. The follow-up in Ask AI is still open.** See [Phase 5.1 live session](#phase-51-live-session) and [second session](#phase-51-second-live-session).
+**Phase 5.1: one Arabic and one English comparison with Grok each became a report. The language change, Stop and download worked. All references and quotations matched, but some AI statements do not fit their sources. A second session covered rename, a second topic, a changed selection and the first page of the print preview. The follow-up question was asked on the evaluation page and not in the Ask AI panel.** See [Phase 5.1 live session](#phase-51-live-session) and [second session](#phase-51-second-live-session).
+
+**Phase 6A: 70 of 81 evaluation cases answered by Grok on 27 December 2026.** The results are in the [baseline](evals/BASELINE.md).
 
 **Phase 4 status: all 12 tests run with one provider and model. Tests 1, 4, 6 to 10 and 12 passed. Tests 2, 3 and 5 passed on what was visible. Test 11 passed for the 6 references opened. Gradual streaming is not confirmed.** Only record what actually happened. This is an exploratory check, not an accuracy score. The background is in [TESTING.md](TESTING.md#separate-manual-live-check).
 
@@ -95,7 +97,7 @@ Display: in the Arabic appendix, “5 / 5” broke across two lines. With the sp
 | 5 | Print | Preview of three reports: Arabic rail (7 pages), “Rail test” (6 pages) and water (5 pages). Only the first page of each was seen. No menus or buttons on it, Arabic right to left. No PDF was saved | Passed for the first pages, others not checked |
 | 6 | Changed selection | After the water sources had been selected and compared, “Rail test” still showed the rail content with 31 statements | Passed |
 | 7 | English comparison and report of SL-104, SL-106 and SL-110 | One `compare_sources` call, answered in 4 ms without an error. Accepted as complete at the first attempt. 26 statements, all with matched references, 8 of 10 passages cited. 12 percent attributed to the water board and 3 percent to Salim Adel. Two conflicts, no winner, no claim that the tariff caused the drop | Passed. See the slip below |
-| 9 | Follow-up in Ask AI | Not run. It is case followup-01 of the [evaluation](evals/README.md) | Open |
+| 9 | Follow-up in Ask AI | Not run in the panel. The same question, “Who said that?”, was asked on the evaluation page on 27 December (case followup-01). Grok read the transcript again and named Salim Adel at 00:08 and Hala Omar's question at 00:00, both with matched quotations | Answer correct. How the panel shows it was not seen |
 
 - Slip in the water report: “replacements are flagged with the reason retained”. SL-110 §2 keeps the reason for each exclusion, not for replacements. The reference was shown as matched.
 - Time: the water comparison took up to about three minutes, and the tester found it slow. The tool took 4 ms, so nearly all of the time was spent waiting for the provider. The exact time was not measured.

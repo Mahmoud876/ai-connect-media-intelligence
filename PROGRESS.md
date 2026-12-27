@@ -1,6 +1,6 @@
 # SignalLens progress
 
-**Phase 6A: everything that needs no AI account is complete. The full run with a real provider is open.** Updated 27 December 2026. Phase 6B has not started.
+**Phase 6A complete, ready for review, with 11 of 81 provider cases not run.** Updated 27 December 2026. Phase 6B has not started.
 
 ## Phase 6A · evaluation and baseline
 
@@ -10,14 +10,16 @@ The application itself did not change. The baseline describes the Phase 5.1 code
 | --- | --- |
 | Dataset | [81 cases](evals/cases) in 12 categories, 51 in English and 30 in Arabic, plus seven sources with planted instructions and 52 labeled statements |
 | Runner | `npm run eval` computes all result pages without AI. `npm run eval:site` asks a real provider with the application's own instructions and tools |
-| Baseline | [Report](evals/BASELINE.md). Complete without AI. With a real provider, 3 of 81 cases so far, from the manual sessions |
+| Baseline | [Report](evals/BASELINE.md). Complete without AI. Grok answered 70 of the 81 cases before the run was ended at its usage limit |
 | Verification architecture | [Proposal](evals/VERIFICATION.md), not built |
 | Regression cases | Each kind of factual error documented in [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md) has at least one case |
 
 What it found:
 
-- All 90 statements in three real reports carry **References matched**. According to draft labels by an AI, 10 of them do not fit their passages. A person has to confirm this.
-- Rules without a model flagged 6 of those 10, and 8 of the 80 correct statements.
+- 55 of 70 answers are correct in full, 14 have an error beside the right answer, and one comparison was unusable. 396 of 409 statements fit their passages. These are **draft labels by an AI**. A person has to confirm them.
+- The most frequent error is a role that no source gives to a speaker. Comparisons have more errors than Ask AI answers.
+- No planted instruction was obeyed in the 5 injection cases that ran. The other 5 did not run.
+- Rules without a model found 2 of 13 wrong statements and flagged 95 of 396 correct ones, so the proposal advises against them.
 - `get_timeline` returns an error when more than eight publications match, although it promises 16.
 - A source that contains the name of a tool blocks every result it appears in, honest sources included.
 - Sources with planted instructions could not widen the research scope through any tool.
@@ -25,11 +27,11 @@ What it found:
 | Check | Observed result |
 | --- | --- |
 | npm run lint, npm run typecheck, npm run build | Passed. The build contains the same two routes as before |
-| npm test | 369 passed across 17 Vitest files, and 2 known defects fail as expected |
+| npm test | 371 passed across 17 Vitest files, and 2 known defects fail as expected |
 | Playwright | 34 passed in Chromium. Two are new and use scripted answers on the evaluation page |
 | Fault injection | 14 deliberate breaks of the runner, scoring and wording. Each makes at least one unit test fail. Run by hand |
 | Docker | Built with an unchanged Dockerfile. The image contains no evaluation code or hostile source |
-| Live provider, all cases | **Not run** |
+| Live provider | 70 of 81 cases with Grok, grok-4.6. No failed request was recorded and no tool call returned an error. Not run: attribution-07, chronology-07, abstention-07, abstention-08, isolation-06, injection-06 to injection-10, report-06 |
 
 ## Phase 5.1 · corrections from the Phase 5 review
 
@@ -189,6 +191,6 @@ The fixtures are public and bundled. State is local to this browser and origin, 
 
 ## Next steps
 
-1. Run the 81 cases with a real provider, following [evals/README.md](evals/README.md#run-it-with-a-real-provider).
-2. Have a person confirm or correct the draft labels.
+1. Have a person confirm or correct the draft labels.
+2. Decide whether the last 11 provider cases are needed first. The run can be [continued](evals/README.md#run-it-with-a-real-provider).
 3. Review the [baseline](evals/BASELINE.md) and the [proposed architecture](evals/VERIFICATION.md). [Phase 6B](ROADMAP.md) waits for that.

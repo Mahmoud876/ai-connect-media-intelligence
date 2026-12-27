@@ -82,3 +82,5 @@
 | Keep labels drafted by an AI apart | They save time and are not ground truth. No result adds them to a review by a person. |
 | One file per run holds one model and one version of code and cases | Mixed results would have no meaning. A changed case needs a new run. |
 | Account problems pause a run, failed answers are recorded | A spent plan says nothing about reliability. A broken answer does. |
+| Advise against rule checks for claims | On answers they were not written for, they found 2 of 13 wrong statements and flagged 95 of 396 correct ones. |
+| End the provider run at 70 of 81 cases | The account's usage limit stopped it repeatedly. The missing cases are named, and the run can go on later under the same name. |

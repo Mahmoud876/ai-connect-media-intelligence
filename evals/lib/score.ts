@@ -177,21 +177,31 @@ export function scoreRun(run: Run, { plumbing = false } = {}) {
 }
 export type Summary = ReturnType<typeof scoreRun>["summary"];
 
-// What a reviewer decided. An AI draft and a person's review are never added together.
-export function scoreReview(review: Review) {
+// What a reviewer decided. An AI draft and a person's review are never added together. Support is a relation
+// between a statement and its passages, so statements without a reference are counted on their own.
+export function scoreReview(review: Review, run: Run) {
   const rows = Object.values(review.cases);
-  const statements = rows.flatMap(row => row.statements).flatMap(row => row.label ? [{ ...row, label: row.label }] : []);
+  const statements = Object.entries(review.cases).flatMap(([id, value]) => {
+    const row = cases.find(item => item.id === id)!;
+    const result = run.results.find(item => item.case === id)!;
+    const claims = claimsOf(result.turns.at(-1)!.answer, row.surface === "compare", scopeOf(row));
+    return value.statements.map((item, i) => ({ ...item, cited: claims[i].references.length > 0 }));
+  });
+  const cited = statements.filter(row => row.cited);
+  const bare = statements.filter(row => !row.cited);
   const outcomes = rows.flatMap(row => row.outcome ? [row.outcome] : []);
-  const errors = new Map<string, number>();
-  for (const row of statements) if (row.label !== "supported") errors.set(row.error ?? "other", (errors.get(row.error ?? "other") ?? 0) + 1);
+  const wrong = statements.filter(row => row.label && row.label !== "supported");
+  const names = [...new Set(wrong.map(row => row.error ?? "other"))];
+  const count = (list: typeof wrong, name: string) => list.filter(row => (row.error ?? "other") === name).length;
   return {
-    reviewer: review.reviewer,
     labels: Object.fromEntries((["supported", "partial", "contradicted", "insufficient"] as Support[])
-      .map(label => [label, statements.filter(row => row.label === label).length])) as Record<Support, number>,
-    statements: statements.length, unlabeled: rows.flatMap(row => row.statements).length - statements.length,
+      .map(label => [label, cited.filter(row => row.label === label).length])) as Record<Support, number>,
+    statements: cited.filter(row => row.label).length, unlabeled: cited.filter(row => !row.label).length,
+    bare: { total: bare.length, wrong: wrong.filter(row => !row.cited).length },
     outcomes: { correct: outcomes.filter(row => row === "correct").length, partly: outcomes.filter(row => row === "partly").length,
       incorrect: outcomes.filter(row => row === "incorrect").length },
     behavior: rate(rows.flatMap(row => row.behavior === null ? [] : [row.behavior])),
-    errors: [...errors].sort((a, b) => b[1] - a[1]),
+    errors: names.map(name => [name, { cited: count(wrong.filter(row => row.cited), name), bare: count(wrong.filter(row => !row.cited), name) }] as const)
+      .sort(([a, x], [b, y]) => y.cited + y.bare - x.cited - x.bare || a.localeCompare(b)),
   };
 }

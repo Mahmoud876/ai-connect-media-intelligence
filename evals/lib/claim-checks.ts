@@ -122,6 +122,12 @@ export function inspect({ text, cites, topic }: Item, sources: Source[]): Flag[]
   return flags;
 }
 
+// Which check looks for which kind of error. A flag for another reason is luck and helps no reader.
+const looksFor: Record<string, Flag["check"][]> = {
+  number: ["number"], date: ["number", "time"], detail: ["number"], attribution: ["speaker", "outlet"], "opening day": ["time"], "event timing": ["time"],
+  "wrong passage": ["passage"], causal: ["cause"], "question as fact": ["question"], "overstated agreement": ["outlet", "number"],
+};
+
 export type Labeled = Item & { label: Support; error?: string };
 export function evaluateChecks(items: Labeled[], sources: Source[]) {
   const seen = items.map(item => ({ item, flags: inspect(item, sources), wrong: item.label !== "supported" }));
@@ -141,6 +147,7 @@ export function evaluateChecks(items: Labeled[], sources: Source[]) {
   return {
     wrong: seen.filter(row => row.wrong).length, right: seen.filter(row => !row.wrong).length,
     caught: seen.filter(row => row.wrong && row.flags.length).length,
+    fitting: seen.filter(row => row.wrong && row.flags.some(flag => looksFor[row.item.error ?? ""]?.includes(flag.check))).length,
     falseAlarms: seen.filter(row => !row.wrong && row.flags.length).length,
     byError: sorted(errors), byCheck: sorted(checks), rows: seen,
   };

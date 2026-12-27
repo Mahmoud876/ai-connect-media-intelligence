@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { cases, scopeOf } from "../evals/lib/dataset";
 import { itemsOf, readRuns, renderChecks, renderRun } from "../evals/lib/results";
 import { reviewSchema, runSchema, type Run } from "../evals/lib/schema";
-import { claimsOf } from "../evals/lib/score";
+import { reviewForm } from "../evals/lib/review";
+import { claimsOf, scoreReview } from "../evals/lib/score";
 
 const root = join(import.meta.dirname, "..", "evals");
 const read = (...path: string[]) => readFileSync(join(root, ...path), "utf8").replaceAll("\r", "");
@@ -55,11 +56,25 @@ describe("result pages", () => {
     const page = renderRun(failed, []);
     expect(page).toContain("Connection lost");
     expect(page).toContain("asked 2 times");
-    expect(page).toContain(`${cases.length - 1} of ${cases.length} cases have not been asked`);
+    expect(page).toContain(`${cases.length - 1} of ${cases.length} cases have not been asked: `);
+    expect(page).toContain("injection-10");
   });
   it("say when the cases changed after the answers were given", () => {
     expect(renderRun({ ...run, dataset: "0000" }, [])).toContain("The cases have changed since");
     expect(renderRun(run, [])).not.toContain("The cases have changed since");
+  });
+  it("keep statements without a reference apart from the share that is supported", () => {
+    const answer = "Nothing cited here. Rami told the council [SL-105 §1]. It rained [SL-105 §2].";
+    const one: Run = { ...run, results: [{ case: "attribution-01", startedAt: null, turns: [{ ...run.results[0].turns[0], answer }] }] };
+    const form = reviewForm(one, "human");
+    const [first, second, third] = form.cases["attribution-01"].statements;
+    first.label = "contradicted"; first.error = "detail";
+    second.label = "supported";
+    expect(scoreReview(form, one)).toMatchObject({ statements: 1, labels: { supported: 1, contradicted: 0 }, unlabeled: 1, bare: { total: 1, wrong: 1 }, errors: [["detail", { cited: 0, bare: 1 }]] });
+    third.label = "insufficient";
+    expect(scoreReview(form, one)).toMatchObject({ statements: 2, labels: { insufficient: 1 }, unlabeled: 0, errors: [["detail", { cited: 0, bare: 1 }], ["other", { cited: 1, bare: 0 }]] });
+    // Rule checks compare a statement with its passages, so they only get statements that cite some.
+    expect(itemsOf(one, form).map(item => item.label)).toEqual(["supported", "insufficient"]);
   });
   it("pair every labeled statement with the passages it cites", () => {
     const items = itemsOf(run, reviews[0]);

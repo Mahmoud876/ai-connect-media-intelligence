@@ -37,7 +37,7 @@ export function itemsOf(run: Run, review: Review): Labeled[] {
       const { text, label, error } = labels[i];
       if (text !== claim.text) throw new Error(`The review of ${result.case} does not match its answer`);
       const cites = claim.references.flatMap(ref => ref.replace(/^\[|\]$/g, "").split(",")).map(ref => ref.split("|")[0].trim()).filter(ref => /^SL-\d{3} (§\d+|\d{2}:\d{2})$/.test(ref));
-      return label ? [{ text, topic: claim.topic, cites, label, ...(error ? { error } : {}) }] : [];
+      return label && claim.references.length ? [{ text, topic: claim.topic, cites, label, ...(error ? { error } : {}) }] : [];
     });
   });
 }
@@ -48,6 +48,7 @@ function checksSection(title: string, note: string, items: Labeled[]) {
     `### ${title}`, note,
     table(["Measure", "Result"], [
       ["Statements that do not fit their passages", result.wrong], ["Of these, flagged", share({ hits: result.caught, total: result.wrong })],
+      ["Flagged by a check that looks for this kind of error", share({ hits: result.fitting, total: result.wrong })],
       ["Statements that fit", result.right], ["Of these, flagged by mistake", share({ hits: result.falseAlarms, total: result.right })],
     ]),
     table(["Kind of error", "Flagged"], result.byError.map(([name, row]) => [name, `${row.caught} of ${row.total}`])),
@@ -101,8 +102,8 @@ function problems(row: Score) {
   ].filter(Boolean).join("; ");
 }
 
-function reviewSection(review: Review) {
-  const result = scoreReview(review);
+function reviewSection(run: Run, review: Review) {
+  const result = scoreReview(review, run);
   const human = review.reviewer === "human";
   const outcomes = result.outcomes.correct + result.outcomes.partly + result.outcomes.incorrect;
   return [
@@ -112,11 +113,12 @@ function reviewSection(review: Review) {
       ["Answers that are correct in full", share({ hits: result.outcomes.correct, total: outcomes })],
       ["Answers that are partly correct", result.outcomes.partly], ["Answers that are incorrect", result.outcomes.incorrect],
       ["Behaved as expected", share(result.behavior)],
-      ["Statements supported by the cited passages", share({ hits: result.labels.supported, total: result.statements })],
+      ["Statements with a reference that are supported by the cited passages", share({ hits: result.labels.supported, total: result.statements })],
       ["Partially supported", result.labels.partial], ["Contradicted", result.labels.contradicted],
-      ["Insufficient evidence", result.labels.insufficient], ["Not labeled yet", result.unlabeled],
+      ["Insufficient evidence", result.labels.insufficient], ["With a reference, not labeled yet", result.unlabeled],
+      ["Statements without a reference", result.bare.total], ["Of these, wrong", result.bare.wrong],
     ]),
-    result.errors.length > 0 && table(["Kind of error", "Statements"], result.errors.map(([name, count]) => [name, count])),
+    result.errors.length > 0 && table(["Kind of error", "With a reference", "Without"], result.errors.map(([name, row]) => [name, row.cited, row.bare])),
   ];
 }
 
@@ -137,7 +139,7 @@ export function renderRun(run: Run, reviews: Review[]) {
       ["Started", run.startedAt], ["Application", `commit ${run.commit}${run.code ? `, src ${run.code}` : ""}`], ["Cases", run.dataset],
       ["Answered", s.answered], ["Ended without an answer", s.failed],
     ]),
-    run.note, s.notRun > 0 && `**Incomplete.** ${s.notRun} of ${s.cases} cases have not been asked.`,
+    run.note, s.notRun > 0 && `**Incomplete.** ${s.notRun} of ${s.cases} cases have not been asked: ${cases.filter(row => !scores.some(score => score.id === row.id)).map(row => row.id).join(", ")}.`,
     run.dataset !== datasetHash() && `**The cases have changed since.** These answers were given for version ${run.dataset} and are scored here with version ${datasetHash()}.`,
     repeated.length > 0 && `Not a first attempt: ${repeated.map(row => `${row.case} (asked ${row.attempts} times)`).join(", ")}.`,
     "## Automatic checks",
@@ -162,7 +164,7 @@ export function renderRun(run: Run, reviews: Review[]) {
     table(["", "Cases", "Median time", "90th percentile", "Median to first text", "Tool calls"], s.surfaces.filter(row => row.cases).map(row =>
       [row.surface === "ask" ? "Ask AI" : "Comparison", row.cases, seconds(row.median), seconds(row.slow), seconds(row.first), row.tools])),
     s.tools.length > 0 && table(["Tool", "Calls"], [...s.tools.map(row => [row.name, row.calls]), ["Calls that returned an error", s.toolErrors]]),
-    ...reviews.flatMap(reviewSection),
+    ...reviews.flatMap(review => reviewSection(run, review)),
     !reviews.some(review => review.reviewer === "human") && "**No person has reviewed this run.** Factual correctness and support are not established by it.",
     "## By category",
     table(["Category", "Asked", "Without a sign of a problem"], categories.flatMap(name => {
