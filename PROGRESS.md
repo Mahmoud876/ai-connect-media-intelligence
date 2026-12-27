@@ -18,6 +18,7 @@ The review approved Phase 6B.2. This step changed how the product is found, load
 | No main landmark, no way to skip the navigation, one title for every screen, an unlabeled scope selector on wide screens | Added |
 | The first load was 3.6 MB, 3.1 MB of it one image | 0.84 MB. The largest element appears after 0.9 instead of 3.2 seconds at a simulated 10 Mbit/s. Single measurements on one computer |
 | The container used Node 22, the guides Node 24 | Both use Node 24 |
+| `next dev` added its own section to AGENTS.md, so following the quick start changed the repository | Switched off in next.config.ts. The quick start was tried from a fresh clone |
 
 No contrast problem and no sideways scrolling was found before or after. The installed SDK packages are the newest release, and `npm audit` reports nothing for the production dependencies. axe-core, already installed through the linter, is now a direct development dependency.
 

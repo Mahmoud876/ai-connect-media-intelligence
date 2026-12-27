@@ -89,24 +89,24 @@ The reader decides what the model may read: the entire library, the selected sou
 ## Architecture
 
 ```mermaid
-flowchart LR
-  provider["Reader's own AI account<br/>AI Wallet · OpenRouter"]
+flowchart TB
+  provider["<b>Reader's own AI account</b><br/>AI Wallet · OpenRouter"]
   subgraph browser["Reader's browser"]
-    ui["Workspace<br/>library · reader<br/>comparison · reports"]
-    sdk["TensorPass AI Connect<br/>chat · tool loop · guards"]
-    check["Reference checks<br/>exact, no AI"]
-    store[("Browser storage<br/>selection · reports")]
+    ui["<b>Workspace</b><br/>library · reader · comparison · reports"]
+    check["<b>Reference checks</b><br/>exact, no AI"]
+    sdk["<b>TensorPass AI Connect</b><br/>chat · tool loop · guards"]
   end
   subgraph server["Next.js server"]
-    scope["Research scope"] --> tools["Seven read-only<br/>MCP tools"] --> data[("16 fictional sources<br/>English · Arabic")]
+    tools["<b>Seven read-only MCP tools</b><br/>scope applied before a tool runs"]
+    data[("16 fictional sources<br/>English · Arabic")]
   end
 
-  provider <-->|prompt, tool calls, answer| sdk
-  sdk <-->|MCP over HTTP| scope
+  ui -->|question, comparison| sdk
   sdk -->|answer, tool results| check
   check -->|checked evidence| ui
-  ui -->|question, comparison| sdk
-  ui <--> store
+  provider <-->|prompt, tool calls, answer| sdk
+  sdk <-->|MCP over HTTP| tools
+  tools --> data
 ```
 
 The server never receives the question, the answer or the account. It only answers tool calls. [ARCHITECTURE.md](ARCHITECTURE.md) covers the request path, bilingual search, reference checks, storage and failure handling.
