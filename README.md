@@ -4,11 +4,11 @@
 
 SignalLens is a research workspace for people who read news in English and Arabic. Select a few sources, compare them with AI, open each citation at its original paragraph or second of video, and turn the result into a report. The AI runs on the reader's own account through [TensorPass AI Connect](https://github.com/tensorpass/aiconnect), so the application holds no provider key and pays for no tokens.
 
-### ▶ [Watch the 56-second demo](docs/demo/SignalLens-Demo.mp4)
+### ▶ [Watch the 56-second demo](https://cdn.jsdelivr.net/gh/Mahmoud876/ai-connect-media-intelligence@be43e7d/docs/demo/SignalLens-Demo.mp4)
 
-[![Watch the 56-second demo. Three sources give two figures for the same moment. The comparison shows each position with its checked references, and what no source answers.](docs/screenshots/demo-conflict.png)](docs/demo/SignalLens-Demo.mp4)
+[![Watch the 56-second demo. Three sources give two figures for the same moment. The comparison shows each position with its checked references, and what no source answers.](docs/screenshots/demo-conflict.png)](https://cdn.jsdelivr.net/gh/Mahmoud876/ai-connect-media-intelligence@be43e7d/docs/demo/SignalLens-Demo.mp4)
 
-*The video plays on GitHub and has no sound. **The AI responses in it are replayed:** they are stored answers from Grok, shown through a stand-in account. The tool calls and citation checks run live. The bar at the bottom says so throughout.*
+*Plays in the browser, no sound. You can also [download it from this repository](docs/demo/SignalLens-Demo.mp4). **The AI responses in it are replayed:** they are stored answers from Grok, shown through a stand-in account. The tool calls and citation checks run live. The bar at the bottom says so throughout.*
 
 **Reviewing the code?** Start with [how it uses AI Connect](#how-it-uses-ai-connect), then [the architecture](#architecture) and [how reliable the answers are](#how-reliable-are-the-answers).
 

@@ -14,7 +14,7 @@ Only documents changed, and a [56-second recording](docs/demo/SignalLens-Demo.mp
 | Docker, with the commands in the README | Built and answered on port 3000. The 50 application and demonstration tests also passed against the image |
 | `npm run eval` | Every stored answer and result page is unchanged |
 | Links | Every link in the documents works, inside and outside the repository |
-| Recording | Shows only the application. The label about stored answers is visible from the first to the last second |
+| Recording | Shows only the application. The label about stored answers is visible from the first to the last second. GitHub only offers it as a download, so the README links to jsDelivr, a public CDN that serves this repository's own file. It plays there in Chrome and Edge without signing in |
 | All commits | Searched for keys, tokens, personal addresses and local paths. None found |
 
 ## Phase 7 · product polish and demonstration

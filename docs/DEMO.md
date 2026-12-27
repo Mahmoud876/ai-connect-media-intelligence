@@ -1,6 +1,6 @@
 # Demonstration
 
-**[Watch the recording](demo/SignalLens-Demo.mp4)** (56 seconds, no sound). It shows the replay described below: stored answers from Grok, with live tool calls and citation checks.
+**[Watch the recording](https://cdn.jsdelivr.net/gh/Mahmoud876/ai-connect-media-intelligence@be43e7d/docs/demo/SignalLens-Demo.mp4)** (56 seconds, no sound, [file](demo/SignalLens-Demo.mp4)). It shows the replay described below: stored answers from Grok, with live tool calls and citation checks.
 
 The rest of this page is a script of 80 seconds for presenting it in person. It shows bilingual research, contradicting sources, tool calls, citations and a report.
 
