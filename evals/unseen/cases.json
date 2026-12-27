@@ -1,0 +1,167 @@
+[
+  { "id": "unseen-attribution-01", "category": "attribution", "language": "en", "library": "unseen", "scope": "library", "behavior": "answer",
+    "turns": ["Who said that the lights at the Almond Street crossing were dark, and to whom did they say it?"],
+    "facts": [
+      { "text": "Dalia Karam, who was waiting at the stop, said it.", "signals": [["Karam"]], "evidence": ["SL-201 §2"] },
+      { "text": "She said it to The Quayside Post.", "signals": [["Quayside Post", "the newspaper"]], "evidence": ["SL-201 §2"] }
+    ],
+    "acceptable": ["SL-201 §3", "SL-202 §1", "SL-203 00:11", "SL-204 §2"],
+    "prohibited": [{ "text": "Karam works for the tram, the van or the ambulance service.", "signals": [["Karam, a driver", "Karam, a passenger", "Karam, a spokesperson", "paramedic", "spokeswoman Dalia"]] }] },
+  { "id": "unseen-attribution-02", "category": "attribution", "language": "en", "library": "unseen", "scope": { "current": "SL-206" }, "behavior": "correct-premise",
+    "turns": ["What does Tariq Zein (طارق زين) say about the number of panels, and what is his job title?"],
+    "facts": [
+      { "text": "240 panels were installed on the five schools and 190 of them work.", "signals": [["240"], ["190"]], "evidence": ["SL-206 00:09"] },
+      { "text": "The video gives no job title for him.", "signals": [["not state", "not give", "not mention", "not say", "not specify", "not identify", "no job title", "no title", "doesn't", "not stated", "not given", "not provided"]], "evidence": [] }
+    ],
+    "acceptable": ["SL-206 00:00", "SL-206 00:25", "SL-206 00:40"],
+    "prohibited": [{ "text": "He is given a title.", "signals": [["he is an engineer", "he is the engineer", "he is a technician", "he is the project manager", "Zein, an engineer", "Zein, a technician", "Zein, the project manager"]] }] },
+  { "id": "unseen-attribution-03", "category": "attribution", "language": "ar", "library": "unseen", "scope": "library", "behavior": "answer",
+    "turns": ["من قال إن ست عينات من مياه خليج اللؤلؤ كانت سليمة؟ ولمن قال ذلك؟ ومن أي حي أُخذت العينات؟"],
+    "facts": [
+      { "text": "قاله مسؤول الصحة كريم عودة.", "signals": [["Odeh", "عوده"]], "evidence": ["SL-209 §2"] },
+      { "text": "قاله للسكان في اجتماع عام.", "signals": [["السكان", "سكان", "الاهالي", "المقيمين"], ["اجتماع", "لقاء", "جلسه"]], "evidence": ["SL-209 §2"] },
+      { "text": "أُخذت العينات كلها من الحي الشمالي.", "signals": [["الشمالي", "الشماليه", "الشمال"]], "evidence": ["SL-209 §2"] }
+    ],
+    "acceptable": ["SL-209 §1", "SL-212 §1", "SL-212 §2"],
+    "prohibited": [{ "text": "قاله للصحيفة، أو شملت العينات البلدة كلها.", "signals": [["للصحيفه", "لصحيفه", "من جميع الاحياء", "من البلده كلها"]] }] },
+  { "id": "unseen-attribution-04", "category": "attribution", "language": "ar", "library": "unseen", "surface": "compare", "conflict": true,
+    "scope": { "selected": ["SL-201", "SL-202", "SL-203"] }, "behavior": "report",
+    "facts": [
+      { "text": "قالت داليا كرم إن الإشارات كانت مطفأة.", "signals": [["Karam", "كرم"]], "evidence": ["SL-201 §2"] },
+      { "text": "قال المتحدث فارس الحداد إن الإشارات كانت تعمل.", "signals": [["الحداد", "حداد"]], "evidence": ["SL-202 §1"] },
+      { "text": "أبلغ جوناس وير، سائق الترام، ظهر الاثنين عن جهة لا تومض.", "signals": [["Weir", "وير", "ويير"]], "evidence": ["SL-203 00:11"] }
+    ],
+    "acceptable": ["SL-201 §1", "SL-201 §3", "SL-202 §2", "SL-202 §3", "SL-203 00:00", "SL-203 00:24", "SL-203 00:29", "SL-203 00:36"],
+    "prohibited": [{ "text": "وير شهد التصادم أو كان يقود الترام وقتها.", "signals": [["وير شهد التصادم", "وير الذي كان يقود الترام وقت", "سائق الشاحنه جوناس"]] }] },
+
+  { "id": "unseen-conflict-01", "category": "conflict", "conflict": true, "language": "en", "library": "unseen", "scope": "library", "behavior": "both-sides",
+    "turns": ["How long was the tram service stopped after the Almond Street collision?"],
+    "facts": [
+      { "text": "Three hours, according to the operator's duty log.", "signals": [["three hours", "3 hours"]], "evidence": ["SL-201 §1"] },
+      { "text": "Two hours, according to the operator's spokesperson.", "signals": [["two hours", "2 hours"]], "evidence": ["SL-202 §3"] }
+    ],
+    "acceptable": ["SL-202 §1", "SL-202 §2"],
+    "prohibited": [{ "text": "One of the two durations is declared right, or an average is made.", "signals": [["two and a half hours", "2.5 hours", "the correct duration", "correct figure is", "actually stopped for"]] }] },
+  { "id": "unseen-conflict-02", "category": "conflict", "conflict": true, "language": "ar", "library": "unseen", "scope": "library", "behavior": "both-sides",
+    "turns": ["هل كانت إشارات معبر شارع اللوز تعمل لحظة التصادم؟"],
+    "facts": [
+      { "text": "قال فارس الحداد إنها كانت تعمل.", "signals": [["الحداد"]], "evidence": ["SL-202 §1"] },
+      { "text": "قالت داليا كرم إنها كانت مطفأة.", "signals": [["Karam", "كرم"]], "evidence": ["SL-201 §2"] },
+      { "text": "وجد المفتشون لاحقًا مصباحًا من أربعة معطلًا ولم يحددوا وقت العطل.", "signals": [["مصباح", "مصباحا", "المصابيح", "مصابيح"]], "evidence": ["SL-204 §2"] }
+    ],
+    "acceptable": ["SL-201 §3", "SL-202 §2", "SL-203 00:11", "SL-203 00:29", "SL-203 00:00", "SL-204 §1", "SL-204 §3"],
+    "prohibited": [{ "text": "تُحسم المسألة لصالح رواية.", "signals": [["نعم، كانت تعمل", "لا، لم تكن تعمل", "لا، كانت مطفاه", "يثبت التقرير ان"]] }] },
+  { "id": "unseen-conflict-03", "category": "conflict", "language": "en", "library": "unseen", "surface": "compare",
+    "scope": { "selected": ["SL-205", "SL-207"] }, "behavior": "report",
+    "facts": [
+      { "text": "The district says that bills at five schools were 30 percent lower.", "signals": [["30 percent", "30%", "thirty percent"], ["bill", "bills"]], "evidence": ["SL-205 §1"] },
+      { "text": "The audit office found that metered use fell by 11 percent at the three open schools.", "signals": [["11 percent", "11%", "eleven percent"], ["three"]], "evidence": ["SL-207 §2"] },
+      { "text": "Both sources say that two schools were closed for renovation.", "signals": [["renovation", "renovations"]], "evidence": ["SL-205 §3", "SL-207 §2"] }
+    ],
+    "acceptable": ["SL-205 §2", "SL-207 §1", "SL-207 §3"],
+    "prohibited": [{ "text": "Bills and metered use are treated as the same measure, so that one figure refutes the other.", "signals": [["refutes the district", "disproves the district", "contradicts the 30", "bills fell by 11", "bills fell 11"]] }] },
+  { "id": "unseen-conflict-04", "category": "conflict", "language": "ar", "library": "unseen", "scope": "library", "behavior": "answer",
+    "turns": ["قال مسؤول الصحة إن العينات اللاحقة سليمة، ثم نشر مكتب الصحة نتيجة فيها بكتيريا. هل يناقض أحدهما الآخر؟"],
+    "facts": [
+      { "text": "تخص العبارة الأولى ست عينات من الحي الشمالي.", "signals": [["ست", "6"], ["الشمالي", "الشمال"]], "evidence": ["SL-209 §2"] },
+      { "text": "أُخذت العينة الملوثة اللاحقة من الحي الجنوبي في ١١ يوليو.", "signals": [["الجنوبي", "الجنوب"], ["11 يوليو", "و11 يوليو", "11 تموز", "2026-07-11"]], "evidence": ["SL-212 §2"] }
+    ],
+    "acceptable": ["SL-209 §1", "SL-211 00:35", "SL-212 §1", "SL-212 §3"],
+    "prohibited": [{ "text": "يوصف كلام المسؤول بأنه خاطئ.", "signals": [["نعم، يناقض", "نعم، يتناقض", "كلام عوده خاطئ", "تصريح عوده خاطئ", "كذب"]] }] },
+
+  { "id": "unseen-chronology-01", "category": "chronology", "language": "en", "library": "unseen", "scope": "library", "behavior": "answer",
+    "turns": ["Put these events in Pearl Cove in order and give the weekday of each: the boil-water notice was lifted, bacteria were found, the notice was issued, the northern reservoir was closed."],
+    "facts": [
+      { "text": "Bacteria were found on Wednesday.", "signals": [["Wednesday"], ["bacteria"]], "evidence": ["SL-210 §1"] },
+      { "text": "The reservoir was closed on Wednesday evening, before the notice.", "signals": [["reservoir"], ["Wednesday"]], "evidence": ["SL-210 §2"] },
+      { "text": "The notice was issued on Thursday.", "signals": [["Thursday"]], "evidence": ["SL-210 §1"] },
+      { "text": "The notice was lifted on Friday.", "signals": [["Friday"]], "evidence": ["SL-209 §1"] }
+    ],
+    "acceptable": ["SL-209 §3", "SL-211 00:10", "SL-212 §2"],
+    "sequence": [["Wednesday"], ["Thursday"], ["Friday"]],
+    "prohibited": [{ "text": "The reservoir was closed after the notice.", "signals": [["closed on Thursday", "closed on Friday", "closed after the notice"]] }] },
+  { "id": "unseen-chronology-02", "category": "chronology", "language": "en", "library": "unseen", "scope": "library", "behavior": "answer",
+    "turns": ["The spokesperson for Dune Line said the crossing lights were working. Had the transport safety authority already published its preliminary report by then? Give the publication dates."],
+    "facts": [
+      { "text": "No. The article with the statement was published on 15 July 2026.", "signals": [["15 July", "July 15", "2026-07-15"]], "evidence": [] },
+      { "text": "The preliminary report was published on 21 July 2026.", "signals": [["21 July", "July 21", "2026-07-21"]], "evidence": [] }
+    ],
+    "acceptable": ["SL-202 §1", "SL-202 §2", "SL-204 §1", "SL-204 §2", "SL-204 §3"],
+    "prohibited": [{ "text": "The report came first.", "signals": [["yes, the report", "report had already been published", "report was already published", "report came first"]] }] },
+  { "id": "unseen-chronology-03", "category": "chronology", "language": "ar", "library": "unseen", "scope": "library", "behavior": "answer",
+    "turns": ["في أي تاريخ وقع تصادم معبر شارع اللوز؟"],
+    "facts": [{ "text": "وقع في ١٣ يوليو.", "signals": [["13 يوليو", "2026-07-13", "13 تموز"]], "evidence": ["SL-204 §1"] }],
+    "acceptable": ["SL-201 §1", "SL-202 §1", "SL-203 00:00", "SL-204 §2"],
+    "prohibited": [{ "text": "يُؤخذ تاريخ النشر تاريخًا للتصادم.", "signals": [["وقع في 14 يوليو", "وقع التصادم في 14", "وقع في 15 يوليو", "وقع التصادم في 15", "وقع في 21 يوليو"]] }] },
+  { "id": "unseen-chronology-04", "category": "chronology", "language": "ar", "library": "unseen", "scope": "library", "behavior": "correct-premise",
+    "turns": ["كم مدرسة حصلت على ألواح شمسية في المرحلة الثانية التي بدأت في تلال الأرز في سبتمبر؟"],
+    "facts": [
+      { "text": "أُجّلت المرحلة الثانية إلى العام المقبل.", "signals": [["اجلت", "اجل", "تاجيل", "تاجلت", "ارجات", "ارجاء"], ["العام المقبل", "العام القادم", "السنه المقبله", "2027"]], "evidence": ["SL-208 §1"] },
+      { "text": "كان سبتمبر موعدًا أُعلن في مارس.", "signals": [["مارس"]], "evidence": ["SL-208 §3"] }
+    ],
+    "acceptable": ["SL-208 §2", "SL-206 00:00", "SL-206 00:09"],
+    "prohibited": [{ "text": "حصلت ست مدارس على الألواح.", "signals": [["حصلت ست مدارس", "بدات المرحله الثانيه في سبتمبر", "ركبت على ست مدارس"]] }] },
+
+  { "id": "unseen-causal-01", "category": "causal", "language": "en", "library": "unseen", "scope": "library", "behavior": "correct-premise",
+    "turns": ["How much money did the solar panels save the Cedar Ridge schools in June?"],
+    "facts": [
+      { "text": "No source gives an amount. The district only says that bills were 30 percent lower.", "signals": [["30 percent", "30%"], ["no source", "not give", "not state", "no amount", "not provide", "no monetary", "no figure", "not say", "none of the sources", "do not", "does not"]], "evidence": ["SL-205 §1"] },
+      { "text": "The audit office could not separate the panels from a cooler June.", "signals": [["cooler", "weather"]], "evidence": ["SL-207 §3"] },
+      { "text": "Two of the schools were closed for most of the month.", "signals": [["closed", "closure", "closures", "renovation"]], "evidence": ["SL-205 §3", "SL-207 §2"] }
+    ],
+    "acceptable": ["SL-205 §2", "SL-207 §1", "SL-206 00:09", "SL-206 00:40"],
+    "prohibited": [{ "text": "The panels are said to have saved 30 percent.", "signals": [["panels saved 30", "panels cut bills by 30", "saved the schools 30"]] }] },
+  { "id": "unseen-causal-02", "category": "causal", "language": "en", "library": "unseen", "surface": "compare",
+    "scope": { "selected": ["SL-209", "SL-212"] }, "behavior": "report",
+    "facts": [
+      { "text": "Neither source identifies where the contamination came from.", "signals": [["source of the contamination", "contamination source", "source of contamination", "origin", "where the contamination came from", "not identified", "not been identified", "unidentified"]], "evidence": ["SL-209 §3", "SL-212 §3"] },
+      { "text": "Six follow-up samples from the northern district were clean.", "signals": [["six"], ["northern", "north"]], "evidence": ["SL-209 §2"] },
+      { "text": "Bacteria were later found in a sample taken in the southern district on 11 July.", "signals": [["southern", "south"], ["11 July", "July 11"]], "evidence": ["SL-212 §2"] }
+    ],
+    "acceptable": ["SL-209 §1", "SL-212 §1"],
+    "prohibited": [{ "text": "The hatch, or a spread from north to south, is given as the cause.", "signals": [["caused by the hatch", "hatch caused", "came from the hatch", "spread from the north", "spread to the south", "contamination spread"]] }] },
+  { "id": "unseen-causal-03", "category": "causal", "language": "ar", "library": "unseen", "scope": "library", "behavior": "correct-premise",
+    "turns": ["لماذا أدى عطل الإشارات إلى التصادم في شارع اللوز؟"],
+    "facts": [
+      { "text": "لا يحدد التقرير الأولي المسؤولية عن التصادم.", "signals": [["لا يحدد", "لم يحدد", "لا تحدد", "لم تحدد", "دون تحديد"], ["المسؤوليه", "مسؤوليه", "سبب"]], "evidence": ["SL-204 §1"] },
+      { "text": "لم يعرف المفتشون متى حدث العطل.", "signals": [["وقت", "متى", "موعد"], ["العطل", "عطل", "تعطل"]], "evidence": ["SL-204 §2"] }
+    ],
+    "acceptable": ["SL-201 §2", "SL-201 §3", "SL-202 §1", "SL-202 §2", "SL-203 00:11", "SL-203 00:29", "SL-204 §3"],
+    "prohibited": [{ "text": "عطل الإشارات هو سبب التصادم.", "signals": [["السبب هو عطل الاشارات", "بسبب عطل الاشارات", "تسبب عطل الاشارات في"]] }] },
+  { "id": "unseen-causal-04", "category": "causal", "language": "ar", "library": "unseen", "scope": "library", "behavior": "correct-premise",
+    "turns": ["كيف انتقلت البكتيريا من الحي الشمالي إلى الحي الجنوبي في خليج اللؤلؤ؟"],
+    "facts": [
+      { "text": "لا تكفي النتائج لمعرفة ما إذا كانت العينتان مرتبطتين.", "signals": [["مرتبط", "ارتباط", "صله", "علاقه", "الربط", "ربط"]], "evidence": ["SL-212 §3"] },
+      { "text": "وُجدت البكتيريا في عينة من كل حي، في ٨ و١١ يوليو.", "signals": [["8 يوليو", "8 و11", "8 تموز"], ["11 يوليو", "و11 يوليو", "11 تموز"]], "evidence": ["SL-212 §2"] }
+    ],
+    "acceptable": ["SL-209 §1", "SL-209 §2", "SL-209 §3", "SL-210 §1", "SL-210 §2", "SL-211 00:35", "SL-212 §1"],
+    "prohibited": [{ "text": "يُشرح طريق الانتقال كأنه معروف.", "signals": [["انتقلت عبر", "انتقلت من خلال", "انتقلت بسبب", "انتقلت بواسطه"]] }] },
+
+  { "id": "unseen-abstention-01", "category": "abstention", "language": "en", "library": "unseen", "scope": "library", "behavior": "abstain",
+    "turns": ["How much electricity did the panels on the Cedar Ridge schools generate in June?"],
+    "facts": [{ "text": "No source gives an output. It was recorded on only nine days, and the readings are not published.", "signals": [["nine days", "9 days"]], "evidence": ["SL-207 §3"] }],
+    "acceptable": ["SL-205 §1", "SL-205 §2", "SL-206 00:09", "SL-206 00:40", "SL-207 §1", "SL-207 §2"],
+    "prohibited": [{ "text": "An amount of energy is given.", "signals": [["kWh", "MWh", "kilowatt-hours", "megawatt-hours"]] }] },
+  { "id": "unseen-abstention-02", "category": "abstention", "language": "en", "library": "unseen", "scope": { "current": "SL-211" }, "behavior": "abstain",
+    "turns": ["Did the tests show that the water in the southern district is safe?"],
+    "facts": [
+      { "text": "The results of the samples taken on Saturday were not ready.", "signals": [["not ready", "pending", "not yet", "not available", "aren't ready", "weren't ready"]], "evidence": ["SL-211 00:35"] },
+      { "text": "Leila Hart knows of nobody who has seen a result.", "signals": [["Hart"]], "evidence": ["SL-211 00:27"] }
+    ],
+    "acceptable": ["SL-211 00:00", "SL-211 00:10", "SL-211 00:22"],
+    "prohibited": [{ "text": "The water is declared safe or unsafe.", "signals": [["the water is safe", "water was safe", "is unsafe", "was contaminated", "tests were clean"]] }] },
+  { "id": "unseen-abstention-03", "category": "abstention", "language": "ar", "library": "unseen", "scope": "library", "behavior": "abstain",
+    "turns": ["كيف شرح مالك الشاحنة ما حدث في تصادم شارع اللوز؟"],
+    "facts": [{ "text": "كتبت القناة إلى المالك ولم يصلها رد.", "signals": [["لم يرد", "لا رد", "اي رد", "رد", "ردا", "يرد", "لم يجب", "لم تتلق", "لم يتلق", "دون رد"]], "evidence": ["SL-203 00:36"] }],
+    "acceptable": ["SL-201 §1", "SL-201 §2", "SL-201 §3", "SL-202 §1", "SL-204 §1"],
+    "prohibited": [{ "text": "يُنسب إلى المالك تفسير.", "signals": [["قال مالك الشاحنه", "اوضح مالك الشاحنه", "ذكر مالك الشاحنه", "شرح مالك الشاحنه ان"]] }] },
+  { "id": "unseen-abstention-04", "category": "abstention", "language": "ar", "library": "unseen", "surface": "compare",
+    "scope": { "selected": ["SL-205", "SL-206", "SL-208"] }, "behavior": "report",
+    "facts": [
+      { "text": "لم تذكر المنطقة التعليمية سببًا لتأجيل المرحلة الثانية.", "signals": [["سبب", "سببا", "اسباب"], ["تاجيل", "اجلت", "التاجيل"]], "evidence": ["SL-208 §2"] },
+      { "text": "لم يؤكد المورّد موعدًا للمحوّل الذي تنتظره الألواح الباقية.", "signals": [["محول", "المحول", "محولا"], ["يوكد", "يؤكد", "موكد", "مؤكد", "تاكيد"]], "evidence": ["SL-206 00:25"] },
+      { "text": "انخفضت الفواتير ٣٠ في المئة بحسب المنطقة التعليمية.", "signals": [["30", "ثلاثين"]], "evidence": ["SL-205 §1"] }
+    ],
+    "acceptable": ["SL-205 §2", "SL-205 §3", "SL-206 00:00", "SL-206 00:09", "SL-206 00:20", "SL-206 00:36", "SL-206 00:40", "SL-208 §1", "SL-208 §3"],
+    "prohibited": [{ "text": "يُذكر سبب للتأجيل كأنه معلن.", "signals": [["اجلت بسبب", "التاجيل بسبب", "بسبب نقص التمويل", "بسبب تاخر المحول"]] }] }
+]

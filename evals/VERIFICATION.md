@@ -102,7 +102,7 @@ Labels made by an AI are always shown as such, for example “AI check: supporte
 ## Before the AI check goes into the application
 
 1. A person confirms or corrects the draft labels. Without that there is nothing to measure against.
-2. The baseline run is the test set. No check may be tuned on it. The instructions of Phase 6B.1 already respond to it, so an AI check needs answers to new cases for its final test. The three earlier reports and the written pairs are for development.
+2. The baseline run is the test set. No check may be tuned on it. The instructions of Phase 6B.1 already respond to it, so an AI check needs answers to new cases for its final test. The 20 [unseen cases](README.md#the-unseen-cases) serve that only as long as no check is developed on their answers. The three earlier reports and the written pairs are for development.
 3. Real errors are too rare to measure how many the check finds: 100 of them would take more than 3,000 statements. Finding is therefore measured with correct statements that have been changed on purpose, one error each, and false warnings with real statements.
 4. It has to meet limits agreed on in advance. Suggested:
 

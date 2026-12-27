@@ -102,3 +102,15 @@
 | Keep flagging a quotation that differs in capital letters | The rule stays exact. The message now says how small the difference is. |
 | One notice for sources named without a passage | One warning per mention hid the few that mattered. Every ID stays visible and is counted in the summary line. |
 | General instructions without examples from the baseline | Examples would fit the test cases. Whether the wording works is unknown until a new run. |
+
+## 2026-12-27 · Phase 6B.2
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Read the whole body before the SDK gets the response | One place then owns the request from start to end. Following the body as it is read would also allow streams, which the route never sends, and needs more code. |
+| Hand on the original response and read a copy | The SDK looks at the address and type of the response, which a rebuilt one loses. |
+| Repeat once when a body stalls or breaks off | For the reader it is the same as no answer, and the tools only read. |
+| Never repeat the stop message | The request has already been ended here. |
+| Unseen cases with sources of their own | The instructions were developed while the 16 library sources were in use. New questions about them would only be half new. The search has no bilingual names for the new places, so finding a source in the other language can be harder. |
+| A set and version of their own for the unseen cases | Adding them to the 81 cases would have changed the version the baseline belongs to. |
+| Ask the baseline's application the unseen cases too | Without a result from before there is nothing to compare with. It costs another 20 questions. |

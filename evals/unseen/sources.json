@@ -1,0 +1,93 @@
+[
+  { "id": "SL-201", "kind": "Article", "language": "en", "date": "2026-07-14", "topic": "Coastal rail", "illustration": 0,
+    "publisher": "The Quayside Post", "title": "Tram service halted after collision at Almond Street",
+    "paragraphs": [
+      "A tram and a delivery van collided at the Almond Street crossing on Monday evening. Service between Lantern Square and the depot stopped for three hours, according to the operator’s duty log.",
+      "Two passengers were treated at the scene for minor injuries, the ambulance service said. Dalia Karam, who was waiting at the stop, told this newspaper that the crossing lights were dark when the van drove in.",
+      "The operator, Dune Line, said the lights had passed an inspection on 2 July. It did not say whether they were working on Monday."
+    ] },
+  { "id": "SL-202", "kind": "Article", "language": "ar", "date": "2026-07-15", "topic": "Coastal rail", "illustration": 3,
+    "publisher": "جريدة الشاطئ", "title": "مشغّل الترام: إشارات المعبر كانت تعمل",
+    "paragraphs": [
+      "قال المتحدث باسم شركة خط الكثبان، فارس الحداد، للصحفيين يوم الثلاثاء إن إشارات معبر شارع اللوز كانت تعمل لحظة التصادم.",
+      "واستند الحداد إلى سجل النظام الآلي. ولم تنشر الشركة السجل.",
+      "وأضاف أن الخدمة بين ميدان الفانوس والمستودع توقفت ساعتين بعد التصادم."
+    ] },
+  { "id": "SL-203", "kind": "Video transcript", "language": "en", "date": "2026-07-17", "topic": "Coastal rail", "illustration": 3,
+    "publisher": "Harborlight TV", "title": "Back at the Almond Street crossing",
+    "segments": [
+      { "at": "00:00", "speaker": "Reem Tawfik", "text": "We are at the Almond Street crossing, four days after the collision. The lights are flashing this morning." },
+      { "at": "00:11", "speaker": "Jonas Weir", "text": "I drive this tram route. On Monday at noon I reported the lights, because one side was not flashing." },
+      { "at": "00:24", "speaker": "Reem Tawfik", "text": "Did anyone repair them before the evening?" },
+      { "at": "00:29", "speaker": "Jonas Weir", "text": "I don’t know. My shift ended at two." },
+      { "at": "00:36", "speaker": "Reem Tawfik", "text": "We also wrote to the owner of the van. We have had no reply." }
+    ] },
+  { "id": "SL-204", "kind": "Document", "language": "ar", "date": "2026-07-21", "topic": "Coastal rail", "illustration": 0,
+    "publisher": "هيئة سلامة النقل", "title": "تقرير أولي عن تصادم معبر شارع اللوز",
+    "paragraphs": [
+      "النطاق. يصف هذا التقرير الأولي الحالة التقنية للمعبر يوم التصادم، ١٣ يوليو. ولا يحدد المسؤولية عن التصادم.",
+      "النتائج. وصل المفتشون بعد ساعة من التصادم ووجدوا مصباحًا واحدًا من أربعة معطلًا. ولم يتمكنوا من تحديد وقت حدوث العطل.",
+      "الخطوة التالية. يصدر التقرير النهائي بعد فحص السجل الآلي. ولم يُحدد موعد لصدوره."
+    ] },
+  { "id": "SL-205", "kind": "Article", "language": "en", "date": "2026-07-08", "topic": "Solar energy", "illustration": 1,
+    "publisher": "Ridge Courier", "title": "School solar panels cut power bills, district says",
+    "paragraphs": [
+      "Electricity bills at five Cedar Ridge schools were 30 percent lower in June than in June last year, the school district said on Tuesday.",
+      "The district credits rooftop solar panels that were switched on in March. Facilities director Huda Mansour presented the figures to the school board.",
+      "Two of the five schools were closed for renovation for most of this June. The district’s statement does not mention the closures."
+    ] },
+  { "id": "SL-206", "kind": "Video transcript", "language": "ar", "date": "2026-07-10", "topic": "Solar energy", "illustration": 4,
+    "publisher": "قناة الروابي", "title": "فوق سطوح مدارس تلال الأرز",
+    "segments": [
+      { "at": "00:00", "speaker": "لمى شاهين", "text": "نحن على سطح مدرسة الينبوع، إحدى المدارس الخمس التي رُكّبت فوقها ألواح شمسية." },
+      { "at": "00:09", "speaker": "طارق زين", "text": "ركّبنا ٢٤٠ لوحًا على سطوح المدارس الخمس. يعمل منها اليوم ١٩٠ لوحًا." },
+      { "at": "00:20", "speaker": "لمى شاهين", "text": "ومتى تعمل الألواح الباقية؟" },
+      { "at": "00:25", "speaker": "طارق زين", "text": "ننتظر محوّلًا جديدًا. تحدث المورّد عن أغسطس، لكنه لم يؤكد موعدًا." },
+      { "at": "00:36", "speaker": "لمى شاهين", "text": "وهل خفضت الألواح الفواتير؟" },
+      { "at": "00:40", "speaker": "طارق زين", "text": "نحن لا نرى الفواتير. اسألوا المنطقة التعليمية." }
+    ] },
+  { "id": "SL-207", "kind": "Document", "language": "en", "date": "2026-07-20", "topic": "Solar energy", "illustration": 4,
+    "publisher": "Cedar Ridge Audit Office", "title": "Review of energy use at five schools",
+    "paragraphs": [
+      "Scope. This review compares metered electricity use at five schools in June of this year and last year. It does not examine bills or tariffs.",
+      "Finding. Metered use fell by 11 percent at the three schools that were open throughout both months. It fell by 64 percent at the two schools that were closed for renovation.",
+      "Limitation. The review could not separate the effect of the solar panels from that of a cooler June. Panel output was recorded on only nine days of the month, and those readings are not published here."
+    ] },
+  { "id": "SL-208", "kind": "Article", "language": "ar", "date": "2026-07-05", "topic": "Solar energy", "illustration": 1,
+    "publisher": "صحيفة السفح", "title": "تأجيل المرحلة الثانية من ألواح المدارس",
+    "paragraphs": [
+      "أجّلت المنطقة التعليمية في تلال الأرز تركيب ألواح شمسية على ست مدارس أخرى إلى العام المقبل.",
+      "وقالت نوال بركات، عضو مجلس المدارس، إن القرار اتُّخذ قبل اكتمال بيانات المرحلة الأولى. ولم تذكر المنطقة التعليمية سببًا للتأجيل.",
+      "وكانت المنطقة قد أعلنت في مارس أن المرحلة الثانية ستبدأ في سبتمبر من هذا العام."
+    ] },
+  { "id": "SL-209", "kind": "Article", "language": "en", "date": "2026-07-11", "topic": "Water supply", "illustration": 2,
+    "publisher": "Cove Bulletin", "title": "Boil-water notice lifted in Pearl Cove",
+    "paragraphs": [
+      "Pearl Cove’s health office lifted its boil-water notice for the whole town at noon on Friday, two days after bacteria were found in one sample.",
+      "Health officer Karim Odeh told residents at a public meeting that six follow-up samples were clean. All six came from the northern district.",
+      "The source of the contamination has not been identified. The water utility says it is checking a hatch on the northern reservoir."
+    ] },
+  { "id": "SL-210", "kind": "Article", "language": "ar", "date": "2026-07-09", "topic": "Water supply", "illustration": 5,
+    "publisher": "بريد اللؤلؤة", "title": "دعوة إلى غلي مياه الشرب في خليج اللؤلؤ",
+    "paragraphs": [
+      "طلب مكتب الصحة في خليج اللؤلؤ من السكان يوم الخميس غلي المياه قبل شربها، بعد العثور على بكتيريا في عينة واحدة يوم الأربعاء.",
+      "وقالت سعاد نجم، مديرة مرفق المياه، إن الخزان الشمالي أُغلق مساء الأربعاء، قبل صدور التحذير.",
+      "ولم يذكر مكتب الصحة عدد المنازل التي يشملها التحذير."
+    ] },
+  { "id": "SL-211", "kind": "Video transcript", "language": "en", "date": "2026-07-13", "topic": "Water supply", "illustration": 5,
+    "publisher": "Cove Community Video", "title": "Questions from the southern district",
+    "segments": [
+      { "at": "00:00", "speaker": "Yusuf Amer", "text": "The notice is lifted, but people in the southern district still have questions." },
+      { "at": "00:10", "speaker": "Leila Hart", "text": "My text message about boiling the water came on Friday morning. By noon they said it was fine again." },
+      { "at": "00:22", "speaker": "Yusuf Amer", "text": "Has anyone tested the water here in the south?" },
+      { "at": "00:27", "speaker": "Leila Hart", "text": "Nobody I know has seen a result for our district." },
+      { "at": "00:35", "speaker": "Yusuf Amer", "text": "The health office told us that samples were taken here on Saturday and that the results are not ready." }
+    ] },
+  { "id": "SL-212", "kind": "Document", "language": "ar", "date": "2026-07-18", "topic": "Water supply", "illustration": 2,
+    "publisher": "مكتب الصحة في خليج اللؤلؤ", "title": "نتائج فحص المياه من ٨ إلى ١٦ يوليو",
+    "paragraphs": [
+      "جُمعت ١٤ عينة بين ٨ و١٦ يوليو، عشر منها من الحي الشمالي وأربع من الحي الجنوبي.",
+      "وُجدت بكتيريا في عينتين: الأولى أُخذت من الحي الشمالي في ٨ يوليو، والثانية من الحي الجنوبي في ١١ يوليو.",
+      "لم يكتمل البحث عن مصدر التلوث. ولا تكفي النتائج لمعرفة ما إذا كانت العينتان مرتبطتين."
+    ] }
+]

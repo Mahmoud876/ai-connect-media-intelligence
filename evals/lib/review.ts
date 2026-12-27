@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { checkAnswer, checkReference, locatorOf } from "../../src/lib/citations";
 import { sourceEvidence } from "../../src/lib/evidence";
-import { cases, passageOf, scopeOf } from "./dataset";
+import { caseOf as findCase, passageOf, scopeOf } from "./dataset";
 import { behaviors, outcomes, reviewSchema, runId, supports, type Case, type Review, type Run, type Support } from "./schema";
 import { claimsOf, usableAnswer, wilson } from "./score";
 
@@ -13,8 +13,8 @@ type Shown = { ref: string; problem?: string; id: string; locator: string; title
 export type Passage = Shown | { ref: string; problem: string };
 export type Statement = { case: string; index: number; language: Language; cited: boolean; text: string; section: string; topic?: string; passages: Passage[] };
 
-const caseOf = (id: string) => cases.find(row => row.id === id)!;
-const answered = (run: Run) => run.results.filter(result => cases.some(row => row.id === result.case) && result.turns.at(-1)!.status === "done");
+const caseOf = (id: string) => findCase(id)!;
+const answered = (run: Run) => run.results.filter(result => findCase(result.case) && result.turns.at(-1)!.status === "done");
 const answerOf = (run: Run, id: string) => answered(run).find(result => result.case === id)?.turns.at(-1)?.answer;
 
 // An empty form for a reviewer: every statement of every answer, in order, with nothing decided.

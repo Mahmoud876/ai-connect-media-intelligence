@@ -130,4 +130,5 @@ The scoring uses the application's own citation checker. Since Phase 6B.1 it no 
 - The sources are fictional, 16 in number and short. Real reporting is longer and less tidy.
 - The cases were written by the same hand as the draft labels, with the documented failures in mind.
 - The automatic checks look for words. They marked 15 of 80 answers. Only 7 of those are among the 18 that the draft labels call not fully correct, so the word checks cannot replace reading.
+- The Phase 6B.1 instructions answer errors in this baseline. [Unseen cases](README.md#compare-a-changed-application-with-the-baseline) are prepared for judging them, and have not been asked yet.
 - One attempt per case does not show how much a model varies. A second run under another name would.

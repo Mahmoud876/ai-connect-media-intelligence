@@ -62,6 +62,33 @@ test("Stop works at once even when the connection to the provider ignores it", a
   await expect(page.getByRole("combobox", { name: "AI and report language" })).toBeEnabled();
 });
 
+test("Stop ends a library request whose answer has started to arrive, and does not send it again", async ({ page }) => {
+  // The headers arrive and the body never does. Everything after fetch is the browser's own.
+  await page.addInitScript(() => {
+    const send = window.fetch;
+    const seen = { calls: 0, aborted: 0 };
+    Object.assign(window, { seen });
+    window.fetch = async (input, init) => {
+      if (!String(init?.body).includes("tools/call")) return send(input, init);
+      seen.calls++;
+      return new Response(new ReadableStream({
+        start: body => init!.signal!.addEventListener("abort", () => { seen.aborted++; body.error(init!.signal!.reason); }),
+      }), { headers: { "Content-Type": "application/json" } });
+    };
+  });
+  const seen = () => page.evaluate(() => (window as unknown as { seen: { calls: number; aborted: number } }).seen);
+  const sent = await script(page, [read]);
+  await compare(page);
+  await page.getByRole("button", { name: "Compare with AI" }).click();
+  await expect.poll(seen).toEqual({ calls: 1, aborted: 0 });
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.locator(".run-status")).toContainText("Stopped before it finished");
+  await expect.poll(seen, { timeout: 1_000 }).toEqual({ calls: 1, aborted: 1 });
+  await page.waitForTimeout(300);
+  expect(await seen()).toEqual({ calls: 1, aborted: 1 });
+  expect(sent).toHaveLength(1);
+});
+
 test("an unreadable answer is retried only on request, in its own language, with a reminder of the format", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // A bracket in the wrong place. The app must not repair it.

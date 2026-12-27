@@ -16,6 +16,30 @@ function messageOf(body: unknown) {
   }
 }
 
+// One try, from the first byte sent to the last byte read. The headers can arrive long before the body, so the try is
+// over only when the body is. Whatever ends it, its timer and its listener go with it.
+async function once(request: typeof fetch, url: RequestInfo | URL, init: RequestInit, stopped: AbortSignal, limit: number) {
+  stopped.throwIfAborted();
+  const attempt = new AbortController();
+  const stop = () => attempt.abort(stopped.reason);
+  stopped.addEventListener("abort", stop);
+  const timer = setTimeout(() => attempt.abort(new Error("The source library did not answer in time.")), limit);
+  // Ends the wait even when the connection does not react to the signal.
+  const ended = new Promise<never>((_, reject) => attempt.signal.addEventListener("abort", () => reject(attempt.signal.reason), { once: true }));
+  async function read() {
+    const response = await request(url, { ...init, signal: attempt.signal });
+    // Reading a copy keeps the original response, with its address and type, for the SDK. The answers are small.
+    await response.clone().arrayBuffer();
+    return response;
+  }
+  try {
+    return await Promise.race([read(), ended]);
+  } finally {
+    clearTimeout(timer);
+    stopped.removeEventListener("abort", stop);
+  }
+}
+
 // A tool source is immutable for the lifetime of one scoped conversation.
 // Preserve the SDK request headers, transport options and cancellation signal.
 export function scopedTools(scope: string, request: typeof fetch = globalThis.fetch, base?: string, limit = requestLimitMs) {
@@ -33,26 +57,20 @@ export function scopedTools(scope: string, request: typeof fetch = globalThis.fe
 
       const stopped = new AbortController();
       const outer = init?.signal;
-      if (outer?.aborted) stopped.abort(outer.reason);
-      else outer?.addEventListener("abort", () => stopped.abort(outer.reason), { once: true });
+      const stop = () => stopped.abort(outer?.reason);
+      if (outer?.aborted) stop();
+      else outer?.addEventListener("abort", stop);
       if (message?.id !== undefined) running.set(message.id, stopped);
-
-      function send() {
-        const attempt = new AbortController();
-        const end = () => attempt.abort(stopped.signal.reason);
-        if (stopped.signal.aborted) end();
-        else stopped.signal.addEventListener("abort", end, { once: true });
-        // The limit keeps running after the headers arrive, so a body that stalls ends too.
-        setTimeout(() => attempt.abort(new Error("The source library did not answer in time.")), limit);
-        return request(url, { ...init, headers, signal: attempt.signal });
-      }
+      const send = () => once(request, url, { ...init, headers }, stopped.signal, limit);
       try {
         return await send();
       } catch (cause) {
-        // Every tool only reads, so one more try is safe. An answer that refuses the request is not repeated.
-        if (stopped.signal.aborted) throw cause;
+        // Every tool only reads, so one more try is safe. An answer that refuses the request is not repeated,
+        // and neither is anything the reader has stopped.
+        if (stopped.signal.aborted || cancelled !== undefined) throw cause;
         return await send();
       } finally {
+        outer?.removeEventListener("abort", stop);
         if (message?.id !== undefined) running.delete(message.id);
       }
     },

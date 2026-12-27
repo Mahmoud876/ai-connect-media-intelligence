@@ -179,6 +179,8 @@ The evaluation lives in [evals](evals/README.md) and is a separate Next.js site 
 
 **Stopping.** The SDK reports a stopped tool call to the server as a message and leaves its request open. `scopedTools` reads the ID in that message and ends the request.
 
+**One request, from start to end (6B.2).** `fetch` is finished when the headers arrive, and the SDK reads the body afterwards. `scopedTools` therefore reads a copy of the body to the end before it hands the original response to the SDK. Until then the request can be stopped, the 15 seconds run, and a body that stalls or breaks off counts as a lost request. The timer, the listeners and the entry for the request are removed however it ends. The wait ends at once even if the connection does not react to the signal. Nothing is repeated after a stop, and neither is the stop message. This suits the route, which answers with one small JSON body. An endless stream would never be handed on.
+
 **Trying again.** An unreadable comparison is neither repaired nor repeated by itself, because each attempt uses the reader's account. **Try again** keeps the language of the failed attempt and, after an unreadable answer, adds one sentence about valid JSON to the request.
 
 **Instructions.** `evidenceRules` in `src/lib/policy.ts` is shared by the chat and the comparison. It covers roles, attribution, agreement, contradiction and dates in general terms. These are requests to a model. The app does not detect when one is ignored.

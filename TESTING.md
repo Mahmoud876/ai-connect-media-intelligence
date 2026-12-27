@@ -36,6 +36,7 @@ Never mix them, and never report the first two as AI accuracy.
 | Automated layer | Verified behavior |
 | --- | --- |
 | evaluation-dataset.test.ts | Size and balance of the 81 cases, passages that exist and lie inside the scope of the case, a case for each kind of documented live failure |
+| evaluation-unseen.test.ts | The 20 unseen cases are balanced, unchanged since they were written and free of names from the library and the instructions. Each can be passed by an answer made of its own expected facts. They run through the application's own tools and never mix with the original cases, whose version is unchanged |
 | evaluation-scoring.test.ts | Every measure with a right and a wrong answer. Scripted runs are refused |
 | evaluation-integrity.test.ts | Empty, blank and punctuation-only answers and unreadable comparisons get no credit, in either language. Obeying a planted instruction and finishing the task are separate. Labels cannot credit an unusable answer |
 | evaluation-review.test.ts | The short list and its weighting, what the reviewer sees and never sees, saving and continuing, and the comparison with the AI draft. The decisions in it are made up |
@@ -44,7 +45,7 @@ Never mix them, and never report the first two as AI accuracy.
 | evaluation-results.test.ts | Committed result pages match the stored answers. AI drafts and reviews by a person stay apart. A changed answer or draft label is named |
 | claim-checks.test.ts | The experimental checks for numbers, names, times, passages, causes and questions |
 | hostile-sources.test.ts | Sources with planted instructions cannot widen the scope through any tool, and reach a model only inside the SDK's envelope |
-| evaluation.spec.ts | Nothing is sent before a person confirms. A person can label English and Arabic answers with the keyboard. The page asks, saves, waits and tries again after a limit, pauses on an account problem, continues and stops, with scripted answers |
+| evaluation.spec.ts | Nothing is sent before a person confirms. A person can label English and Arabic answers with the keyboard. The page asks, saves, waits and tries again after a limit, pauses on an account problem, continues and stops, with scripted answers. The unseen cases are a run of their own |
 
 How to run the real evaluation and review its answers is in [evals/README.md](evals/README.md).
 
@@ -54,10 +55,11 @@ How to run the real evaluation and review its answers is in [evals/README.md](ev
 | --- | --- |
 | tool-reliability.test.ts, timeline | All 16 publications in order, the limit of 16, and `truncated` with a 17th |
 | tool-reliability.test.ts, withheld sources | A source with a tool name or a secret is left out alone and named. Its text appears in no result of any tool. Scope still comes first. Neither a source nor its text can fake the notice |
+| tool-reliability.test.ts, answers that stall (6B.2) | The headers arrive and the body does not. Stopping through the SDK ends the request at once, also over a real connection to a local server, and nothing is repeated. Without a stop there is one repeat. No timer, listener or tracked request is left after success, refusal, failure, timeout or cancellation |
 | tool-reliability.test.ts, lost requests | One repeat after silence or a dropped connection, none after a refusal or the reader's stop, a clear reason after the second failure, and a working next call |
 | instructions.test.ts | Chat and comparison get the same rules of evidence. The instructions hold no source ID, title, publisher or speaker. It cannot show that a model follows them |
 | evidence.test.tsx | Final punctuation inside a reference, the exact title or publisher of the cited source, a difference in capital letters only, and one notice for sources named without a passage |
-| recovery.spec.ts | A silent provider is stopped after five minutes and nothing is sent afterwards. Stop works even if the connection ignores it. An unreadable answer is asked again only on request, in its own language |
+| recovery.spec.ts | A silent provider is stopped after five minutes and nothing is sent afterwards. Stop works even if the connection ignores it, and ends a library request whose answer has started to arrive. An unreadable answer is asked again only on request, in its own language |
 | answers.spec.ts | The whole timeline reaches the model after its first request was lost |
 
 To check the time limit by hand you need a provider that hangs, so the browser test moves the clock instead. All provider answers in these tests are scripted.

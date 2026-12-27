@@ -1,6 +1,37 @@
 # SignalLens progress
 
-**Phase 6B.1 complete and ready for independent review.** Updated 27 December 2026.
+**Phase 6B.2 complete and ready for independent review.** Updated 27 December 2026.
+
+## Phase 6B.2 · final reliability and validation
+
+The review approved Phase 6A.1, and Phase 6B.1 on conditions. It found one more defect, which was confirmed and fixed. **No provider was asked, so the effect on a model's answers is still not measured.**
+
+| Requested | Result |
+| --- | --- |
+| Reproduce the defect | A library request could no longer be stopped once its headers had arrived. The SDK reads the body after that. With a body that stalls, **Stop** left the request open until its time limit. Shown through the SDK, over a real connection to a local server and in the browser |
+| Fix the lifecycle | A request now ends with its body, not with its headers. Stopping ends it at once and nothing is repeated. [How it works](ARCHITECTURE.md#phase-6b1-reliability) |
+| Clean up | No timer, listener or tracked request is left after success, refusal, failure, timeout or cancellation. Before, the timer always ran on and listeners stayed on the connection |
+| Found on the way | A body that stalled or broke off was not repeated like other lost requests, and a stop message that failed was sent twice. Both fixed |
+| Preserve the baseline | The 81 cases, their version, the stored answers, the draft labels and all baseline figures are unchanged |
+| 20 unseen cases | [10 in English and 10 in Arabic](evals/README.md#the-unseen-cases), four for each requested topic, about 12 new fictional sources |
+| A separate run | [Prepared and not started](evals/README.md#compare-a-changed-application-with-the-baseline). 20 questions for the unseen cases, 20 more to ask the baseline's application the same, 87 for the original cases |
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint, npm run typecheck, npm run build | Passed. The build contains the same two routes as before |
+| npm test | 517 passed across 21 Vitest files |
+| Playwright | 42 passed in Chromium, five of them on the evaluation pages. All answers are scripted |
+| Before the fix | 12 of the new unit tests and the new browser test failed with the Phase 6B.1 code |
+| Fault injection | Eight deliberate breaks of the fix. Seven are caught. The eighth removes one of two guards against a repeat after a stop and changes nothing, and removing both is caught. One break was missed at first and led to a stronger test. Run by hand |
+| Docker | Built with an unchanged Dockerfile. Runs as an ordinary user and contains no evaluation code, unseen case or hostile source. The 37 application browser tests also passed against the container |
+| Evaluation of the baseline's application | Its copy was set up as described and built. The page has not asked anything |
+| Live provider | Not run |
+
+Known limits:
+
+- The unseen cases were drafted by the same AI as the instructions. A person should read them before the first run.
+- Twenty cases show large effects only.
+- The limits of Phase 6B.1 below still apply, except that new cases now exist.
 
 ## Phase 6B.1 · reliability
 
@@ -247,6 +278,7 @@ The fixtures are public and bundled. State is local to this browser and origin, 
 
 ## Next steps
 
-1. Independent review of Phase 6B.1. Nothing further starts before that.
-2. If approved, a provider run with the changed application under its own name, started by the account owner.
-3. Have a person confirm or correct the draft labels on the [review page](evals/README.md#review-the-answers).
+1. Independent review of Phase 6B.2. Nothing further starts before that.
+2. A person reads the 20 unseen cases, above all the Arabic ones.
+3. If approved, the [prepared provider runs](evals/README.md#compare-a-changed-application-with-the-baseline), started by the account owner.
+4. Have a person confirm or correct the draft labels on the [review page](evals/README.md#review-the-answers).

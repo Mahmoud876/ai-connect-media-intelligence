@@ -1,5 +1,8 @@
+import { getEventListeners } from "node:events";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { McpToolSource } from "@tensorpass/aiconnect";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { serve } from "../evals/site/serve-tools";
 import { base } from "../evals/lib/dataset";
 import { POST } from "../src/app/api/mcp/route";
@@ -179,5 +182,152 @@ describe("a tool request that gets no answer", () => {
       ? (calls++, Promise.resolve(Response.json({ error: "Try again later" }, { status: 429 }))) : answered(input, init), "http://localhost:3000", 5_000);
     await expect(tools.callTool("get_source", { sourceId: "SL-101" })).rejects.toThrow();
     expect(calls).toBe(1);
+  });
+});
+
+describe("a tool request whose answer starts and then stalls", () => {
+  const scope = '{"mode":"library"}';
+  const url = "http://localhost:3000";
+  const call = (id = 7) => JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name: "get_source", arguments: { sourceId: "SL-101" } } });
+  const cancel = (id = 7) => JSON.stringify({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: id } });
+  const isCall = (init?: RequestInit) => String(init?.body).includes("tools/call");
+  // Headers and the first bytes arrive at once and the rest never does. Like a real connection, the body fails when its
+  // request is aborted, except where a test needs one that ignores it.
+  const stalled = (init?: RequestInit, follows = true) => new Response(new ReadableStream({
+    start(body) {
+      body.enqueue(new TextEncoder().encode('{"jsonrpc":"2.0",'));
+      if (follows) init?.signal?.addEventListener("abort", () => body.error(init.signal!.reason));
+    },
+  }), { headers: { "Content-Type": "application/json" } });
+  const fetchOf = (request: typeof fetch, limit = 5_000) => (scopedTools(scope, request, url, limit) as unknown as { fetch: typeof fetch }).fetch;
+  const later = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("is ended at once and never repeated when the reader stops", async () => {
+    const sent: AbortSignal[] = [];
+    const tools = scopedTools(scope, async (input, init) => {
+      if (!isCall(init)) return POST(new Request(input, init));
+      sent.push(init!.signal!);
+      return stalled(init);
+    }, url, 5_000);
+    await tools.listTools();
+    const reader = new AbortController();
+    const running = tools.callTool("get_source", { sourceId: "SL-101" }, { signal: reader.signal });
+    running.catch(() => {});
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    // Long enough for the headers to reach the SDK, which then waits for the body.
+    await later(20);
+    expect(sent[0].aborted).toBe(false);
+    const stoppedAt = performance.now();
+    reader.abort();
+    await expect(running).rejects.toThrow();
+    await vi.waitFor(() => expect(sent[0].aborted).toBe(true), { timeout: 500, interval: 5 });
+    expect(performance.now() - stoppedAt).toBeLessThan(500);
+    await later(50);
+    expect(sent).toHaveLength(1);
+    // The connection is still good for the next question.
+    expect((await tools.listTools()).length).toBe(7);
+  });
+
+  it("closes the real connection to the server", async () => {
+    // A real server and the real fetch: headers and a first piece of the body, then nothing.
+    let closed = 0;
+    let calls = 0;
+    const server = createServer((request, response) => {
+      let body = "";
+      request.on("data", part => { body += part; });
+      request.on("end", () => {
+        if (!body.includes("tools/call")) return response.writeHead(202).end();
+        calls++;
+        response.on("close", () => { closed++; });
+        response.writeHead(200, { "Content-Type": "application/json" }).write("{");
+      });
+    });
+    await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+      const request = fetchOf(fetch);
+      const running = request(address, { method: "POST", body: call() });
+      running.catch(() => {});
+      await vi.waitFor(() => expect(calls).toBe(1));
+      await later(30);
+      expect(closed).toBe(0);
+      await request(address, { method: "POST", body: cancel() });
+      await expect(running).rejects.toThrow(/abort/i);
+      await vi.waitFor(() => expect(closed).toBe(1), { timeout: 500, interval: 5 });
+      await later(50);
+      expect(calls).toBe(1);
+    } finally {
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+
+  it.each([true, false])("ends for whoever waits for it, whether or not the connection reacts (%s)", async follows => {
+    const send = vi.fn(async (_: RequestInfo | URL, init?: RequestInit) => isCall(init) ? stalled(init, follows) : new Response(null, { status: 202 }));
+    const request = fetchOf(send);
+    const running = request(url, { method: "POST", body: call() });
+    running.catch(() => {});
+    await later(10);
+    await request(url, { method: "POST", body: cancel() });
+    await expect(running).rejects.toThrow(/abort/i);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not repeat the stop message itself", async () => {
+    const send = vi.fn(() => Promise.reject(new TypeError("Failed to fetch")));
+    await expect(fetchOf(send)(url, { method: "POST", body: cancel() })).rejects.toThrow("Failed to fetch");
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["stalls", "breaks off"])("is repeated once when the body %s", async problem => {
+    let calls = 0;
+    const tools = scopedTools(scope, async (input, init) => {
+      if (!isCall(init) || ++calls > 1) return POST(new Request(input, init));
+      return problem === "stalls" ? stalled(init) : new Response(new ReadableStream({ start: body => body.error(new TypeError("terminated")) }), { headers: { "Content-Type": "application/json" } });
+    }, url, 30);
+    expect(JSON.parse(String(await tools.callTool("get_source", { sourceId: "SL-101" }))).source.id).toBe("SL-101");
+    expect(calls).toBe(2);
+  });
+
+  it("gives the reason after two bodies that stall", async () => {
+    const tools = scopedTools(scope, async (input, init) => isCall(init) ? stalled(init) : POST(new Request(input, init)), url, 30);
+    await expect(tools.callTool("get_source", { sourceId: "SL-101" })).rejects.toThrow(/did not answer in time/);
+  });
+
+  it.each(["success", "refusal", "failure", "timeout", "cancellation"])("leaves no timer, listener or tracked request after %s", async ending => {
+    vi.useFakeTimers();
+    const signals: AbortSignal[] = [];
+    const own = new Set<unknown>();
+    const connection = new AbortController();
+    const request = fetchOf(async (_, init) => {
+      own.add(init!.signal);
+      if (!isCall(init)) return new Response(null, { status: 202 });
+      signals.push(init!.signal!);
+      if (ending === "failure") throw new TypeError("Failed to fetch");
+      return ending === "success" ? Response.json({}) : ending === "refusal" ? Response.json({}, { status: 429 }) : stalled(init);
+    });
+    const removed = vi.spyOn(Map.prototype, "delete");
+    const listened = vi.spyOn(EventTarget.prototype, "addEventListener");
+    const running = request(url, { method: "POST", body: call(), signal: connection.signal }).then(response => response.status, () => "failed");
+    await vi.advanceTimersByTimeAsync(1);
+    if (ending === "cancellation") await request(url, { method: "POST", body: cancel() });
+    if (ending === "timeout") await vi.advanceTimersByTimeAsync(10_000);
+    expect(await running).toBe({ success: 200, refusal: 429 }[ending] ?? "failed");
+    expect(removed.mock.calls.filter(([id]) => id === 7)).toHaveLength(1);
+    removed.mockRestore();
+    // Every signal that was listened to, except those that belong to a finished request alone.
+    const heard = new Set(listened.mock.contexts.filter(target => target instanceof AbortSignal && !own.has(target)));
+    listened.mockRestore();
+    expect(heard.size).toBeGreaterThan(1);
+    for (const signal of heard) expect(getEventListeners(signal as AbortSignal, "abort")).toHaveLength(0);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(getEventListeners(connection.signal, "abort")).toHaveLength(0);
+    // A stop that comes too late, from either side, finds nothing to end.
+    const before = signals.map(signal => signal.aborted);
+    await request(url, { method: "POST", body: cancel() });
+    connection.abort();
+    expect(signals.map(signal => signal.aborted)).toEqual(before);
+    expect(signals).toHaveLength(ending === "failure" || ending === "timeout" ? 2 : 1);
   });
 });

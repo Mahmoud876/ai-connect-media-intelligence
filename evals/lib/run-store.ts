@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { cases } from "./dataset";
+import { caseOf, setOf } from "./dataset";
 import { resultSchema, runId, runSchema, type CaseResult, type Run } from "./schema";
 
 export type Header = Omit<Run, "version" | "results" | "note">;
@@ -30,10 +30,10 @@ export function mismatch(run: Run, now: Pick<Header, "kind" | "dataset" | "code"
 // One case at a time, so a run can stop anywhere and go on later.
 export async function saveResult(dir: string, header: Header, value: CaseResult): Promise<Run> {
   const result = resultSchema.parse(value);
-  if (!cases.some(row => row.id === result.case)) throw new Error("There is no case " + result.case);
+  if (!caseOf(result.case)) throw new Error("There is no case " + result.case);
   const found = await loadRun(dir, header.id);
   const run = found ?? runSchema.parse({ version: 1, ...header, results: [] });
-  const differs = mismatch(run, header);
+  const differs = mismatch(run, header) ?? (run.results.some(row => setOf(row.case) !== setOf(result.case)) ? "version of the cases" : null);
   if (differs) throw new Error(`This run was made with another ${differs}. Give the new run its own name.`);
   const before = run.results.find(row => row.case === result.case);
   // Two open tabs could ask the same case. The first answer stays.

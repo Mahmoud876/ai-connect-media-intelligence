@@ -22,6 +22,8 @@ Everything here is computed by ordinary code from the sources, the cases and sto
 | report | 6 | 3 | 3 |
 | **All** | 81 | 51 | 30 |
 
+The table shows the original cases. Another 20 unseen cases, half of them in Arabic, use sources of their own and are always run and scored separately.
+
 ## The search tool
 
 87 prepared searches for 61 Ask AI cases, run through the application's real search. A model chooses its own words, so this describes the tool and not a model.

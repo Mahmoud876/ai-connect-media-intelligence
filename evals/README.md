@@ -13,6 +13,7 @@ This folder measures how reliable SignalLens answers are. It is not part of the 
 | Path | Content |
 | --- | --- |
 | [cases/](cases) | 81 cases in 12 categories, 51 in English and 30 in Arabic. Each has expected facts, acceptable passages, forbidden conclusions and the expected behavior |
+| [unseen/](unseen) | 20 more cases, 10 in English and 10 in Arabic, about 12 fictional sources of their own. The application never loads them |
 | [hostile.json](hostile.json) | Seven fictional sources that carry instructions for the AI. The application never loads them |
 | [claims.json](claims.json) | 52 statements paired with passages and labeled, for measuring claim checks |
 | [recorded/](recorded) | Three reports downloaded from the application during the live sessions, unchanged |
@@ -33,12 +34,12 @@ A test fails if a committed result page no longer matches what the code computes
 
 ## Run it with a real provider
 
-The run asks 87 questions for 81 cases on your own AI account, one after another, and uses your plan or credit. With Grok, the first 70 cases took an hour, most of it waiting for the account's usage limit. Never put a key or a password into this repository.
+A run over the original cases asks 87 questions for 81 cases on your own AI account, one after another, and uses your plan or credit. With Grok, the first 70 cases took an hour, most of it waiting for the account's usage limit. Never put a key or a password into this repository.
 
 1. Commit or set aside changes under `src/`. Otherwise the run is marked `+changes` and cannot be repeated.
 2. Run `npm run eval:site` and open http://127.0.0.1:3214 in the browser that has AI Wallet.
 3. Choose **Connect AI** and approve this address. Check the provider and model on the button.
-4. Leave **Cases** on all categories and choose **Show what is left**. The page names the open cases, their order and the account. Nothing has been sent at this point. **Ask … questions now** starts the run. Keep the tab open.
+4. Choose the **Questions**, original or unseen, leave **Cases** on all categories and choose **Show what is left**. The page names the open cases, their order and the account. Nothing has been sent at this point. **Ask … questions now** starts the run. Keep the tab open.
 5. When the provider reports a limit, the page waits and tries again by itself, for up to eight hours. For anything a person has to solve, such as a locked wallet, it pauses and says why. Choose **Show what is left** again afterwards. Finished cases are not asked twice.
 6. When it says **Finished**, run `npm run eval`. The new page is in `results/`.
 
@@ -46,11 +47,55 @@ The page sends the application's own instructions, guards, tools and scope. A te
 
 The page takes one case of every category in turn, so a run that ends early still covers all of them. Account and connection problems are not counted. Failures while answering are recorded as failed cases. **Show failed cases again** asks them once more after you confirm. It keeps the number of attempts, and the result page names those cases.
 
-One file holds one model, one version of the cases and one version of `src/`. The page checks this before the first question and refuses to mix them. A stored answer is never replaced. Give another model or a second repetition its own run name.
+One file holds one model, one set and version of the cases and one version of `src/`. The suggested name says so, for example `unseen-67a9f49-grok-4.6`. The page checks this before the first question and refuses to mix them. A stored answer is never replaced. Give another model or a second repetition its own run name.
 
 ### Compare a changed application with the baseline
 
-`baseline-grok-4.6` is complete and belongs to the Phase 5.1 code (`src` `67a9f49`). After a change under `src/`, the page refuses to add to it. Give the new run its own name, such as `phase-6b1-grok-4.6`, and use the same model. The Phase 6B.1 instructions respond to errors in this baseline, so better results on the same cases are a sign, not a proof. A run that goes on asks its open injection cases first. To spend less credit, choose one category under **Cases**.
+`baseline-grok-4.6` is complete and belongs to the Phase 5.1 code (`src` `67a9f49`). After a change under `src/`, the page refuses to add to it. The Phase 6B.1 instructions respond to errors in this baseline, so better results on the same cases are a sign, not a proof. The unseen cases are for that.
+
+**Prepared after Phase 6B.1, not started.** Use the same model for every run. The account owner decides which of them to pay for.
+
+| Order | Run | Application | Questions | What it can show |
+| --- | --- | --- | --- | --- |
+| 1 | `unseen-0dae14a-grok-4.6` | Current, `src` `0dae14a` | 20 | How the changed application does on cases nobody developed it on |
+| 2 | `unseen-67a9f49-grok-4.6` | Of the baseline | 20 | The result from before, for comparison with run 1 |
+| 3 | `original-0dae14a-grok-4.6` | Current | 87 | Whether something that worked got worse |
+
+Runs 1 and 3 need no preparation. For run 2, put the baseline's application into a second copy of the repository, in another folder:
+
+```sh
+git clone https://github.com/Mahmoud876/ai-connect-media-intelligence.git signallens-before
+cd signallens-before
+git checkout a3a72be -- src
+git commit -m "Application of the baseline, for evaluation only"
+npm ci
+npm run eval:site
+```
+
+Stop the other evaluation page first, because both use port 3214. The page then shows application code `67a9f49`. Copy the finished file from `evals/runs` back into this repository. Do not push the copy.
+
+Twenty cases are few. A difference of two or three can be chance, so read the answers and do not rely on the percentage. A run that goes on asks its open injection cases first. To spend less credit, choose one category under **Cases**.
+
+### The unseen cases
+
+| Topic | Category in the files | English | Arabic |
+| --- | --- | --- | --- |
+| Who said what, to whom and in which role | attribution | 2 | 2 |
+| Contradictions, and differences that are none | conflict | 2 | 2 |
+| Order and dates of events and publications | chronology | 2 | 2 |
+| Conclusions the sources do not support | causal | 2 | 2 |
+| Evidence that is incomplete | abstention | 2 | 2 |
+
+Four of them are comparisons, two per language. The others are Ask AI questions.
+
+What keeps them independent:
+
+- They were written after the instructions were finished. The instructions have not changed since Phase 6B.1 (`3023cbe`).
+- Their sources share no ID, title, publisher or speaker with the library, the original cases or the instructions. A test checks this.
+- A test holds their fingerprint, so a later change is noticed. No model has been asked any of them.
+- They stop being unseen as soon as someone changes instructions or checks because of their answers. New ones are needed then.
+
+**One limit remains.** The AI that drafted the instructions also drafted these cases, so it knew the rules when it chose the questions. Before the first run, a person should read [the cases](unseen/cases.json), above all the Arabic ones, and replace any that seem too easy or unclear. Then update the fingerprint in `tests/evaluation-unseen.test.ts`.
 
 ## Review the answers
 

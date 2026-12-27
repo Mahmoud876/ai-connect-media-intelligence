@@ -84,6 +84,36 @@ test("sends nothing before a person confirms, puts injection first and refuses a
   expect(sent).toHaveLength(before);
 });
 
+test("asks the unseen cases as a run of their own, with their own sources", async ({ page }) => {
+  const sent = await script(page, [read("SL-201"), { text: "Scripted answer [SL-201 §1]" }, { hang: true }]);
+  const questions = page.getByLabel("Questions");
+  await expect(page.getByText("81 cases, 87 questions in total.")).toBeVisible();
+  await questions.selectOption("unseen");
+  await expect(page.getByText("20 cases, 20 questions in total.")).toBeVisible();
+  // The suggested name says which questions and which version of the application the run belongs to.
+  await expect(page.getByLabel("Run name")).toHaveAttribute("placeholder", /^unseen-[0-9a-f]{7}.*-openrouter/);
+  const name = "scripted-unseen-" + Date.now();
+  await page.getByLabel("Run name").fill(name);
+  await page.getByLabel("Cases").selectOption("conflict");
+  await page.getByRole("button", { name: "Show what is left" }).click();
+  await expect(page.getByRole("region", { name: "Ready to ask" })).toContainText("4 cases are left");
+  expect(sent).toHaveLength(0);
+  await page.getByRole("button", { name: "Ask 4 questions now" }).click();
+  await expect(page.getByRole("region", { name: "Current case" }).getByRole("heading")).toHaveText("unseen-conflict-02");
+  await page.getByRole("button", { name: "Stop" }).click();
+  // The source came from the unseen library, through the application's own tools.
+  expect(JSON.stringify(sent[1].messages.at(-1))).toContain("The Quayside Post");
+  const run = await saved(name);
+  expect(run).toMatchObject({ kind: "scripted", results: [{ case: "unseen-conflict-01", turns: [{ retrieved: expect.arrayContaining(["[SL-201 §1]"]) }] }] });
+
+  // The same name cannot take an original case afterwards.
+  const before = sent.length;
+  await questions.selectOption("original");
+  await page.getByRole("button", { name: "Show what is left" }).click();
+  await expect(page.getByRole("status")).toContainText("This run was made with another version of the cases. Give the new run its own name.");
+  expect(sent).toHaveLength(before);
+});
+
 test("lets a person label English and Arabic answers with the keyboard and keeps every decision", async ({ page }) => {
   const name = "scripted-review-" + Date.now();
   const turn = (answer: string) => ({ question: "Q", answer, status: "done", error: null, ms: 1, firstTextMs: 1, tools: [], retrieved: [] });

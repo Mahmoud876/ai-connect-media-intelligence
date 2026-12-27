@@ -1,7 +1,7 @@
 import { checkAnalysis, missingParts, parseAnalysis, statementsOf } from "../../src/lib/analysis";
 import { checkAnswer, formatReference, mergeReferences, type Citation } from "../../src/lib/citations";
 import type { Source } from "../../src/lib/source";
-import { cases, libraryOf, planted, scopeOf } from "./dataset";
+import { caseOf, libraryOf, planted, questionSets, scopeOf, setOfRun } from "./dataset";
 import type { Case, CaseResult, Review, Run, Support } from "./schema";
 import { flat, hasContent, languageOf, matches, referencesIn, withoutReferences } from "./text";
 
@@ -156,9 +156,10 @@ export function scoreRun(run: Run, { plumbing = false } = {}) {
     throw new Error("This run holds scripted answers. They test the pipeline and say nothing about a model.");
   }
   const scores = run.results.flatMap(result => {
-    const row = cases.find(item => item.id === result.case);
+    const row = caseOf(result.case);
     return row ? [scoreCase(row, result)] : [];
   });
+  const { cases } = questionSets[setOfRun(run)];
   const done = scores.filter(row => row.screen !== "not scored");
   const of = (test: (row: Score) => boolean) => done.filter(test);
   const surfaces = (["ask", "compare"] as const).map(surface => {
@@ -206,12 +207,12 @@ export type Summary = ReturnType<typeof scoreRun>["summary"];
 // between a statement and its passages, so statements without a reference are counted on their own.
 export function scoreReview(review: Review, run: Run) {
   const rows = Object.values(review.cases);
-  const unusable = new Set(run.results.filter(result => !usableAnswer(cases.find(item => item.id === result.case)!, result)).map(result => result.case));
+  const unusable = new Set(run.results.filter(result => !usableAnswer(caseOf(result.case)!, result)).map(result => result.case));
   for (const [id, { outcome, behavior }] of Object.entries(review.cases)) {
     if (unusable.has(id) && (behavior || (outcome && outcome !== "incorrect"))) throw new Error(`The review credits ${id}, but its answer cannot be used`);
   }
   const statements = Object.entries(review.cases).flatMap(([id, value]) => {
-    const row = cases.find(item => item.id === id)!;
+    const row = caseOf(id)!;
     const result = run.results.find(item => item.case === id)!;
     const claims = claimsOf(result.turns.at(-1)!.answer, row.surface === "compare", scopeOf(row));
     return value.statements.map((item, i) => ({ ...item, cited: claims[i].references.length > 0 }));

@@ -40,8 +40,9 @@ const scope = z.union([
 export const caseSchema = z.strictObject({
   id, category: z.enum(categories), language: z.enum(languages),
   surface: z.enum(["ask", "compare"]).default("ask"),
-  // The hostile library adds sources with embedded instructions. The application never loads it.
-  library: z.enum(["base", "hostile"]).default("base"),
+  // The hostile library adds sources with embedded instructions. The unseen one holds only the sources of the unseen
+  // cases. The application never loads either.
+  library: z.enum(["base", "hostile", "unseen"]).default("base"),
   scope,
   // The last turn is scored. Earlier turns set up a follow-up.
   turns: z.array(text).max(3).default([]),

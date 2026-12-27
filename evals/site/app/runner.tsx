@@ -12,14 +12,14 @@ import { accountProblem, readTurn } from "../measure";
 import { queueOf, waitBefore } from "../pace";
 import { requestOf } from "../request";
 
-// The application has no time limit of its own, so a silent provider would hold up the whole run.
+// The same limit as a comparison in the application. Ask AI has none, so a silent provider would hold up the whole run.
 const limitMs = 300_000;
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const hostileFetch: typeof fetch = (url, init) => fetch(String(url).replace("/api/mcp", "/api/hostile"), init);
+const fetchFrom = (library: string): typeof fetch => (url, init) => fetch(String(url).replace("/api/mcp", "/api/" + library), init);
 type Ending = { result: CaseResult } | { problem: string; refusal?: ReturnType<typeof useAiChat>["refusal"] };
 
 function CaseRun({ task, sources, finish }: { task: Task; sources: Source[]; finish: (ending: Ending) => void }) {
-  const [tools] = useState(() => scopedTools(task.scope, task.library === "hostile" ? hostileFetch : undefined));
+  const [tools] = useState(() => scopedTools(task.scope, task.library === "base" ? undefined : fetchFrom(task.library)));
   const [session] = useState(() => crypto.getRandomValues(new Uint32Array(4)).join("-"));
   const chat = useAiChat({ system: requestOf(task, session), tools, guards, toolImages: false });
   const latest = useRef({ chat, finish });
@@ -75,7 +75,7 @@ type Done = { case: string; status: string };
 type Saved = { done: Done[]; provider: Run["provider"] | null; mismatch: string | null };
 
 // A short gap between cases keeps the run below the limits that providers set on requests per minute.
-type Props = { tasks: Task[]; sources: Source[]; gapMs: number };
+type Props = { tasks: Task[]; sources: Source[]; code: string; gapMs: number };
 
 async function send<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
@@ -84,9 +84,12 @@ async function send<T>(url: string, init?: RequestInit): Promise<T> {
   return body;
 }
 
-function Console({ tasks, sources, gapMs }: Props) {
+function Console({ tasks: all, sources, code, gapMs }: Props) {
   const { client, state, openPicker } = useAiConnect();
   const [name, setName] = useState("");
+  // A run holds one set of questions. The server refuses to mix them.
+  const [set, setSet] = useState("original");
+  const tasks = all.filter(task => (task.library === "unseen") === (set === "unseen"));
   const [group, setGroup] = useState("all");
   // What the next run would ask. Nothing goes to the provider until a person confirms it.
   const [plan, setPlan] = useState<Active | null>(null);
@@ -94,7 +97,8 @@ function Console({ tasks, sources, gapMs }: Props) {
   const [done, setDone] = useState<Done[]>([]);
   const [message, setMessage] = useState("");
   const connection = state.status === "connected" ? answeringState(state) : null;
-  const suggested = connection ? "baseline-" + `${connection.model ?? connection.providerName}`.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(0, 60) : "";
+  // The set and the code are in the name, so a changed application starts a run of its own.
+  const suggested = connection ? `${set}-${code}-${connection.model ?? connection.providerName}`.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(0, 80) : "";
   const chosen = tasks.filter(task => group === "all" || task.category === group);
   const count = (list: Task[]) => list.reduce((sum, task) => sum + task.questions.length, 0);
   const current = active?.queue[0];
@@ -111,7 +115,7 @@ function Console({ tasks, sources, gapMs }: Props) {
     const id = name || suggested;
     setPlan(null);
     try {
-      const saved = await send<Saved>("/api/runs?id=" + encodeURIComponent(id));
+      const saved = await send<Saved>(`/api/runs?set=${set}&id=${encodeURIComponent(id)}`);
       const provider = { name: now.providerName, model: now.model ?? null };
       setDone(saved.done);
       const differs = saved.mismatch ?? (saved.provider && (saved.provider.name !== provider.name || saved.provider.model !== provider.model) ? "AI model" : null);
@@ -155,6 +159,10 @@ function Console({ tasks, sources, gapMs }: Props) {
     <p><button onClick={openPicker}>{connection ? `${connection.providerName}${connection.model ? " · " + connection.model : ""}` : "Connect AI"}</button></p>
     <form onSubmit={event => { event.preventDefault(); void prepare(false); }}>
       <label>Run name<input value={name} placeholder={suggested} onChange={event => { setName(event.target.value); setPlan(null); }} disabled={!!active} /></label>
+      <label>Questions<select value={set} onChange={event => { setSet(event.target.value); setGroup("all"); setDone([]); setPlan(null); setMessage(""); }} disabled={!!active}>
+        <option value="original">Original</option>
+        <option value="unseen">Unseen</option>
+      </select></label>
       <label>Cases<select value={group} onChange={event => { setGroup(event.target.value); setPlan(null); }} disabled={!!active}>
         <option value="all">All categories</option>
         {[...new Set(tasks.map(task => task.category))].map(item => <option key={item}>{item}</option>)}
